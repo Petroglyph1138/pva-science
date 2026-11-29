@@ -54,6 +54,20 @@ button.act:hover{background:#2C3A49}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+/* star-birth video (tab 1) */
+.vid{margin-bottom:20px}
+.vid h2{display:flex;align-items:center;gap:10px}
+.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:min(100%,calc(52vh*16/9));margin:0 auto}
+.vbox video{width:100%;height:100%;display:block}
+.vbox video::cue{font-size:clamp(14px,2.4vw,24px);background:rgba(0,0,0,.72);color:#fff;line-height:1.35}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35));border:0;cursor:pointer;color:#fff;font-family:inherit}
+.play span{display:flex;align-items:center;gap:12px;background:var(--accent);padding:14px 26px 14px 20px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.play span::before{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.play:hover span{background:#C94C0A}
+.play[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.vbar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.vbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -73,6 +87,21 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 <main><div class="inner">
 <!-- 1 -->
 <section id="t1" class="on">
+ <div class="panel vid">
+  <h2>Watch: How a star is born</h2>
+  <div class="vbox">
+   <video id="v1" preload="metadata" playsinline poster="media/L1_StarBirth_poster.jpg" aria-label="Animation: a cloud of gas and dust collapses into a spinning disk, a new star ignites, and its light clears away the leftover gas. Then two real photos of young stars, HL Tau and HH 30.">
+    <source src="media/L1_StarBirth.mp4" type="video/mp4">
+    <track kind="captions" src="media/L1_StarBirth.vtt" srclang="en" label="English" default>
+   </video>
+   <button class="play" id="vp1" aria-label="Play the video with narration"><span>Play</span></button>
+  </div>
+  <div class="vbar">
+   <button id="vcc1" aria-pressed="true">Captions on</button>
+   <button id="vre1">Replay</button>
+  </div>
+  <small>Artist's view, sped up: real star birth takes hundreds of thousands of years. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al.</small>
+ </div>
  <div class="wrap">
   <div class="panel"><canvas id="c1" width="600" height="440" aria-label="A cloud of gas and dust pulled together by gravity"></canvas></div>
   <div class="panel">
@@ -353,6 +382,20 @@ function draw5(){
 reset2(); draw5();
 function loop(t){ if (active === "t1") draw1(t); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw6(t); if (active === "t5") draw4(t); if (active === "t6") draw5(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+
+// ---------- star-birth video ----------
+(function(){
+  const v=document.getElementById('v1'), p=document.getElementById('vp1'), cc=document.getElementById('vcc1'), re=document.getElementById('vre1');
+  if(!v) return;
+  const tr=()=>v.textTracks&&v.textTracks[0];
+  const setCC=on=>{const t=tr(); if(t) t.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
+  p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
+  cc.addEventListener('click',()=>setCC(cc.getAttribute('aria-pressed')!=='true'));
+  re.addEventListener('click',()=>{p.hidden=true; v.controls=true; v.currentTime=0; v.play();});
+  v.addEventListener('ended',()=>{p.hidden=false; p.querySelector('span').textContent='Watch again';});
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{ if(!v.paused) v.pause(); }));
+})();
 </script>
 </body>
 </html>
