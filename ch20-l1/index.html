@@ -130,7 +130,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  <div class="wrap">
   <div class="panel"><canvas id="c3" width="600" height="440" aria-label="A star with gravity arrows pointing in and fusion arrows pointing out"></canvas></div>
   <div class="panel">
-   <h2>A balancing act</h2>
+   <div class="hrow"><h2>A balancing act</h2><button class="watch" data-video="balance">Watch the video</button></div>
    <label for="g3">Gravity pulling in</label><input id="g3" type="range" min="1" max="10" value="5">
    <label for="f3">Energy from fusion pushing out</label><input id="f3" type="range" min="1" max="10" value="5">
    <div class="status" id="st3">Balanced: the star keeps its round shape and shines steadily.</div>
@@ -401,7 +401,10 @@ requestAnimationFrame(loop);
       credit:"Artist's view, sped up: real star birth takes hundreds of thousands of years. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al."},
     fusion:{title:'Watch: Fusion in the core',src:'media/L1_T2_Fusion.mp4',vtt:'media/L1_T2_Fusion.vtt',poster:'media/L1_T2_Fusion_poster.jpg',
       label:'Animation: the camera flies into the Sun and down to its core, where hydrogen atoms crash together and four join into one helium atom, giving off energy. Then the camera pulls back out into space.',
-      credit:"Simplified model, not to scale: in real stars, four hydrogen nuclei become one helium nucleus in several steps. Views of the Sun made with Adobe Firefly (artist's view); the core is drawn as a model. Narration voice: Kokoro."}
+      credit:"Simplified model, not to scale: in real stars, four hydrogen nuclei become one helium nucleus in several steps. Views of the Sun made with Adobe Firefly (artist's view); the core is drawn as a model. Narration voice: Kokoro."},
+    balance:{title:'Watch: A balancing act',src:'media/L1_T3_Balance.mp4',vtt:'media/L1_T3_Balance.vtt',poster:'media/L1_T3_Balance_poster.jpg',
+      label:'Animation: blue arrows show gravity pulling a star inward and orange arrows show energy from fusion pushing outward. When gravity squeezes the star, the core heats up and pushes back; when the star puffs out, the core cools and gravity pulls it back, until the two are balanced.',
+      credit:"Model: the arrows show forces, and the star's movement is exaggerated (real adjustments are tiny). Strictly, the outward push comes from the pressure of the very hot gas, kept hot by fusion. View of the Sun made with Adobe Firefly (artist's view). Narration voice: Kokoro."}
   };
   const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
         cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
