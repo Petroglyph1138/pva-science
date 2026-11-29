@@ -54,10 +54,20 @@ button.act:hover{background:#2C3A49}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
-/* star-birth video (tab 1) */
-.vid{margin-bottom:20px}
-.vid h2{display:flex;align-items:center;gap:10px}
-.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:min(100%,calc(52vh*16/9));margin:0 auto}
+/* lesson videos: "Watch the video" button + pop-up player */
+.watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
+.watch::before{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.watch:hover{background:#C94C0A}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.hrow h2{margin:0}
+.hrow .watch{margin:0;padding:6px 14px 6px 11px;font-size:14px}
+.vmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,27,43,.78);padding:16px}
+.vmodal[hidden]{display:none}
+.vcard{background:var(--card);border-radius:16px;padding:14px 16px 12px;width:min(100%,calc((100vh - 200px)*16/9 + 32px));max-width:1100px;box-shadow:0 12px 48px rgba(0,0,0,.45)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.vhead h2{margin:0;font-size:19px}
+.vclose{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
 .vbox video{width:100%;height:100%;display:block}
 .vbox video::cue{font-size:clamp(14px,2.4vw,24px);background:rgba(0,0,0,.72);color:#fff;line-height:1.35}
 .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35));border:0;cursor:pointer;color:#fff;font-family:inherit}
@@ -68,6 +78,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 .vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
 .vbar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
 .vbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.vcard small{margin-top:8px}
 </style>
 </head>
 <body>
@@ -87,25 +98,10 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 <main><div class="inner">
 <!-- 1 -->
 <section id="t1" class="on">
- <div class="panel vid">
-  <h2>Watch: How a star is born</h2>
-  <div class="vbox">
-   <video id="v1" preload="metadata" playsinline poster="media/L1_StarBirth_poster.jpg" aria-label="Animation: a cloud of gas and dust collapses into a spinning disk, a new star ignites, and its light clears away the leftover gas. Then two real photos of young stars, HL Tau and HH 30.">
-    <source src="media/L1_StarBirth.mp4" type="video/mp4">
-    <track kind="captions" src="media/L1_StarBirth.vtt" srclang="en" label="English" default>
-   </video>
-   <button class="play" id="vp1" aria-label="Play the video with narration"><span>Play</span></button>
-  </div>
-  <div class="vbar">
-   <button id="vcc1" aria-pressed="true">Captions on</button>
-   <button id="vre1">Replay</button>
-  </div>
-  <small>Artist's view, sped up: real star birth takes hundreds of thousands of years. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al.</small>
- </div>
  <div class="wrap">
   <div class="panel"><canvas id="c1" width="600" height="440" aria-label="A cloud of gas and dust pulled together by gravity"></canvas></div>
   <div class="panel">
-   <h2>Gravity gathers a cloud</h2>
+   <div class="hrow"><h2>Gravity gathers a cloud</h2><button class="watch" data-video="birth">Watch the video</button></div>
    <label for="s1">Time (move the slider)</label>
    <input id="s1" type="range" min="0" max="100" value="0">
    <div class="readout" id="r1">Core: about −260 °C</div>
@@ -120,12 +116,12 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  <div class="wrap">
   <div class="panel"><canvas id="c2" width="600" height="440" aria-label="The core of a star with hydrogen atoms to drag into the fusion zone"></canvas></div>
   <div class="panel">
-   <h2>Fusion in the core</h2>
+   <div class="hrow"><h2>Fusion in the core</h2><button class="watch" data-video="fusion">Watch the video</button></div>
    <div class="status" id="st2">Drag hydrogen atoms (H) into the glowing fusion zone. When four hydrogen atoms join, they make one helium atom (He), which stays in the core.</div>
    <div class="readout" id="r2">Helium made: 0 · Energy bursts: 0</div>
    <button class="act" id="b2">Reset</button>
    <div class="think"><b>Think:</b> Why does it take more than one hydrogen atom to make one helium atom? Where does a star's light and heat come from? (Key Fact 3)</div>
-   <small>In real stars, four hydrogen nuclei end up as one helium nucleus. The reading's picture shows two to keep it simple. Each joining really does give off a tiny burst of energy, but a real core has trillions of them every second, so it shines steadily instead of flashing. The flash here shows one joining up close. The new helium stays in the core and slowly builds up there, just as it does in the Sun.</small>
+   <small>In real stars, four hydrogen nuclei end up as one helium nucleus. The reading's picture shows two to keep it simple. Each joining really does give off a tiny burst of energy, but a real core has trillions upon trillions of them every second, so it shines steadily instead of flashing. The flash here shows one joining up close. The new helium stays in the core and slowly builds up there, just as it does in the Sun.</small>
   </div>
  </div>
 </section>
@@ -191,6 +187,20 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  </div>
 </section>
 </div></main>
+<div class="vmodal" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt">
+ <div class="vcard">
+  <div class="vhead"><h2 id="vmt">Watch</h2><button class="vclose" id="vx">Close ✕</button></div>
+  <div class="vbox">
+   <video id="vv" preload="none" playsinline></video>
+   <button class="play" id="vp" aria-label="Play the video with narration"><span>Play</span></button>
+  </div>
+  <div class="vbar">
+   <button id="vcc" aria-pressed="true">Captions on</button>
+   <button id="vre">Replay</button>
+  </div>
+  <small id="vcr"></small>
+ </div>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -383,18 +393,41 @@ reset2(); draw5();
 function loop(t){ if (active === "t1") draw1(t); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw6(t); if (active === "t5") draw4(t); if (active === "t6") draw5(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
-// ---------- star-birth video ----------
+// ---------- lesson videos (pop-up player) ----------
 (function(){
-  const v=document.getElementById('v1'), p=document.getElementById('vp1'), cc=document.getElementById('vcc1'), re=document.getElementById('vre1');
-  if(!v) return;
+  const VIDEOS={
+    birth:{title:'Watch: How a star is born',src:'media/L1_StarBirth.mp4',vtt:'media/L1_StarBirth.vtt',poster:'media/L1_StarBirth_poster.jpg',
+      label:'Animation: a cloud of gas and dust collapses into a spinning disk, a new star ignites, and its light clears away the leftover gas. Then two real photos of young stars, HL Tau and HH 30.',
+      credit:"Artist's view, sped up: real star birth takes hundreds of thousands of years. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al."},
+    fusion:{title:'Watch: Fusion in the core',src:'media/L1_T2_Fusion.mp4',vtt:'media/L1_T2_Fusion.vtt',poster:'media/L1_T2_Fusion_poster.jpg',
+      label:'Animation: the camera flies into the Sun and down to its core, where hydrogen atoms crash together and four join into one helium atom, giving off energy. Then the camera pulls back out into space.',
+      credit:"Simplified model, not to scale: in real stars, four hydrogen nuclei become one helium nucleus in several steps. Views of the Sun made with Adobe Firefly (artist's view); the core is drawn as a model. Narration voice: Kokoro."}
+  };
+  const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
+        cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
+        t=document.getElementById('vmt'), cr=document.getElementById('vcr');
+  let opener=null;
   const tr=()=>v.textTracks&&v.textTracks[0];
-  const setCC=on=>{const t=tr(); if(t) t.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  const setCC=on=>{const k=tr(); if(k) k.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  function open(id,btn){
+    const d=VIDEOS[id]; if(!d) return; opener=btn;
+    t.textContent=d.title; cr.innerHTML=d.credit;
+    v.innerHTML='<source src="'+d.src+'" type="video/mp4"><track kind="captions" src="'+d.vtt+'" srclang="en" label="English" default>';
+    v.poster=d.poster; v.setAttribute('aria-label',d.label); v.controls=false; v.load();
+    p.hidden=false; p.querySelector('span').textContent='Play';
+    m.hidden=false; p.focus();
+  }
+  function close(){ if(m.hidden) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
+  document.querySelectorAll('.watch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.video,b)));
   v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
   p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
   cc.addEventListener('click',()=>setCC(cc.getAttribute('aria-pressed')!=='true'));
   re.addEventListener('click',()=>{p.hidden=true; v.controls=true; v.currentTime=0; v.play();});
   v.addEventListener('ended',()=>{p.hidden=false; p.querySelector('span').textContent='Watch again';});
-  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{ if(!v.paused) v.pause(); }));
+  x.addEventListener('click',close);
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
 })();
 </script>
 </body>
