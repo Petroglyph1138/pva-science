@@ -145,30 +145,30 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
    <figure><canvas id="c6" width="420" height="420" aria-label="Starlight bending as it passes through moving air on its way to your eye"></canvas><figcaption>Through the air: the light bends this way and that</figcaption></figure>
    <figure><canvas id="c7" width="420" height="420" aria-label="What you see when you look up: the star twinkles"></canvas><figcaption>What you see when you look up</figcaption></figure>
   </div>
-  <label for="air6">How stirred up is the air?</label>
+  <label for="air6">How mixed up is the air? (warm and cool pockets)</label>
   <input id="air6" type="range" min="0" max="10" value="5" aria-describedby="air6v">
-  <div class="scale"><span>calm</span><span>breezy</span><span>windy</span></div>
-  <div class="readout" id="air6v">Air: breezy</div>
+  <div class="scale"><span>steady air</span><span>some pockets</span><span>lots of pockets</span></div>
+  <div class="readout" id="air6v">Air: some pockets</div>
  </div>
  <div class="panel" style="margin-top:20px">
-  <h2>Why do stars twinkle?</h2>
-  <div class="status">Starlight has to pass through Earth's air before it reaches your eyes. The air is always moving, and moving air bends the light a little this way and that. A star is so far away that its light comes from one tiny point, so each bend makes it flicker. The more stirred up the air, the harder and faster a star twinkles.</div>
-  <div class="think"><b>Think:</b> Watch both sides at the same time. What happens on the right each time the light bends on the left? Move the slider from calm to windy. How does the twinkling change, and why?</div>
+  <div class="hrow"><h2>Why do stars twinkle?</h2><button class="watch" data-video="twinkle">Watch the video</button></div>
+  <div class="status">Starlight has to pass through Earth's air before it reaches your eyes. The air is always moving, and pockets of warmer and cooler air bend the light a little this way and that. A star is so far away that its light comes from one tiny point, so each bend makes it flicker. The more mixed up the air, the harder and faster a star twinkles.</div>
+  <div class="think"><b>Think:</b> Watch both sides at the same time. What happens on the right each time an air pocket bends the light on the left? Move the slider from steady air to lots of pockets. How does the twinkling change, and why?</div>
  </div>
 </section>
 <!-- 5 -->
 <section id="t5">
  <div class="wrap">
   <div class="panel"><canvas id="c4" width="600" height="300" aria-label="A star and a planet in the night sky: the star twinkles and the planet stays steady"></canvas>
-   <label for="air4">How stirred up is the air?</label>
+   <label for="air4">How mixed up is the air? (warm and cool pockets)</label>
    <input id="air4" type="range" min="0" max="10" value="5">
-   <div class="scale"><span>calm</span><span>breezy</span><span>windy</span></div>
-   <div class="readout" id="air4v">Air: breezy</div>
+   <div class="scale"><span>steady air</span><span>some pockets</span><span>lots of pockets</span></div>
+   <div class="readout" id="air4v">Air: some pockets</div>
   </div>
   <div class="panel">
    <h2>Star or planet?</h2>
-   <div class="status">The star's light comes from one tiny point, so moving air makes it flicker. The planet's light comes from a tiny disk, so it stays steady.</div>
-   <div class="think"><b>Think:</b> Move the slider from calm to windy. Which one twinkles more as the air gets rougher? How did Noor's cousin know the steady dot was a planet?</div>
+   <div class="status">The star's light comes from one tiny point, so air pockets make it flicker. The planet's light comes from a tiny disk, so it stays steady.</div>
+   <div class="think"><b>Think:</b> Move the slider from steady air to lots of pockets. Which one twinkles more as the air gets more mixed up? How did Noor's cousin know the steady dot was a planet?</div>
   </div>
  </div>
  </section>
@@ -301,7 +301,7 @@ const R4 = rng(23), bg4 = Array.from({length: 60}, () => ({x: R4() * 600, y: R4(
 let ph4 = 0, last4 = 0;    // same air slider idea as tab 4: more stirred-up air = faster, stronger flicker
 function draw4(t){
   const lvl = +$("air4").value, dt = last4 ? Math.min(50, t - last4) : 16; last4 = t; ph4 += dt * (0.25 + lvl * 0.22); const T = ph4;
-  $("air4v").textContent = "Air: " + (lvl === 0 ? "calm, no moving air" : lvl <= 3 ? "light breeze" : lvl <= 7 ? "breezy" : "windy, very stirred up");
+  $("air4v").textContent = "Air: " + (lvl === 0 ? "steady, no pockets" : lvl <= 3 ? "a few pockets" : lvl <= 7 ? "some pockets" : "lots of pockets, very mixed");
   x4.fillStyle = "#06101C"; x4.fillRect(0, 0, 600, 300);
   bg4.forEach(b => { const tw = lvl ? 1 - lvl / 14 * (.5 + .5 * Math.sin(T / 160 * b.f + b.p)) : .9; x4.fillStyle = "rgba(230,240,255," + (.35 * tw + .1) + ")"; x4.beginPath(); x4.arc(b.x, b.y, b.r, 0, 7); x4.fill(); });
   // star: a tiny point, so every bend of the light changes what reaches your eye
@@ -321,26 +321,29 @@ function draw4(t){
 // ---------- 4. Why stars twinkle: the light path (left) and the view from the ground (right), driven by the same wobble ----------
 const c6 = $("c6"), x6 = c6.getContext("2d"), c7 = $("c7"), x7 = c7.getContext("2d");
 const R7 = rng(11), bgStars = Array.from({length: 70}, () => ({x: R7() * 420, y: R7() * 300, r: .4 + R7() * 1.1, p: R7() * 6.28, f: .5 + R7()}));
+// warm and cool air pockets drifting across the light's path; more appear as the slider goes up
+const R8 = rng(29), POCKETS = Array.from({length: 14}, (_, i) => ({layer: i % 4, x: R8() * 460, v: (i % 3 ? 1 : -1) * (.02 + R8() * .025), warm: i % 2 === 0, rx: 34 + R8() * 20, on: (i + 1) / 15}));
 function wob(t, s){ return Math.sin(t / 113 + s) * .6 + Math.sin(t / 47 + s * 2.3) * .4; }
 let ph6 = 0, last6 = 0;    // twinkle clock: runs faster when the air is more stirred up
 function draw6(t){
   const lvl = +$("air6").value, air = lvl > 0, a = Math.min(1.25, lvl / 6);   // bend size grows with the air
   const dt = last6 ? Math.min(50, t - last6) : 16; last6 = t; ph6 += dt * (0.25 + lvl * 0.22);   // and so does the flicker rate
-  $("air6v").textContent = "Air: " + (lvl === 0 ? "calm, no moving air" : lvl <= 3 ? "light breeze" : lvl <= 7 ? "breezy" : "windy, very stirred up");
+  $("air6v").textContent = "Air: " + (lvl === 0 ? "steady, no pockets" : lvl <= 3 ? "a few pockets" : lvl <= 7 ? "some pockets" : "lots of pockets, very mixed");
   t = ph6;
   // left: star at the top, eye at the bottom, light bending in each moving air layer
   x6.fillStyle = COL.bg; x6.fillRect(0, 0, 420, 420);
   const layers = [150, 205, 260, 315];
-  if (air) layers.forEach((y, k) => { x6.strokeStyle = "rgba(110,193,228," + (.08 + lvl * .025) + ")"; x6.lineWidth = 26; x6.beginPath();
-    for (let x = 0; x <= 420; x += 8) { const yy = y + Math.sin(x / 45 + t / 380 + k * 1.7) * 7; x ? x6.lineTo(x, yy) : x6.moveTo(x, yy); } x6.stroke(); });
+  const live = POCKETS.filter(p => p.on <= lvl / 10).map(p => ({...p, px: ((p.x + p.v * t) % 460 + 460) % 460 - 20}));
+  live.forEach(p => { x6.fillStyle = p.warm ? "rgba(255,140,66,.38)" : "rgba(110,193,228,.38)"; x6.beginPath(); x6.ellipse(p.px, layers[p.layer], p.rx, 17, 0, 0, 7); x6.fill(); });
   glow(x6, 210, 50, 26, COL.sun, .9); x6.fillStyle = "#FFF6DA"; x6.beginPath(); x6.arc(210, 50, 4, 0, 7); x6.fill();
   x6.fillStyle = COL.head; x6.font = "bold 15px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x6.textAlign = "left"; x6.fillText("star (a tiny point)", 236, 55); x6.textAlign = "center";
   let x = 210, y = 60; const pts = [[x, y]];
-  layers.concat([380]).forEach((ly, k) => { x = 210 + a * 26 * wob(t, k * 1.9); pts.push([x, ly]); });
+  layers.forEach((ly, k) => { live.forEach(p => { if (p.layer === k) x += (p.warm ? 1 : -1) * 15 * Math.exp(-Math.pow((p.px - x) / 36, 2)); }); pts.push([x, ly]); });
+  pts.push([x, 380]);
   const hit = Math.abs(pts[pts.length - 1][0] - 210);           // how far the light misses the eye
   x6.strokeStyle = "rgba(255,214,107,.95)"; x6.lineWidth = 3; x6.beginPath(); pts.forEach(([px, py], i) => i ? x6.lineTo(px, py) : x6.moveTo(px, py)); x6.stroke();
   x6.fillStyle = COL.head; x6.beginPath(); x6.ellipse(210, 392, 22, 11, 0, 0, 7); x6.fill(); x6.fillStyle = COL.bg; x6.beginPath(); x6.arc(210, 392, 6, 0, 7); x6.fill();
-  x6.fillStyle = COL.muted; x6.font = "13px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x6.fillText("your eye", 280, 397); if (air) { x6.textAlign = "left"; x6.fillText("moving air", 12, 135); }
+  x6.fillStyle = COL.muted; x6.font = "13px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x6.fillText("your eye", 280, 397); if (air) { x6.textAlign = "left"; x6.fillStyle = "#FF8C42"; x6.fillText("warmer air", 12, 128); x6.fillStyle = "#6EC1E4"; x6.fillText("cooler air", 100, 128); }
   // right: the night sky as you see it; brightness and color jump when the light misses the eye
   const b = air ? Math.max(.15, 1 - hit / 34) : 1;
   x7.fillStyle = "#06101C"; x7.fillRect(0, 0, 420, 420);
@@ -349,7 +352,7 @@ function draw6(t){
   glow(x7, 210, 150, 34 * b + 8, hue, b); x7.fillStyle = hue; x7.beginPath(); x7.arc(210, 150, 2.5 + 2 * b, 0, 7); x7.fill();
   if (b > .6) { x7.strokeStyle = "rgba(255,246,218," + (b - .5) + ")"; x7.lineWidth = 1.5; x7.beginPath(); x7.moveTo(210 - 26 * b, 150); x7.lineTo(210 + 26 * b, 150); x7.moveTo(210, 150 - 26 * b); x7.lineTo(210, 150 + 26 * b); x7.stroke(); }
   x7.fillStyle = "#0B1622"; x7.beginPath(); x7.moveTo(0, 420); x7.lineTo(0, 345); for (let xx = 0; xx <= 420; xx += 30) x7.lineTo(xx, 340 + Math.sin(xx / 50) * 10 + (xx % 90 ? 0 : -14)); x7.lineTo(420, 420); x7.fill();
-  x7.fillStyle = air ? COL.accent : COL.muted; x7.font = "bold 16px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x7.textAlign = "center"; x7.fillText(air ? "twinkling" : "steady (no moving air)", 210, 395);
+  x7.fillStyle = air ? COL.accent : COL.muted; x7.font = "bold 16px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x7.textAlign = "center"; x7.fillText(air ? "twinkling" : "steady (no air pockets)", 210, 395);
 }
 // ---------- 5b. Near and far ----------
 const c5 = $("c5"), x5 = c5.getContext("2d");
@@ -404,7 +407,10 @@ requestAnimationFrame(loop);
       credit:"Simplified model, not to scale: in real stars, four hydrogen nuclei become one helium nucleus in several steps. Views of the Sun made with Adobe Firefly (artist's view); the core is drawn as a model. Narration voice: Kokoro."},
     balance:{title:'Watch: A balancing act',src:'media/L1_T3_Balance.mp4',vtt:'media/L1_T3_Balance.vtt',poster:'media/L1_T3_Balance_poster.jpg',
       label:'Animation: blue arrows show gravity pulling a star inward and orange arrows show energy from fusion pushing outward. When gravity squeezes the star, the core heats up and pushes back; when the star puffs out, the core cools and gravity pulls it back, until the two are balanced.',
-      credit:"Model: the arrows show forces, and the star's movement is exaggerated (real adjustments are tiny). Strictly, the outward push comes from the pressure of the very hot gas, kept hot by fusion. View of the Sun made with Adobe Firefly (artist's view). Narration voice: Kokoro."}
+      credit:"Model: the arrows show forces, and the star's movement is exaggerated (real adjustments are tiny). Strictly, the outward push comes from the pressure of the very hot gas, kept hot by fusion. View of the Sun made with Adobe Firefly (artist's view). Narration voice: Kokoro."},
+    twinkle:{title:'Watch: Why stars twinkle',src:'media/L1_T4_Twinkle.mp4',vtt:'media/L1_T4_Twinkle.vtt',poster:'media/L1_T4_Twinkle_poster.jpg',
+      label:'Video: the bright star Sirius twinkles and flashes colors above a school field at night. The camera rises straight up through the air, past clouds, to space. Faint warm and cool colors show pockets of air, and a small diagram shows the starlight bending as pockets drift across it. As less air is left above the camera, the twinkling fades, and in space Sirius shines steadily.',
+      credit:"Artist's view: the views of the school, the rise through the air and Earth from orbit were made with Adobe Firefly. Sirius, the colored air pockets and the light-path diagram were added in code; real air pockets are invisible, and the bending in the diagram is exaggerated. Narration voice: Kokoro."}
   };
   const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
         cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
