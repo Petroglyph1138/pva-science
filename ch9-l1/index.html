@@ -54,6 +54,31 @@ button.act:hover{background:#2C3A49}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+/* lesson videos: "Watch the video" button + pop-up player */
+.watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
+.watch::before{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.watch:hover{background:#C94C0A}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.hrow h2{margin:0}
+.hrow .watch{margin:0;padding:6px 14px 6px 11px;font-size:14px}
+.vmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,27,43,.78);padding:16px}
+.vmodal[hidden]{display:none}
+.vcard{background:var(--card);border-radius:16px;padding:14px 16px 12px;width:min(100%,calc((100vh - 200px)*16/9 + 32px));max-width:1100px;box-shadow:0 12px 48px rgba(0,0,0,.45)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.vhead h2{margin:0;font-size:19px}
+.vclose{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+.vbox video{width:100%;height:100%;display:block}
+.vbox video::cue{font-size:clamp(14px,2.4vw,24px);background:rgba(0,0,0,.72);color:#fff;line-height:1.35}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35));border:0;cursor:pointer;color:#fff;font-family:inherit}
+.play span{display:flex;align-items:center;gap:12px;background:var(--accent);padding:14px 26px 14px 20px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.play span::before{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.play:hover span{background:#C94C0A}
+.play[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.vbar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.vbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.vcard small{margin-top:8px}
 </style>
 <style>
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
@@ -85,7 +110,7 @@ canvas.day{background:#CFE8F7}
   <div class="panel"><canvas id="c1" class="day" width="600" height="380" aria-label="Two race cars side by side on a track, seen from above, with the pit wall at the top and trees at the bottom"></canvas>
    <small style="margin-top:8px">Seen from above, in slow motion. The track repeats, so a car that leaves one side comes back on the other.</small></div>
   <div class="panel">
-   <h2>Side-by-side race cars</h2>
+   <div class="hrow"><h2>Side-by-side race cars</h2><button class="watch" data-video="racecars">Watch the video</button></div>
    <label>Whose view? (your frame of reference)</label>
    <div class="seg" id="v1">
     <button aria-pressed="true" data-v="pit">Pit crew</button>
@@ -152,6 +177,20 @@ canvas.day{background:#CFE8F7}
  </div>
 </section>
 </div></main>
+<div class="vmodal" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt">
+ <div class="vcard">
+  <div class="vhead"><h2 id="vmt">Watch</h2><button class="vclose" id="vx">Close ✕</button></div>
+  <div class="vbox">
+   <video id="vv" preload="none" playsinline></video>
+   <button class="play" id="vp" aria-label="Play the video with narration"><span>Play</span></button>
+  </div>
+  <div class="vbar">
+   <button id="vcc" aria-pressed="true">Captions on</button>
+   <button id="vre">Replay</button>
+  </div>
+  <small id="vcr"></small>
+ </div>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -342,6 +381,40 @@ function draw3(t){
 }
 function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); else last2 = 0; if (active === "t3") draw3(t); else last3 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+
+// ---------- lesson videos (pop-up player) ----------
+(function(){
+  const VIDEOS={
+    racecars:{title:'Watch: Side-by-side race cars',src:'media/L9_T1_RaceCars.mp4',vtt:'media/L9_T1_RaceCars.vtt',poster:'media/L9_T1_RaceCars_poster.jpg',
+      label:'Video: two race cars, one olive green and one silver-blue, speed side by side at about 310 kilometers per hour. The video freezes four times to define motion, reference point, frame of reference and relative motion: arrows show both cars changing position along the track, the pit wall is outlined as a reference point for the pit crew, the driver of Car 1 is shown in her own car, her frame of reference, and a marker shows the gap between the two cars staying the same.',
+      credit:"Artist's view: the race cars, track and driver were made with Adobe Firefly (they are not real teams or cars). The freeze frames, labels and definitions were added in code; the definitions follow the Lesson 1 reading. Narration voice: Kokoro."}
+  };
+  const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
+        cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
+        t=document.getElementById('vmt'), cr=document.getElementById('vcr');
+  let opener=null;
+  const tr=()=>v.textTracks&&v.textTracks[0];
+  const setCC=on=>{const k=tr(); if(k) k.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  function open(id,btn){
+    const d=VIDEOS[id]; if(!d) return; opener=btn;
+    t.textContent=d.title; cr.innerHTML=d.credit;
+    v.innerHTML='<source src="'+d.src+'" type="video/mp4"><track kind="captions" src="'+d.vtt+'" srclang="en" label="English" default>';
+    v.poster=d.poster; v.setAttribute('aria-label',d.label); v.controls=false; v.load();
+    p.hidden=false; p.querySelector('span').textContent='Play';
+    m.hidden=false; p.focus();
+  }
+  function close(){ if(m.hidden) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
+  document.querySelectorAll('.watch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.video,b)));
+  v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
+  p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
+  cc.addEventListener('click',()=>setCC(cc.getAttribute('aria-pressed')!=='true'));
+  re.addEventListener('click',()=>{p.hidden=true; v.controls=true; v.currentTime=0; v.play();});
+  v.addEventListener('ended',()=>{p.hidden=false; p.querySelector('span').textContent='Watch again';});
+  x.addEventListener('click',close);
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
+})();
 </script>
 </body>
 </html>
