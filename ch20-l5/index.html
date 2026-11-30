@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Sun, an Ordinary Star Explore</title>
+<style>
+:root{--page:#F5F7FA;--card:#FFFFFF;--ink:#1C2733;--soft:#5B6B7B;--line:#E3E8EE;--accent:#E8590C;--accent-soft:#FFF1E8;--blue:#1C7ED6;--space:#0B1B2B;--ok:#2F9E44}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 0}
+.inner{max-width:1120px;margin:0 auto}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{margin:4px 0 2px;font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
+.sub{color:var(--soft);font-size:15px;margin-bottom:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px 2px}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 14px 11px;font-family:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--soft);font-size:12px;margin-right:8px}
+nav button[aria-selected=true] .n{background:var(--accent);color:#fff}
+/* narrower windows: tabs become a grid of buttons that always fits, wrapping to as many rows as needed */
+@media (max-width:1000px){
+  header{padding-bottom:14px}
+  nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  nav button{white-space:normal;text-align:left;line-height:1.25;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--page)}
+  nav button .n{flex:0 0 22px}
+  nav button[aria-selected=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+}
+@media (max-width:420px){ nav{grid-template-columns:1fr 1fr} nav button{font-size:14px;padding:9px 10px} }
+main{padding:20px 16px 40px}
+section{display:none} section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+.panel h2{margin:0 0 6px;font-size:19px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:620px){.pair{grid-template-columns:1fr}}
+figure{margin:0}
+figcaption{font-size:14px;font-weight:600;color:var(--soft);text-align:center;margin-top:8px}
+canvas{width:100%;height:auto;display:block;background:var(--space);border-radius:12px;touch-action:none}
+label{display:block;margin:14px 0 6px;font-weight:650;font-size:14px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.readout{display:inline-block;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:6px 12px;margin:12px 0 4px}
+.status{font-size:16px;color:var(--ink);min-height:3em;margin:8px 0}
+.think{border:1px solid var(--line);border-left:4px solid var(--blue);padding:10px 14px;background:#F8FBFF;border-radius:10px;margin-top:14px;font-size:15px}
+.think b{color:var(--blue)}
+button.act{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+button.act:hover{background:#2C3A49}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-2px}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+:focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+/* lesson videos: "Watch the video" button + pop-up player */
+.watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
+.watch::before{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.watch:hover{background:#C94C0A}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.hrow h2{margin:0}
+.hrow .watch{margin:0;padding:6px 14px 6px 11px;font-size:14px}
+.vmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,27,43,.78);padding:16px}
+.vmodal[hidden]{display:none}
+.vcard{background:var(--card);border-radius:16px;padding:14px 16px 12px;width:min(100%,calc((100vh - 200px)*16/9 + 32px));max-width:1100px;box-shadow:0 12px 48px rgba(0,0,0,.45)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.vhead h2{margin:0;font-size:19px}
+.vclose{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+.vbox video{width:100%;height:100%;display:block}
+.vbox video::cue{font-size:clamp(14px,2.4vw,24px);background:rgba(0,0,0,.72);color:#fff;line-height:1.35}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35));border:0;cursor:pointer;color:#fff;font-family:inherit}
+.play span{display:flex;align-items:center;gap:12px;background:var(--accent);padding:14px 26px 14px 20px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.play span::before{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.play:hover span{background:#C94C0A}
+.play[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.vbar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.vbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.vcard small{margin-top:8px}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.seg button{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <div class="eyebrow">Grade 6 Science · Chapter 20 · Lesson 5</div>
+  <h1>Our Sun, an Ordinary Star</h1>
+  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes.</div>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-t="t1"><span class="n">1</span>An ordinary star</button>
+    <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>A star on its own</button>
+    <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Inside the Sun</button>
+    <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>Energy's long trip</button>
+  </nav>
+</div></header>
+<main><div class="inner">
+<!-- 1 -->
+<section id="t1" class="on">
+ <div class="wrap">
+  <div class="panel"><canvas id="c1" width="600" height="460" aria-label="The Sun moving farther away until it looks like a tiny star, and a size lineup of a red dwarf, the Sun and a giant star"></canvas></div>
+  <div class="panel">
+   <h2>An ordinary star</h2>
+   <label for="s1">Move the Sun farther away</label>
+   <input id="s1" type="range" min="0" max="100" value="0">
+   <div class="scale"><span>where it really is</span><span>as far as the next star</span></div>
+   <div class="readout" id="r1"></div>
+   <div class="status" id="st1"></div>
+   <div class="think"><b>Think:</b> Why does the Sun look so much bigger and brighter than the stars at night? Is the Sun a very unusual star, or a lot like other stars? (Key Fact 1)</div>
+   <small>Model, not to scale. The giant is drawn only partly; real giants can be many times wider still. Numbers come from the lesson reading and NASA.</small>
+  </div>
+ </div>
+</section>
+<!-- 2 -->
+<section id="t2">
+ <div class="wrap">
+  <div class="panel"><canvas id="c2" width="600" height="440" aria-label="Three views: the Sun alone, a cluster of stars close together, and two stars orbiting each other"></canvas></div>
+  <div class="panel">
+   <h2>A star on its own</h2>
+   <label for="s2">Zoom out from the binary star</label>
+   <input id="s2" type="range" min="0" max="100" value="0">
+   <div class="scale"><span>close up</span><span>seen from far away</span></div>
+   <div class="readout" id="r2"></div>
+   <div class="status" id="st2"></div>
+   <div class="think"><b>Think:</b> Is the Sun near or far from other stars? What is a binary star? Why might a dot in the night sky really be two stars? (Key Facts 2 and 3)</div>
+   <small>Model, not to scale. NASA says more than half of all stars in the sky have one or more partners.</small>
+  </div>
+ </div>
+</section>
+<!-- 3 -->
+<section id="t3">
+ <div class="wrap">
+  <div class="panel"><canvas id="c3" width="600" height="460" aria-label="A cutaway of the Sun showing four layers: core, radiative zone, convective zone and atmosphere"></canvas></div>
+  <div class="panel">
+   <h2>Inside the Sun</h2>
+   <label>Tap a layer, from the center out</label>
+   <div class="seg" id="k3"><button aria-pressed="true" data-v="0">1 Core</button><button aria-pressed="false" data-v="1">2 Radiative zone</button><button aria-pressed="false" data-v="2">3 Convective zone</button><button aria-pressed="false" data-v="3">4 Atmosphere</button></div>
+   <div class="readout" id="r3"></div>
+   <div class="status" id="st3"></div>
+   <div class="think"><b>Think:</b> Put the four layers in order from the center out. What happens in each one? (Key Fact 4)</div>
+   <small>A simple model with four layers, as in the reading. Scientists know about even more layers. Layer sizes are drawn roughly to scale; the atmosphere really reaches much farther.</small>
+  </div>
+ </div>
+</section>
+<!-- 4 -->
+<section id="t4">
+ <div class="wrap">
+  <div class="panel"><canvas id="c4" width="600" height="460" aria-label="Energy made in the Sun's core bouncing through the radiative zone, riding convection currents, and leaving for Earth"></canvas>
+   <div class="row" style="margin-top:10px"><button class="act" id="p4">Play</button><button class="act" id="b4">Start over</button></div></div>
+  <div class="panel">
+   <h2>Energy's long trip</h2>
+   <label for="s4">Where is the energy now?</label>
+   <input id="s4" type="range" min="0" max="1000" value="0">
+   <div class="scale"><span>core</span><span>radiative</span><span>convective</span><span>to Earth</span></div>
+   <div class="readout" id="r4"></div>
+   <div class="status" id="st4"></div>
+   <div class="think"><b>Think:</b> What happens in the core? Follow the energy out: which layers does it pass through, and how does it move in each one? (Key Fact 5)</div>
+   <small>Model: the zigzag and the loops are drawn much bigger and simpler than real ones. Estimates for the trip through the radiative zone range from tens of thousands to hundreds of thousands of years.</small>
+  </div>
+ </div>
+</section>
+</div></main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const F = "\"Segoe UI\", Inter, Roboto, Arial, sans-serif";
+const COL = {bg:"#0B1B2B", head:"#D9F2E6", muted:"#9CC0B0", sun:"#FFD66B", hot:"#FF6B3D", blue:"#6EC1E4", accent:"#FF8C42", red:"#FF7A59"};
+let active = "t1";
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  active = b.dataset.t;
+}));
+function seg(id, onChange){ const g = $(id); let val = g.querySelector("[aria-pressed=true]").dataset.v;
+  g.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); val = b.dataset.v; if (onChange) onChange(val); }));
+  return () => val; }
+function rng(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function glow(ctx, x, y, r, color, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+function tag(ctx, txt, x, y, col, size, align){ ctx.font = "bold " + (size || 14) + "px " + F; ctx.textAlign = align || "center"; ctx.fillStyle = col || COL.head; ctx.fillText(txt, x, y); }
+function sky(ctx, w, h, seed, n){ ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, w, h); const R = rng(seed); for (let i = 0; i < n; i++) { ctx.fillStyle = "rgba(230,240,255," + (.15 + R() * .35) + ")"; ctx.beginPath(); ctx.arc(R() * w, R() * h, .4 + R() * .9, 0, 7); ctx.fill(); } }
+
+// ---------- 1. An ordinary star ----------
+const c1 = $("c1"), x1 = c1.getContext("2d");
+const AU_LY = 1 / 63241;           // 1 astronomical unit in light-years
+function draw1(){
+  const u = +$("s1").value / 100, distLY = Math.pow(10, Math.log10(AU_LY) + u * (Math.log10(4.24) - Math.log10(AU_LY)));   // 1 AU to 4.24 ly, log scale
+  const au = distLY / AU_LY;
+  sky(x1, 600, 460, 9, 150);
+  // top: the Sun as you would see it
+  const cy = 150, r = Math.max(1.4, 70 / au), b = Math.min(1, 1 / Math.sqrt(au)) * .9 + .1;
+  glow(x1, 300, cy, r * 2.6 + 10, COL.sun, .35 + .4 * b); x1.fillStyle = "#FFF4C8"; x1.beginPath(); x1.arc(300, cy, r, 0, 7); x1.fill();
+  if (r < 4) { x1.strokeStyle = "rgba(255,246,218,.7)"; x1.lineWidth = 1.2; x1.beginPath(); x1.moveTo(288, cy); x1.lineTo(312, cy); x1.moveTo(300, cy - 12); x1.lineTo(300, cy + 12); x1.stroke(); }
+  tag(x1, "the Sun", 300, cy + Math.max(r, 12) + 26, COL.sun, 15);
+  // light travel time
+  const mins = distLY * 525960;   // minutes in a year
+  const t = mins < 120 ? Math.round(mins) + " minutes" : mins < 2880 ? (mins / 60).toFixed(0) + " hours" : mins < 525960 ? (mins / 1440).toFixed(0) + " days" : (distLY).toFixed(1) + " years";
+  // bottom: size lineup (not to scale with the top)
+  x1.strokeStyle = "rgba(156,192,176,.3)"; x1.beginPath(); x1.moveTo(20, 292); x1.lineTo(580, 292); x1.stroke();
+  tag(x1, "SIZE LINEUP", 24, 314, COL.muted, 12, "left");
+  const base = 372;
+  glow(x1, 110, base, 26, COL.red, .5); x1.fillStyle = COL.red; x1.beginPath(); x1.arc(110, base, 9, 0, 7); x1.fill(); tag(x1, "red dwarf", 110, base + 38, COL.head, 13); tag(x1, "smaller, cooler", 110, base + 54, COL.muted, 12);
+  glow(x1, 245, base, 60, COL.sun, .45); x1.fillStyle = "#FFE48A"; x1.beginPath(); x1.arc(245, base, 30, 0, 7); x1.fill(); tag(x1, "the Sun", 245, base + 50, COL.sun, 13); tag(x1, "medium: a yellow dwarf", 245, base + 66, COL.muted, 12);
+  x1.save(); x1.beginPath(); x1.rect(330, 300, 270, 160); x1.clip(); glow(x1, 620, base + 30, 280, "#FFB46B", .35); x1.fillStyle = "#FFB46B"; x1.beginPath(); x1.arc(640, base + 40, 200, 0, 7); x1.fill(); x1.restore();
+  tag(x1, "a giant", 520, 372, "#3A2200", 15); tag(x1, "many times bigger", 520, 392, "#3A2200", 12);
+  $("r1").textContent = "Light from the Sun takes " + t + " to reach you";
+  const st = u < .02 ? "This is the Sun from Earth. It looks huge and bright because it is close: its light reaches us in about 8 minutes. About 109 Earths could line up across its face."
+    : u > .97 ? "Now the Sun is as far away as the next closest star, more than 4 light-years. It shrinks to a tiny point, just like the stars you see at night. The Sun is a star; it is just much closer to us."
+    : "The farther away it is, the smaller and dimmer it looks, like a streetlight a mile away compared with one across the street. The Sun itself has not changed.";
+  if ($("st1").textContent !== st) $("st1").textContent = st;
+}
+
+// ---------- 2. A star on its own ----------
+const c2 = $("c2"), x2 = c2.getContext("2d");
+const CL = (() => { const R = rng(31); return Array.from({length: 60}, () => { const a = R() * 6.28, d = Math.pow(R(), .7) * 70; return [Math.cos(a) * d, Math.sin(a) * d * .8, .6 + R() * 1.8, R() < .2 ? COL.blue : R() < .5 ? "#FFF4C8" : "#FFD9A0"]; }); })();
+function draw2(t){
+  const u = +$("s2").value / 100;
+  sky(x2, 600, 440, 12, 90);
+  [[0, "The Sun: on its own"], [200, "A cluster"], [400, "A binary star"]].forEach(([x, n]) => { x2.fillStyle = "rgba(255,255,255,.04)"; x2.beginPath(); x2.roundRect(x + 8, 40, 184, 360, 14); x2.fill(); tag(x2, n, x + 100, 30, COL.head, 14); });
+  // the Sun alone; nearest neighbor far away
+  glow(x2, 100, 200, 30, COL.sun, .6); x2.fillStyle = "#FFE48A"; x2.beginPath(); x2.arc(100, 200, 8, 0, 7); x2.fill();
+  tag(x2, "Sun", 100, 232, COL.sun, 13); tag(x2, "next star: more", 100, 352, COL.muted, 12); tag(x2, "than 4 light-years", 100, 368, COL.muted, 12); tag(x2, "away", 100, 384, COL.muted, 12);
+  x2.strokeStyle = "rgba(156,192,176,.5)"; x2.setLineDash([4, 5]); x2.beginPath(); x2.moveTo(100, 215); x2.lineTo(100, 335); x2.stroke(); x2.setLineDash([]);
+  // a cluster: many stars born together, close together
+  CL.forEach(([dx, dy, r, c]) => { glow(x2, 300 + dx, 210 + dy, r * 4, c, .4); x2.fillStyle = c; x2.beginPath(); x2.arc(300 + dx, 210 + dy, r, 0, 7); x2.fill(); });
+  tag(x2, "many stars close", 300, 352, COL.muted, 12); tag(x2, "together, born from", 300, 368, COL.muted, 12); tag(x2, "the same cloud", 300, 384, COL.muted, 12);
+  // a binary: two stars orbiting each other; zooming out merges them
+  const sep = 46 * (1 - u) + 1.2 * u, a = t / 1600, cx = 500, cy = 200;
+  const p1 = [cx + Math.cos(a) * sep * .38, cy + Math.sin(a) * sep * .25], p2 = [cx - Math.cos(a) * sep * .62, cy - Math.sin(a) * sep * .41];
+  if (u < .7) { x2.strokeStyle = "rgba(156,192,176," + (.5 * (1 - u / .7)) + ")"; x2.setLineDash([3, 5]); x2.beginPath(); x2.ellipse(cx, cy, sep * .38, sep * .25, 0, 0, 7); x2.stroke(); x2.beginPath(); x2.ellipse(cx, cy, sep * .62, sep * .41, 0, 0, 7); x2.stroke(); x2.setLineDash([]); }
+  const rs = 9 * (1 - u) + 1.6 * u;
+  glow(x2, p1[0], p1[1], rs * 4, "#FFF4C8", .5); glow(x2, p2[0], p2[1], rs * 3.4, COL.red, .5);
+  x2.fillStyle = "#FFF4C8"; x2.beginPath(); x2.arc(p1[0], p1[1], rs, 0, 7); x2.fill(); x2.fillStyle = COL.red; x2.beginPath(); x2.arc(p2[0], p2[1], rs * .75, 0, 7); x2.fill();
+  tag(x2, u > .85 ? "looks like one star" : "two stars orbiting", 500, 352, COL.muted, 12); tag(x2, u > .85 ? "from far away" : "each other", 500, 368, COL.muted, 12);
+  $("r2").textContent = u > .85 ? "Binary star: looks like one dot" : "Binary star: two stars";
+  const st = u < .02 ? "Many stars live in clusters, close together, or come in pairs. A binary star is two stars that orbit each other. The Sun is unusual: it is far from other stars. Zoom out from the binary star."
+    : u > .85 ? "From far away, the two stars blur into one dot. Many pairs look like one star from Earth. Alpha Centauri, the closest star system to us, looks like one bright point but is really two stars circling each other, with a third, smaller star nearby."
+    : "As you zoom out, the two stars seem to get closer together. They are still orbiting each other.";
+  if ($("st2").textContent !== st) $("st2").textContent = st;
+}
+
+// ---------- 3. Inside the Sun ----------
+const c3 = $("c3"), x3 = c3.getContext("2d"), layer3 = seg("k3");
+const LAY = [{n:"Core", r0:0, r1:.25, c:"#FFF1A8", note:"the center of the Sun, about 15 million °C. Gravity squeezes hydrogen so tightly that it fuses into helium. This fusion makes the Sun's energy."},
+  {n:"Radiative zone", r0:.25, r1:.7, c:"#FFC15A", note:"the layer just outside the core. The energy travels outward as light, bouncing from particle to particle."},
+  {n:"Convective zone", r0:.7, r1:1, c:"#FF8C42", note:"a thick layer where hot gas rises and cooler gas sinks in big loops called convection currents. The loops carry the energy up."},
+  {n:"Atmosphere", r0:1, r1:1.32, c:"rgba(255,140,66,.35)", note:"the outer layer of gas around the Sun. It reaches several million miles out into space."}];
+function draw3(t){
+  const k = +layer3(), cx = 185, cy = 235, R = 140, cut = -Math.PI / 4;
+  sky(x3, 600, 460, 21, 110);
+  glow(x3, cx, cy, R * 1.55, "#FF9A4A", .45);
+  x3.fillStyle = "rgba(255,170,90,.22)"; x3.beginPath(); x3.arc(cx, cy, R * 1.25, 0, 7); x3.fill();                 // atmosphere
+  x3.fillStyle = "#FF9A4A"; x3.beginPath(); x3.arc(cx, cy, R, 0, 7); x3.fill();
+  for (let i = 2; i >= 0; i--) { x3.fillStyle = LAY[i].c; x3.beginPath(); x3.moveTo(cx, cy); x3.arc(cx, cy, R * LAY[i].r1, -Math.PI / 2, 0); x3.closePath(); x3.fill(); }   // cutaway quarter
+  for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + (j + .5) * Math.PI / 6, rm = R * .85, ph = t / 900 + j * 2;
+    const ex = cx + Math.cos(a) * rm, ey = cy + Math.sin(a) * rm;
+    x3.strokeStyle = "rgba(120,40,0,.55)"; x3.lineWidth = 2; x3.beginPath(); x3.ellipse(ex, ey, R * .12, R * .055, a, 0, 7); x3.stroke();
+    x3.fillStyle = "#7A2E00"; x3.beginPath(); x3.arc(ex + Math.cos(a) * R * .12 * Math.cos(ph) - Math.sin(a) * R * .055 * Math.sin(ph), ey + Math.sin(a) * R * .12 * Math.cos(ph) + Math.cos(a) * R * .055 * Math.sin(ph), 3, 0, 7); x3.fill(); }
+  const L = LAY[k]; x3.strokeStyle = "#FFFFFF"; x3.lineWidth = 3; x3.setLineDash([6, 5]);
+  x3.beginPath(); x3.arc(cx, cy, R * L.r1, 0, 7); x3.stroke(); if (L.r0 > 0) { x3.beginPath(); x3.arc(cx, cy, R * L.r0, 0, 7); x3.stroke(); } x3.setLineDash([]);
+  LAY.forEach((l, i) => { const rr = R * (i === 3 ? 1.13 : (l.r0 + l.r1) / 2), ax = cx + rr * Math.cos(cut), ay = cy + rr * Math.sin(cut), lx = 400, ly = 120 + i * 62;
+    x3.strokeStyle = i === k ? "#FFFFFF" : "rgba(217,242,230,.5)"; x3.lineWidth = i === k ? 2 : 1; x3.beginPath(); x3.moveTo(ax, ay); x3.lineTo(lx - 10, ly - 5); x3.stroke();
+    x3.fillStyle = i === k ? "#FFFFFF" : "rgba(217,242,230,.6)"; x3.beginPath(); x3.arc(ax, ay, 4, 0, 7); x3.fill();
+    tag(x3, (i + 1) + "  " + l.n, lx, ly, i === k ? "#FFFFFF" : COL.muted, i === k ? 17 : 15, "left"); });
+  const er = R / 109; x3.fillStyle = COL.blue; x3.beginPath(); x3.arc(400, 408, Math.max(er, 1.4), 0, 7); x3.fill();
+  tag(x3, "Earth, to the same scale", 410, 413, COL.muted, 12, "left"); tag(x3, "(about 109 fit across the Sun)", 410, 430, COL.muted, 12, "left");
+  $("r3").textContent = (k + 1) + ". " + L.n;
+  const st = "The " + L.n.toLowerCase() + " is " + L.note;
+  if ($("st3").textContent !== st) $("st3").textContent = st;
+}
+
+// ---------- 4. Energy's long trip ----------
+const c4 = $("c4"), x4 = c4.getContext("2d"); let run4 = false, last4 = 0;
+$("p4").addEventListener("click", () => { if (+$("s4").value >= 1000) $("s4").value = 0; run4 = !run4; $("p4").textContent = run4 ? "Pause" : "Play"; });
+$("b4").addEventListener("click", () => { $("s4").value = 0; run4 = false; $("p4").textContent = "Play"; });
+const C4 = {x: 190, y: 250, R: 170};
+const WALK = (() => { const R = rng(77), pts = [[0, 0]]; let x = 0, y = 0;   // a random walk that drifts outward to the radiative zone's edge
+  while (Math.hypot(x, y) < .7 * C4.R) { const a = R() * 6.283; x += Math.cos(a) * 15 + .8; y += Math.sin(a) * 15 - .45; if (Math.hypot(x, y) < .25 * C4.R * .3) continue; pts.push([x, y]); } return pts; })();
+function pathAt(u){   // stages: 0-.1 core, .1-.6 radiative, .6-.85 convective loop, .85-1 out to Earth
+  const ox = C4.x, oy = C4.y;
+  if (u < .1) return [ox, oy, 0];
+  if (u < .6) { const f = (u - .1) / .5 * (WALK.length - 1), i = Math.floor(f), w = f - i, a = WALK[i], b = WALK[Math.min(WALK.length - 1, i + 1)]; return [ox + a[0] + (b[0] - a[0]) * w, oy + a[1] + (b[1] - a[1]) * w, 1]; }
+  const end = WALK[WALK.length - 1], ang = Math.atan2(end[1], end[0]);
+  if (u < .85) { const f = (u - .6) / .25, r = C4.R * (.72 + .26 * f), sw = Math.sin(f * Math.PI * 2) * .18; return [ox + Math.cos(ang + sw) * r, oy + Math.sin(ang + sw) * r, 2]; }
+  const f = (u - .85) / .15, sx = ox + Math.cos(ang) * C4.R, sy = oy + Math.sin(ang) * C4.R; return [sx + (560 - sx) * f, sy + (250 - sy) * f, 3]; }
+function draw4(t){
+  const dt = last4 ? Math.min(.05, (t - last4) / 1000) : 0; last4 = t;
+  if (run4) { const nv = Math.min(1000, +$("s4").value + dt * 70); $("s4").value = nv; if (nv >= 1000) { run4 = false; $("p4").textContent = "Play"; } }
+  const u = +$("s4").value / 1000, {x: cx, y: cy, R} = C4;
+  sky(x4, 600, 460, 41, 100);
+  glow(x4, cx, cy, R * 1.45, "#FF9A4A", .4);
+  x4.fillStyle = "#FF8C42"; x4.beginPath(); x4.arc(cx, cy, R, 0, 7); x4.fill();
+  x4.fillStyle = "#FFC15A"; x4.beginPath(); x4.arc(cx, cy, R * .7, 0, 7); x4.fill();
+  x4.fillStyle = "#FFF1A8"; x4.beginPath(); x4.arc(cx, cy, R * .25, 0, 7); x4.fill();
+  for (let j = 0; j < 10; j++) { const a = j * .628 + t / 6000, rm = R * .85; x4.strokeStyle = "rgba(120,40,0,.35)"; x4.lineWidth = 1.5; x4.beginPath(); x4.ellipse(cx + Math.cos(a) * rm, cy + Math.sin(a) * rm, R * .12, R * .055, a, 0, 7); x4.stroke(); }
+  tag(x4, "core", cx, cy + 5, "#7A4A00", 13); tag(x4, "radiative zone", cx, cy - R * .48, "#7A4A00", 13); tag(x4, "convective zone", cx, cy + R * .87, "#5A1E00", 12);
+  // trail and the energy packet
+  x4.strokeStyle = "rgba(255,255,255,.85)"; x4.lineWidth = 1.5; x4.beginPath(); const n = Math.ceil(u * 400);
+  for (let i = 0; i <= n; i++) { const p = pathAt(i / 400); i ? x4.lineTo(p[0], p[1]) : x4.moveTo(p[0], p[1]); } x4.stroke();
+  const [px, py, stage] = pathAt(u);
+  if (stage === 0) { const f = (Math.sin(t / 120) + 1) / 2; glow(x4, cx, cy, 20 + 14 * f, "#FFFFFF", .9); }
+  glow(x4, px, py, 16, "#FFFFFF", .9); x4.fillStyle = "#FFFFFF"; x4.beginPath(); x4.arc(px, py, 4, 0, 7); x4.fill();
+  // Earth far to the right (not to scale)
+  x4.fillStyle = COL.blue; x4.beginPath(); x4.arc(565, 250, 10, 0, 7); x4.fill(); tag(x4, "Earth", 565, 280, COL.blue, 13); tag(x4, "(not to scale)", 565, 296, COL.muted, 11);
+  const lab = ["1. Core: fusion", "2. Radiative zone: bouncing", "3. Convective zone: riding the loops", "4. Out through the atmosphere to Earth"][stage];
+  $("r4").textContent = lab;
+  const st = [ "In the core, gravity squeezes hydrogen atoms together so they fuse into helium. Each fusion gives off a tiny bit of energy, and the Sun fuses about 600 million tons of hydrogen every second.",
+    "In the radiative zone, the gas is packed so tightly that light can't travel straight. It bounces in every direction, like walking through a crowded hallway. This part of the trip takes many thousands of years.",
+    "In the convective zone, hot gas rises, gives off energy near the top, cools and sinks again. These convection currents carry the energy up much faster than light could.",
+    "The energy leaves the Sun's surface as light. Crossing space to Earth takes only about 8 minutes. The sunlight on your face started its trip in the core long before you were born."][stage];
+  if ($("st4").textContent !== st) $("st4").textContent = st;
+}
+function loop(t){ if (active === "t1") draw1(); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); else last4 = 0; requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
