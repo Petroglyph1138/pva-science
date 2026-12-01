@@ -104,7 +104,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  <div class="wrap">
   <div class="panel"><canvas id="c1" width="600" height="440" aria-label="A constellation seen from Earth that can be turned to see from the side how far away each star is"></canvas></div>
   <div class="panel">
-   <h2>Patterns, not neighbors</h2>
+   <div class="hrow"><h2>Patterns, not neighbors</h2><button class="watch" data-video="patterns">Watch the video</button></div>
    <label>Pick a star pattern</label>
    <div class="seg" id="k1"><button aria-pressed="true" data-v="ori">Orion</button><button aria-pressed="false" data-v="dip">Big Dipper</button></div>
    <label for="s1">Walk around to the side</label>
@@ -435,6 +435,9 @@ requestAnimationFrame(loop);
 // ---------- lesson videos (pop-up player) ----------
 (function(){
   const VIDEOS={
+    patterns:{title:'Watch: Patterns, not neighbors',src:'media/L4_T1_Patterns.mp4',vtt:'media/L4_T1_Patterns.vtt',poster:'media/L4_T1_Patterns_poster.jpg',
+      label:'Video: Orion high in the south over a school field on a winter night. The camera rises into space, then turns to look at Orion from the side. Seen from the side, the stars are spread out at very different distances from Earth: Bellatrix is about 250 light-years away, Betelgeuse about 550, and Alnilam about 1,300. The camera turns back and the stars line up into Orion again. A constellation is a pattern, not a neighborhood.',
+      credit:"The school field and trees were made with Adobe Firefly. Orion was drawn in code from real star positions and scientists' distance estimates (rounded; sources differ). Distances are squeezed to fit the screen. Narration voice: Kokoro."},
     yearsky:{title:'Watch: One year of the night sky',src:'media/L4_T4_YearSky.mp4',vtt:'media/L4_T4_YearSky.vtt',poster:'media/L4_T4_YearSky_poster.jpg',
       label:'Video: a camera looks south over a school field at 10 pm every night for a whole year. Orion, Leo, Scorpius and Pegasus slide from east to west as the months pass. Orion is high in the south in January, sets in the west by April, is gone in July, and starts rising in the east in October. A small map in the corner shows Earth moving around the Sun, with an arrow showing which way the camera looks at 10 pm.',
       credit:"The school field and trees were made with Adobe Firefly. The sky was drawn in code from real star positions, as seen from Maryland at 10 pm standard time. Narration voice: Kokoro."}
