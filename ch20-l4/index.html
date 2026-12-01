@@ -160,7 +160,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  <div class="wrap">
   <div class="panel"><canvas id="c4" width="600" height="500" aria-label="Earth's orbit around the Sun, seen from above, with constellations far out in space all around"></canvas></div>
   <div class="panel">
-   <h2>Around the Sun</h2>
+   <div class="hrow"><h2>Around the Sun</h2><button class="watch" data-video="yearsky">Watch the video</button></div>
    <label for="s4" id="l4">Month</label>
    <input id="s4" type="range" min="0" max="364" value="349">
    <div class="scale"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
@@ -172,6 +172,20 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
  </div>
 </section>
 </div></main>
+<div class="vmodal" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt">
+ <div class="vcard">
+  <div class="vhead"><h2 id="vmt">Watch</h2><button class="vclose" id="vx">Close ✕</button></div>
+  <div class="vbox">
+   <video id="vv" preload="none" playsinline></video>
+   <button class="play" id="vp" aria-label="Play the video with narration"><span>Play</span></button>
+  </div>
+  <div class="vbar">
+   <button id="vcc" aria-pressed="true">Captions on</button>
+   <button id="vre">Replay</button>
+  </div>
+  <small id="vcr"></small>
+ </div>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -417,6 +431,40 @@ function draw4(){
 }
 function loop(t){ if (active === "t1") draw1(); if (active === "t2") draw2(); if (active === "t3") draw3(t); else last3 = 0; if (active === "t4") draw4(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+
+// ---------- lesson videos (pop-up player) ----------
+(function(){
+  const VIDEOS={
+    yearsky:{title:'Watch: One year of the night sky',src:'media/L4_T4_YearSky.mp4',vtt:'media/L4_T4_YearSky.vtt',poster:'media/L4_T4_YearSky_poster.jpg',
+      label:'Video: a camera looks south over a school field at 10 pm every night for a whole year. Orion, Leo, Scorpius and Pegasus slide from east to west as the months pass. Orion is high in the south in January, sets in the west by April, is gone in July, and starts rising in the east in October. A small map in the corner shows Earth moving around the Sun, with an arrow showing which way the camera looks at 10 pm.',
+      credit:"The school field and trees were made with Adobe Firefly. The sky was drawn in code from real star positions, as seen from Maryland at 10 pm standard time. Narration voice: Kokoro."}
+  };
+  const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
+        cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
+        t=document.getElementById('vmt'), cr=document.getElementById('vcr');
+  let opener=null;
+  const tr=()=>v.textTracks&&v.textTracks[0];
+  const setCC=on=>{const k=tr(); if(k) k.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  function open(id,btn){
+    const d=VIDEOS[id]; if(!d) return; opener=btn;
+    t.textContent=d.title; cr.innerHTML=d.credit;
+    v.innerHTML='<source src="'+d.src+'" type="video/mp4"><track kind="captions" src="'+d.vtt+'" srclang="en" label="English" default>';
+    v.poster=d.poster; v.setAttribute('aria-label',d.label); v.controls=false; v.load();
+    p.hidden=false; p.querySelector('span').textContent='Play';
+    m.hidden=false; p.focus();
+  }
+  function close(){ if(m.hidden) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
+  document.querySelectorAll('.watch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.video,b)));
+  v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
+  p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
+  cc.addEventListener('click',()=>setCC(cc.getAttribute('aria-pressed')!=='true'));
+  re.addEventListener('click',()=>{p.hidden=true; v.controls=true; v.currentTime=0; v.play();});
+  v.addEventListener('ended',()=>{p.hidden=false; p.querySelector('span').textContent='Watch again';});
+  x.addEventListener('click',close);
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
+})();
 </script>
 </body>
 </html>
