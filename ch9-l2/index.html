@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed and Distance-Time Graphs Explore</title>
+<style>
+
+:root{--page:#F5F7FA;--card:#FFFFFF;--ink:#1C2733;--soft:#5B6B7B;--line:#E3E8EE;--accent:#E8590C;--accent-soft:#FFF1E8;--blue:#1C7ED6;--space:#0B1B2B;--ok:#2F9E44}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 0}
+.inner{max-width:1120px;margin:0 auto}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{margin:4px 0 2px;font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
+.sub{color:var(--soft);font-size:15px;margin-bottom:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px 2px}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:12px 14px 11px;font-family:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--soft);font-size:12px;margin-right:8px}
+nav button[aria-selected=true] .n{background:var(--accent);color:#fff}
+/* narrower windows: tabs become a grid of buttons that always fits, wrapping to as many rows as needed */
+@media (max-width:1000px){
+  header{padding-bottom:14px}
+  nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  nav button{white-space:normal;text-align:left;line-height:1.25;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--page)}
+  nav button .n{flex:0 0 22px}
+  nav button[aria-selected=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+}
+@media (max-width:420px){ nav{grid-template-columns:1fr 1fr} nav button{font-size:14px;padding:9px 10px} }
+main{padding:20px 16px 40px}
+section{display:none} section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+.panel h2{margin:0 0 6px;font-size:19px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:620px){.pair{grid-template-columns:1fr}}
+figure{margin:0}
+figcaption{font-size:14px;font-weight:600;color:var(--soft);text-align:center;margin-top:8px}
+canvas{width:100%;height:auto;display:block;background:var(--space);border-radius:12px;touch-action:none}
+label{display:block;margin:14px 0 6px;font-weight:650;font-size:14px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.readout{display:inline-block;font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:6px 12px;margin:12px 0 4px}
+.status{font-size:16px;color:var(--ink);min-height:3em;margin:8px 0}
+.think{border:1px solid var(--line);border-left:4px solid var(--blue);padding:10px 14px;background:#F8FBFF;border-radius:10px;margin-top:14px;font-size:15px}
+.think b{color:var(--blue)}
+button.act{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+button.act:hover{background:#2C3A49}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:-2px}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+:focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+/* lesson videos: "Watch the video" button + pop-up player */
+.watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
+.watch::before{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.watch:hover{background:#C94C0A}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.hrow h2{margin:0}
+.hrow .watch{margin:0;padding:6px 14px 6px 11px;font-size:14px}
+.vmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(11,27,43,.78);padding:16px}
+.vmodal[hidden]{display:none}
+.vcard{background:var(--card);border-radius:16px;padding:14px 16px 12px;width:min(100%,calc((100vh - 200px)*16/9 + 32px));max-width:1100px;box-shadow:0 12px 48px rgba(0,0,0,.45)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.vhead h2{margin:0;font-size:19px}
+.vclose{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.vbox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+.vbox video{width:100%;height:100%;display:block}
+.vbox video::cue{font-size:clamp(14px,2.4vw,24px);background:rgba(0,0,0,.72);color:#fff;line-height:1.35}
+.play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35));border:0;cursor:pointer;color:#fff;font-family:inherit}
+.play span{display:flex;align-items:center;gap:12px;background:var(--accent);padding:14px 26px 14px 20px;border-radius:999px;font-size:20px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.play span::before{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.play:hover span{background:#C94C0A}
+.play[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px}
+.vbar button{background:var(--page);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.vbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.vcard small{margin-top:8px}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.seg button{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+canvas.paper{background:#FFFFFF;border:1px solid var(--line)}
+canvas.day{background:#CFE8F7}
+.formula{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0 2px}
+.formula .eq{color:var(--accent)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15px;margin:8px 0;font-variant-numeric:tabular-nums}
+.mini b{color:var(--ink)} .mini span{color:var(--soft)}
+.answer{font-weight:700}
+.good{color:var(--ok)} .bad{color:#C92A2A}
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <div class="eyebrow">Grade 8 Science · Chapter 9 · Lesson 2</div>
+  <h1>Speed and Distance-Time Graphs</h1>
+  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes.</div>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-t="t1"><span class="n">1</span>One lap, two speeds</button>
+    <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>Speed = distance ÷ time</button>
+    <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Make a distance-time graph</button>
+    <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>Read the graph</button>
+  </nav>
+</div></header>
+<main><div class="inner">
+<!-- 1 -->
+<section id="t1" class="on">
+ <div class="wrap">
+  <div class="panel"><canvas id="c1" width="600" height="440" aria-label="A race car going around a simplified loop track, with a graph of its speed along the lap"></canvas>
+   <label for="s1" id="l1">Time into the lap</label>
+   <input id="s1" type="range" min="0" max="87319" value="0">
+   <div class="row"><button class="act" id="p1">Play (4× speed)</button><button class="act" id="b1">Start over</button></div></div>
+  <div class="panel">
+   <h2>One lap, two speeds</h2>
+   <div class="mini">
+    <span>Time</span><b id="m1t"></b>
+    <span>Distance so far</span><b id="m1d"></b>
+    <span>Speed right now (readout)</span><b id="m1v"></b>
+    <span>Average speed so far</span><b id="m1a"></b>
+   </div>
+   <div class="readout" id="r1"></div>
+   <div class="status" id="st1"></div>
+   <div class="think"><b>Think:</b> Watch the readout and the average. Why is Hamilton's average speed for the lap so much lower than his top speed? Which one is instantaneous speed? (Key Facts 1 and 2)</div>
+   <small>Model: the track is a simple loop, not Suzuka's real shape. The lap length (5,807 m), lap time (87.319 s), top speed (about 330 km/h) and slowest turn (about 89 km/h) match the reading; the speeds in between are smoothed.</small>
+  </div>
+ </div>
+</section>
+<!-- 2 -->
+<section id="t2">
+ <div class="wrap">
+  <div class="panel"><canvas id="c2" class="day" width="600" height="400" aria-label="An object moving along a straight path with a mark for each unit of time, showing the same distance each time"></canvas>
+   <div class="row" style="margin-top:10px"><button class="act" id="p2">Play</button></div></div>
+  <div class="panel">
+   <h2>Speed = distance ÷ time</h2>
+   <label>Pick a trip</label>
+   <div class="seg" id="k2"><button aria-pressed="true" data-v="walk">A brisk walk</button><button aria-pressed="false" data-v="car">CK-12's car trip</button><button aria-pressed="false" data-v="f1">Hamilton's lap</button></div>
+   <label for="d2" id="ld2">Distance</label>
+   <input id="d2" type="range" min="1" max="100" value="50">
+   <label for="t2s" id="lt2">Time</label>
+   <input id="t2s" type="range" min="1" max="100" value="50">
+   <div class="formula" id="f2"></div>
+   <label>Compared with what?</label>
+   <div class="seg" id="ref2"><button aria-pressed="true" data-v="ground">The ground (a reference point that is not moving)</button><button aria-pressed="false" data-v="beside">Someone beside it, going the same speed</button></div>
+   <div class="status" id="st2"></div>
+   <div class="think"><b>Think:</b> What does "per" mean in meters per second? Find the speed for the car trip. Why does a speed always need a reference point? (Key Facts 1, 3 and 4)</div>
+  </div>
+ </div>
+</section>
+<!-- 3 -->
+<section id="t3">
+ <div class="wrap">
+  <div class="panel"><canvas id="c3" class="paper" width="600" height="460" aria-label="A walker in a hallway above a distance-time graph that draws itself as the walker moves"></canvas></div>
+  <div class="panel">
+   <h2>Make a distance-time graph</h2>
+   <label>Tell the walker what to do</label>
+   <div class="seg" id="k3"><button aria-pressed="false" data-v="walk">Walk</button><button aria-pressed="false" data-v="fast">Walk fast</button><button aria-pressed="false" data-v="stop">Stop and wait</button><button aria-pressed="false" data-v="speedup">Speed up slowly</button></div>
+   <div class="row" style="margin-top:6px"><button class="act" id="b3">Start over</button></div>
+   <div class="readout" id="r3"></div>
+   <div class="status" id="st3"></div>
+   <div class="think"><b>Think:</b> Make a graph with a steep part, a flat part and a curved part. What does each shape tell you about the walker's speed? (Key Facts 5 and 6)</div>
+   <small>Time goes across the bottom; distance from the start goes up the side. The walker moves away from the start the whole time.</small>
+  </div>
+ </div>
+</section>
+<!-- 4 -->
+<section id="t4">
+ <div class="wrap">
+  <div class="panel"><canvas id="c4" class="paper" width="600" height="440" aria-label="A distance-time graph of a walk with three parts, A, B and C"></canvas></div>
+  <div class="panel">
+   <h2>Read the graph</h2>
+   <div class="status" style="min-height:0">A practice walk, different from the one in your notes. Read the graph, then check yourself.</div>
+   <label>1. In which part is the walker fastest?</label>
+   <div class="seg" id="q41"><button aria-pressed="false" data-v="A">A</button><button aria-pressed="false" data-v="B">B</button><button aria-pressed="false" data-v="C">C</button></div>
+   <label>2. In which part is the walker stopped?</label>
+   <div class="seg" id="q42"><button aria-pressed="false" data-v="A">A</button><button aria-pressed="false" data-v="B">B</button><button aria-pressed="false" data-v="C">C</button></div>
+   <label>3. Tap a part to see its speed (rise ÷ run)</label>
+   <div class="seg" id="q43"><button aria-pressed="false" data-v="A">Part A</button><button aria-pressed="false" data-v="B">Part B</button><button aria-pressed="false" data-v="C">Part C</button></div>
+   <div class="formula" id="f4"></div>
+   <div class="status" id="st4"></div>
+   <div class="row"><button class="act" id="n4">New walk</button></div>
+   <div class="think"><b>Think:</b> How can you tell which part is slowest without doing any math? Now use the same steps on the walk to the store in your notes. (Key Facts 5 and 7)</div>
+  </div>
+ </div>
+</section>
+</div></main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const F = "\"Segoe UI\", Inter, Roboto, Arial, sans-serif";
+const COL = {bg:"#0B1B2B", head:"#D9F2E6", muted:"#9CC0B0", ink:"#1C2733", soft:"#5B6B7B", grid:"#E3E8EE", accent:"#E8590C", blue:"#1C7ED6", ok:"#2F9E44", track:"#3A4654", red:"#C92A2A"};
+let active = "t1";
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.t));
+  active = b.dataset.t;
+}));
+function seg(id, onChange){ const g = $(id); let val = (g.querySelector("[aria-pressed=true]") || {dataset: {}}).dataset.v;
+  g.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); val = b.dataset.v; if (onChange) onChange(val); }));
+  return () => val; }
+function tag(ctx, txt, x, y, col, size, align, weight){ ctx.font = (weight || "bold") + " " + (size || 14) + "px " + F; ctx.textAlign = align || "center"; ctx.fillStyle = col || COL.ink; ctx.fillText(txt, x, y); }
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+const fmt = (x, d) => x.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtT = (x, d) => x.toLocaleString("en-US", {maximumFractionDigits: d});
+function setText(id, s){ if ($(id).textContent !== s) $(id).textContent = s; }
+
+// ---------- 1. One lap, two speeds ----------
+const LAP_M = 5807, LAP_S = 87.319, VMAX = 330 / 3.6, VMIN = 89 / 3.6;
+const c1 = $("c1"), x1 = c1.getContext("2d");
+const CTRL = [[150,255],[300,255],[450,255],[535,232],[560,175],[535,115],[470,92],[420,120],[375,150],[330,118],[300,72],[240,48],[160,52],[95,78],[58,125],[70,178],[105,205],[118,232]];
+const N1 = 1600;
+const PATH = (() => {   // closed Catmull-Rom curve through the control points
+  const P = [], n = CTRL.length;
+  for (let i = 0; i < n; i++) { const p0 = CTRL[(i - 1 + n) % n], p1 = CTRL[i], p2 = CTRL[(i + 1) % n], p3 = CTRL[(i + 2) % n];
+    for (let k = 0; k < 60; k++) { const t = k / 60, t2 = t * t, t3 = t2 * t;
+      P.push([0, 1].map(j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); } }
+  const L = [0]; for (let i = 1; i <= P.length; i++) L.push(L[i - 1] + Math.hypot(P[i % P.length][0] - P[i - 1][0], P[i % P.length][1] - P[i - 1][1]));
+  const tot = L[L.length - 1], out = [];
+  let j = 0; for (let i = 0; i < N1; i++) { const target = tot * i / N1; while (L[j + 1] < target) j++; const f = (target - L[j]) / (L[j + 1] - L[j]), a = P[j], b = P[(j + 1) % P.length]; out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); }
+  return out; })();
+const CURV = (() => { const k = PATH.map((p, i) => { const a = PATH[(i - 4 + N1) % N1], b = PATH[(i + 4) % N1];
+    const h1 = Math.atan2(p[1] - a[1], p[0] - a[0]), h2 = Math.atan2(b[1] - p[1], b[0] - p[0]); let d = Math.abs(h2 - h1); if (d > Math.PI) d = 2 * Math.PI - d; return d + 1e-4; });
+  let m = k; for (let pass = 0; pass < 3; pass++) m = m.map((_, i) => { let s = 0; for (let j = -14; j <= 14; j++) s += m[(i + j + N1) % N1]; return s / 29; }); return m; })();
+const KMAX = Math.max(...CURV), DS = LAP_M / N1;
+function profile(p){   // corner speeds from curvature, then accel and braking limits
+  let v = CURV.map(k => Math.min(VMAX, VMIN * Math.pow(KMAX / k, p)));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 1; i < N1 * 2; i++) { const a = (i - 1) % N1, b = i % N1, lim = Math.sqrt(v[a] * v[a] + 2 * 9 * DS); if (v[b] > lim) v[b] = lim; }       // speeding up: about 9 m/s² at most
+    for (let i = N1 * 2; i > 0; i--) { const a = i % N1, b = (i - 1) % N1, lim = Math.sqrt(v[a] * v[a] + 2 * 40 * DS); if (v[b] > lim) v[b] = lim; }    // braking: about 40 m/s²
+  }
+  return v; }
+function lapTime(v){ let t = 0; for (let i = 0; i < N1; i++) t += DS / ((v[i] + v[(i + 1) % N1]) / 2); return t; }
+const V1 = (() => { let lo = .05, hi = 2; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (lapTime(profile(m)) > LAP_S) lo = m; else hi = m; } return profile((lo + hi) / 2); })();
+const T1 = (() => { const t = [0]; for (let i = 1; i <= N1; i++) t.push(t[i - 1] + DS / ((V1[i - 1] + V1[i % N1]) / 2)); const k = LAP_S / t[N1]; return t.map(x => x * k); })();
+const START = (() => { let b = 0, d = 1e9; PATH.forEach((p, i) => { const q = Math.hypot(p[0] - 300, p[1] - 255); if (q < d) { d = q; b = i; } }); return b; })();
+let run1 = false, last1 = 0;
+$("p1").addEventListener("click", () => { if (+$("s1").value >= 87319) $("s1").value = 0; run1 = !run1; $("p1").textContent = run1 ? "Pause" : "Play (4× speed)"; });
+$("b1").addEventListener("click", () => { $("s1").value = 0; run1 = false; $("p1").textContent = "Play (4× speed)"; });
+function stateAt(t){ let lo = 0, hi = N1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T1[m] <= t) lo = m; else hi = m; }
+  const f = (t - T1[lo]) / Math.max(1e-6, T1[lo + 1] - T1[lo]); const s = (lo + f) * DS, v = V1[lo % N1] + (V1[(lo + 1) % N1] - V1[lo % N1]) * f; return {i: lo, f, s, v}; }
+function draw1(now){
+  const dt = last1 ? Math.min(.05, (now - last1) / 1000) : 0; last1 = now;
+  if (run1) { const nv = Math.min(87319, +$("s1").value + dt * 4000); $("s1").value = nv; if (nv >= 87319) { run1 = false; $("p1").textContent = "Play (4× speed)"; } }
+  const t = +$("s1").value / 1000, S1 = stateAt(t);
+  x1.fillStyle = "#CFE8F7"; x1.fillRect(0, 0, 600, 300); x1.fillStyle = "#8FC98A"; rr(x1, 14, 14, 572, 276, 14); x1.fill();
+  // track
+  const tr = (w, c) => { x1.strokeStyle = c; x1.lineWidth = w; x1.lineJoin = "round"; x1.beginPath(); PATH.forEach((p, i) => { const q = PATH[(i + START) % N1]; i ? x1.lineTo(q[0], q[1]) : x1.moveTo(q[0], q[1]); }); x1.closePath(); x1.stroke(); };
+  tr(24, "#FFFFFF"); tr(20, COL.track);
+  // trail of the part already driven, colored by speed
+  for (let k = 0; k < S1.i; k += 2) { const a = PATH[(k + START) % N1], b = PATH[(k + 2 + START) % N1], u = (V1[k] - VMIN) / (VMAX - VMIN);
+    x1.strokeStyle = "hsl(" + (210 - 200 * u) + ",85%,55%)"; x1.lineWidth = 6; x1.beginPath(); x1.moveTo(a[0], a[1]); x1.lineTo(b[0], b[1]); x1.stroke(); }
+  // start/finish
+  const sp = PATH[START]; x1.fillStyle = "#FFFFFF"; x1.fillRect(sp[0] - 3, sp[1] - 12, 6, 24); tag(x1, "start / finish", sp[0], sp[1] + 30, COL.ink, 12);
+  // car
+  const p = PATH[(S1.i + START) % N1], q = PATH[(S1.i + 3 + START) % N1], ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  x1.save(); x1.translate(p[0], p[1]); x1.rotate(ang); x1.fillStyle = COL.accent; rr(x1, -11, -5, 22, 10, 3); x1.fill(); x1.fillStyle = "#111"; x1.fillRect(-9, -7, 5, 3); x1.fillRect(-9, 4, 5, 3); x1.fillRect(4, -7, 5, 3); x1.fillRect(4, 4, 5, 3); x1.restore();
+  // speed readout bubble, like the TV graphic
+  const kmh = S1.v * 3.6; x1.fillStyle = "rgba(11,27,43,.86)"; rr(x1, 448, 22, 128, 56, 10); x1.fill();
+  tag(x1, Math.round(t > 0 ? kmh : 0) + "", 512, 58, "#FFFFFF", 26); tag(x1, "km/h right now", 512, 72, "#9CC0B0", 11, "center", "600");
+  // speed along the lap
+  const gx = 48, gy = 318, gw = 530, gh = 100;
+  x1.fillStyle = "#FFFFFF"; x1.fillRect(0, 300, 600, 140);
+  x1.strokeStyle = COL.grid; x1.lineWidth = 1; [0, 100, 200, 300].forEach(k => { const y = gy + gh - k / 340 * gh; x1.beginPath(); x1.moveTo(gx, y); x1.lineTo(gx + gw, y); x1.stroke(); tag(x1, k + "", gx - 6, y + 4, COL.soft, 11, "right", "600"); });
+  tag(x1, "km/h", gx - 6, gy - 6, COL.soft, 11, "right", "600");
+  x1.strokeStyle = "#B8C4CE"; x1.lineWidth = 1.5; x1.beginPath(); for (let k = 0; k <= N1; k++) { const X = gx + k / N1 * gw, Y = gy + gh - V1[k % N1] * 3.6 / 340 * gh; k ? x1.lineTo(X, Y) : x1.moveTo(X, Y); } x1.stroke();
+  x1.strokeStyle = COL.accent; x1.lineWidth = 2.5; x1.beginPath(); for (let k = 0; k <= S1.i; k++) { const X = gx + k / N1 * gw, Y = gy + gh - V1[k % N1] * 3.6 / 340 * gh; k ? x1.lineTo(X, Y) : x1.moveTo(X, Y); } x1.stroke();
+  const avg = t > .5 ? S1.s / t : 0;
+  if (t > .5) { const Y = gy + gh - avg * 3.6 / 340 * gh; x1.strokeStyle = COL.blue; x1.lineWidth = 2; x1.setLineDash([6, 5]); x1.beginPath(); x1.moveTo(gx, Y); x1.lineTo(gx + gw, Y); x1.stroke(); x1.setLineDash([]);
+    tag(x1, "average so far: " + Math.round(avg * 3.6) + " km/h", gx + gw - 4, Y - 6, COL.blue, 12, "right"); }
+  tag(x1, "distance around the lap →", gx + gw, gy + gh + 18, COL.soft, 11, "right", "600");
+  // panel
+  $("l1").textContent = "Time into the lap: " + fmt(t, 1) + " s";
+  setText("m1t", fmt(t, 1) + " s"); setText("m1d", fmt(Math.round(S1.s), 0) + " m");
+  setText("m1v", t > 0 ? Math.round(kmh) + " km/h" : "0 km/h (waiting to start)"); setText("m1a", t > .5 ? Math.round(avg * 3.6) + " km/h (" + fmt(avg, 1) + " m/s)" : "—");
+  const done = t >= LAP_S - .01;
+  setText("r1", done ? "Lap average: 5,807 m ÷ 87.319 s ≈ 66.5 m/s ≈ 239 km/h" : "Readout: " + Math.round(t > 0 ? kmh : 0) + " km/h");
+  const st = t < .01 ? "Press Play to drive Hamilton's pole lap. Watch the readout: it shows his instantaneous speed, the speed at one moment."
+    : done ? "Lap done: 5,807 meters in 87.319 seconds. His average speed for the whole lap was about 66.5 m/s, or 239 km/h, much lower than his top speed of about 330 km/h, because he slowed down for every turn."
+    : kmh < 130 ? "Slow turn! The readout drops as low as about 89 km/h here. Slow parts pull the average down."
+    : kmh > 300 ? "Flat out on the straight, over 300 km/h. The readout is high, but the average counts the slow turns too."
+    : "The readout keeps changing: that's instantaneous speed. The average is the total distance so far divided by the total time so far.";
+  setText("st1", st);
+}
+
+// ---------- 2. Speed = distance ÷ time ----------
+const c2 = $("c2"), x2 = c2.getContext("2d");
+const TRIPS = {
+  walk: {dl: "Distance", du: "m", dmin: 10, dmax: 200, dstep: 10, d: 90, tl: "Time", tu: "s", tmin: 10, tmax: 120, tstep: 10, t: 60, su: "m/s", who: "walker", unitT: "second", unitD: "meters", icon: "walk"},
+  car: {dl: "Distance", du: "miles", dmin: 20, dmax: 300, dstep: 10, d: 120, tl: "Time", tu: "hours", tmin: 1, tmax: 6, tstep: 1, t: 3, su: "miles per hour", who: "car", unitT: "hour", unitD: "miles", icon: "car"},
+  f1: {dl: "Distance", du: "m", dmin: 1000, dmax: 6000, dstep: 1, d: 5807, tl: "Time", tu: "s", tmin: 60, tmax: 120, tstep: .001, t: 87.319, su: "m/s", who: "F1 car", unitT: "second", unitD: "meters", icon: "f1"}};
+let trip2 = "walk", ph2 = 0, run2 = false, last2 = 0;
+function setTrip(k){ trip2 = k; const T = TRIPS[k], d = $("d2"), t = $("t2s");
+  d.min = T.dmin; d.max = T.dmax; d.step = T.dstep; d.value = T.d; t.min = T.tmin; t.max = T.tmax; t.step = T.tstep; t.value = T.t; ph2 = 0; }
+const trip2v = seg("k2", setTrip), ref2 = seg("ref2"); setTrip("walk");
+$("p2").addEventListener("click", () => { run2 = !run2; if (run2 && ph2 >= 1) ph2 = 0; $("p2").textContent = run2 ? "Pause" : "Play"; });
+function drawObj(ctx, kind, x, y, col){
+  ctx.fillStyle = col;
+  if (kind === "walk") { ctx.beginPath(); ctx.arc(x, y - 30, 7, 0, 7); ctx.fill(); rr(ctx, x - 6, y - 23, 12, 18, 4); ctx.fill(); ctx.fillRect(x - 6, y - 6, 4, 10); ctx.fillRect(x + 2, y - 6, 4, 10); }
+  else { rr(ctx, x - 22, y - 16, 44, 14, 5); ctx.fill(); if (kind === "car") { rr(ctx, x - 12, y - 26, 24, 12, 4); ctx.fill(); } ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(x - 12, y - 2, 5, 0, 7); ctx.arc(x + 12, y - 2, 5, 0, 7); ctx.fill(); } }
+function draw2(now){
+  const dt = last2 ? Math.min(.05, (now - last2) / 1000) : 0; last2 = now;
+  if (run2) { ph2 = Math.min(1, ph2 + dt / 6); if (ph2 >= 1) { run2 = false; $("p2").textContent = "Play"; } }
+  const T = TRIPS[trip2], D = +$("d2").value, Tm = +$("t2s").value, sp = D / Tm, beside = ref2() === "beside";
+  const dec = trip2 === "f1" ? 3 : 0;
+  $("ld2").textContent = T.dl + ": " + fmt(D, 0) + " " + T.du; $("lt2").textContent = T.tl + ": " + fmt(Tm, dec) + " " + T.tu;
+  x2.fillStyle = "#CFE8F7"; x2.fillRect(0, 0, 600, 400); x2.fillStyle = "#9CC48F"; x2.fillRect(0, 250, 600, 150);
+  const L = 40, R = 560, y = 200, chunks = trip2 === "car" ? Tm : trip2 === "walk" ? Tm / 10 : 5, chunkT = Tm / chunks;
+  x2.fillStyle = trip2 === "walk" ? "#D7D2C8" : "#4A5562"; x2.fillRect(L - 20, y - 4, R - L + 40, 22);
+  for (let k = 0; k <= chunks; k++) { const X = L + (R - L) * k / chunks; x2.strokeStyle = COL.ink; x2.lineWidth = 2; x2.beginPath(); x2.moveTo(X, y + 18); x2.lineTo(X, y + 30); x2.stroke();
+    if (chunks <= 12) { tag(x2, fmt(chunkT * k, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "h" : "s"), X, y + 46, COL.ink, 12); tag(x2, fmt(D * k / chunks, trip2 === "f1" ? 0 : 0) + " " + (T.du === "miles" ? "mi" : "m"), X, y + 62, COL.soft, 12, "center", "600"); } }
+  if (chunks <= 12) { const X0 = L, X1 = L + (R - L) / chunks; x2.strokeStyle = COL.accent; x2.lineWidth = 3; x2.beginPath(); x2.moveTo(X0, y - 36); x2.lineTo(X1, y - 36); x2.stroke();
+    tag(x2, "each " + fmt(chunkT, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "hour" : "s") + ": " + fmt(D / chunks, trip2 === "f1" ? 0 : 1).replace(/\.0$/, "") + " " + T.unitD, (X0 + X1) / 2 + 40, y - 44, COL.accent, 13, "left"); }
+  const X = L + (R - L) * ph2; drawObj(x2, T.icon, X, y + 10, COL.accent);
+  if (beside) drawObj(x2, T.icon, X, y - 50 + 40, "rgba(28,126,214,.85)");
+  tag(x2, "start", L, y + 86, COL.ink, 13); tag(x2, "finish", R, y + 86, COL.ink, 13);
+  tag(x2, "Time: " + fmt(Tm * ph2, trip2 === "f1" ? 1 : trip2 === "car" ? 1 : 0) + " " + T.tu + "    Distance: " + fmt(D * ph2, 0) + " " + T.du, 300, 40, COL.ink, 17);
+  if (beside) tag(x2, "Distance from the blue " + T.who + " beside it: 0 " + T.du + " the whole time", 300, 66, COL.blue, 14);
+  const sTxt = trip2 === "car" ? fmtT(sp, 1) + " " + T.su : fmtT(sp, trip2 === "f1" ? 1 : 2) + " " + T.su + (trip2 === "f1" ? " ≈ " + Math.round(sp * 3.6) + " km/h" : "");
+  const f = beside ? "Compared with the " + T.who + " beside it: speed = 0 " + (T.su === "m/s" ? "m/s" : T.su)
+    : "speed = " + fmt(D, 0) + " " + (T.du === "miles" ? "mi" : "m") + " ÷ " + fmt(Tm, dec) + " " + (T.tu === "hours" ? "h" : "s") + " = " + sTxt;
+  setText("f2", f);
+  const st = beside ? "Compared with the ground, the " + T.who + " moves at " + sTxt + ". Compared with something right beside it going the same speed, its speed is zero: the distance between them never changes. A speed only makes sense compared with a reference point."
+    : trip2 === "walk" ? "Speed tells how far something goes in a certain amount of time. \"Per\" means \"for each\": " + fmtT(sp, 2) + " m/s means " + fmtT(sp, 2) + " meters for each second. A brisk walk is about 1.5 m/s."
+    : trip2 === "car" ? "CK-12's car trip: 120 miles in 3 hours is 120 ÷ 3 = 40 miles per hour, or 40 miles for each hour. Try other trips with the sliders."
+    : "Hamilton's lap: 5,807 m ÷ 87.319 s ≈ 66.5 m/s, about 239 km/h. That's his average speed for the whole lap, not the speed on the readout at any one moment.";
+  setText("st2", st);
+}
+
+// ---------- 3. Make a distance-time graph ----------
+const c3 = $("c3"), x3 = c3.getContext("2d");
+const MODE = {walk: {v: 1.3, name: "walking"}, fast: {v: 2.6, name: "walking fast"}, stop: {v: 0, name: "stopped"}, speedup: {v: null, name: "speeding up"}};
+let g3 = {t: 0, d: 0, v: 0, mode: null, pts: [[0, 0]], parts: [], last: 0};
+const mode3 = seg("k3", (m) => { if (g3.t >= 60 || g3.d >= 100) return; g3.mode = m; g3.parts.push({m, t0: g3.t, d0: g3.d}); if (m === "speedup") g3.v = Math.min(g3.v, .3); });
+$("b3").addEventListener("click", () => { g3 = {t: 0, d: 0, v: 0, mode: null, pts: [[0, 0]], parts: [], last: 0}; document.querySelectorAll("#k3 button").forEach(b => b.setAttribute("aria-pressed", "false")); });
+function draw3(now){
+  const dt = g3.last ? Math.min(.05, (now - g3.last) / 1000) * 2 : 0; g3.last = now;   // time runs 2× fast
+  if (g3.mode && g3.t < 60 && g3.d < 100) {
+    const M = MODE[g3.mode]; if (M.v !== null) g3.v += (M.v - g3.v) * Math.min(1, dt * 6); else g3.v = Math.min(3.2, g3.v + .12 * dt);
+    g3.t = Math.min(60, g3.t + dt); g3.d = Math.min(100, g3.d + g3.v * dt);
+    const lp = g3.pts[g3.pts.length - 1]; if (g3.t - lp[0] > .1) g3.pts.push([g3.t, g3.d]);
+  }
+  x3.fillStyle = "#FFFFFF"; x3.fillRect(0, 0, 600, 460);
+  // hallway
+  const hx = 60, hw = 500; x3.fillStyle = "#EDE7DD"; x3.fillRect(hx - 10, 20, hw + 20, 56); x3.strokeStyle = "#C9BFAF"; x3.strokeRect(hx - 10, 20, hw + 20, 56);
+  for (let m = 0; m <= 100; m += 20) { const X = hx + m / 100 * hw; x3.fillStyle = "#9A8F7E"; x3.fillRect(X - 1, 70, 2, 6); tag(x3, m + " m", X, 92, COL.soft, 11, "center", "600"); }
+  drawObj(x3, "walk", hx + g3.d / 100 * hw, 66, COL.accent);
+  // graph
+  const gx = 70, gy = 120, gw = 500, gh = 290;
+  x3.strokeStyle = COL.grid; x3.lineWidth = 1;
+  for (let s = 0; s <= 60; s += 10) { const X = gx + s / 60 * gw; x3.beginPath(); x3.moveTo(X, gy); x3.lineTo(X, gy + gh); x3.stroke(); tag(x3, s + "", X, gy + gh + 18, COL.soft, 12, "center", "600"); }
+  for (let m = 0; m <= 100; m += 20) { const Y = gy + gh - m / 100 * gh; x3.beginPath(); x3.moveTo(gx, Y); x3.lineTo(gx + gw, Y); x3.stroke(); tag(x3, m + "", gx - 8, Y + 4, COL.soft, 12, "right", "600"); }
+  x3.strokeStyle = COL.ink; x3.lineWidth = 2; x3.beginPath(); x3.moveTo(gx, gy); x3.lineTo(gx, gy + gh); x3.lineTo(gx + gw, gy + gh); x3.stroke();
+  tag(x3, "time (s)", gx + gw, gy + gh + 38, COL.ink, 13, "right"); x3.save(); x3.translate(22, gy + gh / 2); x3.rotate(-Math.PI / 2); tag(x3, "distance from start (m)", 0, 0, COL.ink, 13); x3.restore();
+  const P = (t, d) => [gx + t / 60 * gw, gy + gh - d / 100 * gh];
+  x3.strokeStyle = COL.accent; x3.lineWidth = 3; x3.lineJoin = "round"; x3.beginPath(); g3.pts.concat([[g3.t, g3.d]]).forEach(([t, d], i) => { const [X, Y] = P(t, d); i ? x3.lineTo(X, Y) : x3.moveTo(X, Y); }); x3.stroke();
+  const [cx, cy] = P(g3.t, g3.d); x3.fillStyle = COL.accent; x3.beginPath(); x3.arc(cx, cy, 5, 0, 7); x3.fill();
+  // labels on each part
+  const words = {walk: "steady slope: steady speed", fast: "steeper: faster", stop: "flat: stopped", speedup: "curve: speed changing"};
+  const placed = [];
+  g3.parts.forEach((p, k) => { const end = k + 1 < g3.parts.length ? g3.parts[k + 1] : {t0: g3.t, d0: g3.d}; if (end.t0 - p.t0 < 3) return;
+    const [X0, Y] = P((p.t0 + end.t0) / 2, (p.d0 + end.d0) / 2); x3.font = "bold 12px " + F; const w = x3.measureText(words[p.m]).width + 12;
+    const X = Math.max(gx + w / 2 + 4, Math.min(gx + gw - w / 2 - 4, X0 - 10)); let by = Math.max(gy + 4, Math.min(gy + gh - 26, Y - 34));
+    for (let tries = 0; tries < 12 && placed.some(r => Math.abs(r[0] - X) < (r[2] + w) / 2 + 4 && Math.abs(r[1] - by) < 24); tries++) by = by - 24 < gy ? by + 24 * 3 : by - 24;
+    placed.push([X, by, w]);
+    x3.strokeStyle = "rgba(232,89,12,.5)"; x3.lineWidth = 1; x3.beginPath(); x3.moveTo(X0, Y); x3.lineTo(X, by + 10); x3.stroke();
+    x3.fillStyle = "rgba(255,241,232,.97)"; rr(x3, X - w / 2, by, w, 20, 6); x3.fill(); tag(x3, words[p.m], X, by + 14, COL.accent, 12); });
+  setText("r3", "Time " + fmt(g3.t, 1) + " s · distance " + fmt(g3.d, 1) + " m · speed " + fmt(g3.v, 1) + " m/s");
+  const m = g3.mode, done = g3.t >= 60 || g3.d >= 100;
+  const st = !m ? "Pick a button to start the walker. Each button changes how fast the walker moves, and the graph draws itself."
+    : done ? "Done! Look at your graph: steeper parts were faster, flat parts were stopped, and curved parts were changing speed. Press Start over to make another."
+    : m === "stop" ? "Flat line: the distance is not changing, so the walker is stopped. Zero speed."
+    : m === "fast" ? "Steeper line: more meters in each second, so a faster speed."
+    : m === "speedup" ? "Curved line: the line gets steeper and steeper, because the speed keeps going up."
+    : "Straight line: the same distance every second, a steady speed.";
+  setText("st3", st);
+}
+
+// ---------- 4. Read the graph ----------
+const c4 = $("c4"), x4 = c4.getContext("2d");
+let W4, pick4 = null;
+const q41 = seg("q41", () => upd4()), q42 = seg("q42", () => upd4()), q43 = seg("q43", (v) => { pick4 = v; upd4(); });
+function newWalk(){
+  const sp = [1, 1.5, 2, 2.5, 3].sort(() => Math.random() - .5), stopAt = [0, 1, 2][Math.floor(Math.random() * 3)];
+  const parts = []; let t = 0, d = 0, used = 0;
+  ["A", "B", "C"].forEach((n, i) => { const dur = 20 + 10 * Math.floor(Math.random() * 3), v = i === stopAt ? 0 : sp[used++]; parts.push({n, t0: t, d0: d, dur, v, rise: v * dur}); t += dur; d += v * dur; });
+  if (parts.filter(p => p.v > 0).map(p => p.v)[0] === parts.filter(p => p.v > 0).map(p => p.v)[1]) return newWalk();
+  W4 = {parts, T: t, D: Math.ceil(d / 20) * 20 + 20}; pick4 = null;
+  ["q41", "q42", "q43"].forEach(id => document.querySelectorAll("#" + id + " button").forEach(b => b.setAttribute("aria-pressed", "false")));
+  upd4(); }
+$("n4").addEventListener("click", newWalk);
+function upd4(){
+  if (!W4) return; const fast = W4.parts.reduce((a, b) => b.v > a.v ? b : a), stop = W4.parts.find(p => p.v === 0);
+  const a1 = q41(), a2 = q42(); let s = [];
+  if (a1) s.push(a1 === fast.n ? "Fastest: yes, " + a1 + " has the steepest line." : "Fastest: not " + a1 + ". Look for the steepest line.");
+  if (a2) s.push(a2 === stop.n ? "Stopped: yes, " + a2 + " is flat; the distance doesn't change." : "Stopped: not " + a2 + ". Look for a flat line.");
+  setText("st4", s.join(" ") || "Answer 1 and 2 by looking at the steepness of each part. Then tap a part to check its speed.");
+  if (pick4) { const p = W4.parts.find(q => q.n === pick4);
+    setText("f4", "Part " + p.n + ": " + fmt(p.rise, 0) + " m ÷ " + p.dur + " s = " + fmt(p.v, 1) + " m/s" + (p.v === 0 ? " (stopped)" : "")); }
+  else setText("f4", "");
+}
+function draw4(){
+  if (!W4) newWalk();
+  const gx = 64, gy = 24, gw = 510, gh = 360, T = W4.T, D = W4.D;
+  x4.fillStyle = "#FFFFFF"; x4.fillRect(0, 0, 600, 440);
+  x4.strokeStyle = COL.grid; x4.lineWidth = 1;
+  for (let s = 0; s <= T; s += 10) { const X = gx + s / T * gw; x4.beginPath(); x4.moveTo(X, gy); x4.lineTo(X, gy + gh); x4.stroke(); if (s % 20 === 0) tag(x4, s + "", X, gy + gh + 18, COL.soft, 12, "center", "600"); }
+  for (let m = 0; m <= D; m += 20) { const Y = gy + gh - m / D * gh; x4.beginPath(); x4.moveTo(gx, Y); x4.lineTo(gx + gw, Y); x4.stroke(); tag(x4, m + "", gx - 8, Y + 4, COL.soft, 12, "right", "600"); }
+  x4.strokeStyle = COL.ink; x4.lineWidth = 2; x4.beginPath(); x4.moveTo(gx, gy); x4.lineTo(gx, gy + gh); x4.lineTo(gx + gw, gy + gh); x4.stroke();
+  tag(x4, "time (s)", gx + gw, gy + gh + 38, COL.ink, 13, "right"); x4.save(); x4.translate(20, gy + gh / 2); x4.rotate(-Math.PI / 2); tag(x4, "distance from start (m)", 0, 0, COL.ink, 13); x4.restore();
+  const P = (t, d) => [gx + t / T * gw, gy + gh - d / D * gh];
+  W4.parts.forEach(p => { const [X0, Y0] = P(p.t0, p.d0), [X1, Y1] = P(p.t0 + p.dur, p.d0 + p.rise), on = pick4 === p.n;
+    if (on) { x4.fillStyle = "rgba(28,126,214,.10)"; x4.beginPath(); x4.moveTo(X0, Y0); x4.lineTo(X1, Y0); x4.lineTo(X1, Y1); x4.closePath(); x4.fill();
+      x4.strokeStyle = COL.blue; x4.lineWidth = 2; x4.setLineDash([5, 4]); x4.beginPath(); x4.moveTo(X0, Y0); x4.lineTo(X1, Y0); x4.lineTo(X1, Y1); x4.stroke(); x4.setLineDash([]);
+      tag(x4, "run " + p.dur + " s", (X0 + X1) / 2 + 10, Y0 - 7, COL.blue, 12); if (p.rise > 0) tag(x4, "rise " + p.rise + " m", X1 + 6, (Y0 + Y1) / 2 + 4, COL.blue, 12, "left"); }
+    x4.strokeStyle = COL.accent; x4.lineWidth = 4; x4.beginPath(); x4.moveTo(X0, Y0); x4.lineTo(X1, Y1); x4.stroke();
+    x4.fillStyle = COL.accent; x4.beginPath(); x4.arc(X0, Y0, 4, 0, 7); x4.arc(X1, Y1, 4, 0, 7); x4.fill();
+    x4.fillStyle = "#FFFFFF"; x4.beginPath(); x4.arc((X0 + X1) / 2 - 12, (Y0 + Y1) / 2 - 14, 12, 0, 7); x4.fill(); x4.strokeStyle = COL.ink; x4.lineWidth = 1.5; x4.stroke();
+    tag(x4, p.n, (X0 + X1) / 2 - 12, (Y0 + Y1) / 2 - 9, COL.ink, 14); });
+}
+function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); else last2 = 0; if (active === "t3") draw3(t); else g3.last = 0; if (active === "t4") draw4(t); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
