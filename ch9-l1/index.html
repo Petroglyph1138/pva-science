@@ -241,11 +241,11 @@ function foliageBlob(ctx, x, y, r, seed){
   for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, d = rnd() * r * .55, cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d * .85, rr = r * (.42 + rnd() * .25);
     const g = ctx.createRadialGradient(cx - rr * .35, cy - rr * .4, rr * .1, cx, cy, rr); g.addColorStop(0, "#5DB25A"); g.addColorStop(.6, "#2F8A3B"); g.addColorStop(1, "#1E6A2C");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.fill(); } }
-function treeTop(ctx, x, y, r){ softShadow(ctx, x + r * .35, y + r * .35, r * 1.15, r * .9, .35); foliageBlob(ctx, x, y, r, Math.round(x * 7 + y) & 255 || 3); }
-function treeSide(ctx, x, base, h){
+function treeTop(ctx, x, y, r, seed){ softShadow(ctx, x + r * .35, y + r * .35, r * 1.15, r * .9, .35); foliageBlob(ctx, x, y, r, seed || (Math.round(x * 7 + y) & 255) || 3); }
+function treeSide(ctx, x, base, h, seed){
   softShadow(ctx, x + 6, base, h * .32, h * .06, .35);
   ctx.fillStyle = lin(ctx, x - 6, 0, x + 6, 0, [[0, "#5A3B22"], [.5, "#8A5D38"], [1, "#4A2F1B"]]); ctx.beginPath(); ctx.moveTo(x - 7, base); ctx.lineTo(x - 4, base - h * .5); ctx.lineTo(x + 4, base - h * .5); ctx.lineTo(x + 7, base); ctx.fill();
-  foliageBlob(ctx, x, base - h * .64, h * .34, (Math.round(x) & 63) + 5); }
+  foliageBlob(ctx, x, base - h * .64, h * .34, seed || (Math.round(x) & 63) + 5); }
 function cloud(ctx, x, y, s){ ctx.fillStyle = "rgba(255,255,255,.85)"; [[0, 0, 22], [22, -8, 26], [48, 0, 20], [26, 8, 22]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }); }
 function skyGrad(ctx, w, h){ ctx.fillStyle = lin(ctx, 0, 0, 0, h, [[0, "#6FB2EA"], [1, "#DDF0FC"]]); ctx.fillRect(0, 0, w, h); }
 function vignette(ctx, w, h){ const g = ctx.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, w * .75); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
@@ -306,7 +306,7 @@ function ground1(ctx, camX){
     for (let i = 0; i < 600; i += 200) { ctx.fillStyle = "#E8590C"; ctx.fillRect(base + i + 60, 63, 70, 4); }
     for (let i = 0; i < 600; i += 60) { ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(base + i, 184, 30, 3); }                     // lane dashes
     ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(base, 72, 600, 2); ctx.fillRect(base, 289, 600, 2);                               // white edge lines
-    for (let i = 0; i < 600; i += 150) treeTop(ctx, base + i + 70, 345, 22);
+    for (let i = 0; i < 600; i += 150) treeTop(ctx, base + i + 70, 345, 22, 11 + i);
     for (let i = 0; i < 600; i += 100) {   // pit crew, seen from above
       const cx = base + i + 40, col = ["#F08C00", "#1C7ED6", "#2F9E44"][(i / 100) % 3]; softShadow(ctx, cx + 3, 39, 12, 8, .3);
       ctx.fillStyle = shade(col, .8); ctx.beginPath(); ctx.ellipse(cx, 36, 10, 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = lin(ctx, cx - 5, 31, cx + 5, 41, [[0, shade(col, 1.25)], [1, col]]); ctx.beginPath(); ctx.arc(cx, 36, 5.5, 0, 7); ctx.fill(); }
@@ -390,7 +390,7 @@ function draw2(t){
   fillPat(x2, "asphalt", asphaltT, 0, 262, 600, 58, camX);
   fillPat(x2, "grass", grassT, 0, 320, 600, 40, camX);
   for (let i = -20; i < 60; i++) { const lx = X(i * 80); if (lx > -50 && lx < 650) { x2.fillStyle = "rgba(255,255,255,.8)"; x2.fillRect(lx, 312, 40, 3); } }
-  TREES2.forEach(w => { const tx = X(w); if (tx > -60 && tx < 660) treeSide(x2, tx, 246, w === TREE2 ? 120 : 100); });
+  TREES2.forEach(w => { const tx = X(w); if (tx > -60 && tx < 660) treeSide(x2, tx, 246, w === TREE2 ? 120 : 100, 7 + ((w + 1000) % 997)); });
   const sx = X(SIGN2); softShadow(x2, sx + 4, 247, 10, 3, .35); x2.fillStyle = lin(x2, sx - 2, 0, sx + 2, 0, [[0, "#9AA3AC"], [1, "#56606A"]]); x2.fillRect(sx - 2, 170, 4, 77);
   x2.fillStyle = lin(x2, 0, 158, 0, 184, [[0, "#3B8FE0"], [1, "#1864AB"]]); x2.beginPath(); x2.roundRect(sx - 18, 158, 36, 26, 4); x2.fill(); x2.strokeStyle = "#fff"; x2.lineWidth = 1.5; x2.beginPath(); x2.roundRect(sx - 16, 160, 32, 22, 3); x2.stroke();
   x2.fillStyle = "#fff"; x2.font = "bold 11px " + F; x2.textAlign = "center"; x2.fillText("BUS", sx, 175);
