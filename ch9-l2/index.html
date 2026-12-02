@@ -326,6 +326,9 @@ function profile(p){   // corner speeds from curvature, then accel and braking l
 function lapTime(v){ let t = 0; for (let i = 0; i < N1; i++) t += DS / ((v[i] + v[(i + 1) % N1]) / 2); return t; }
 const V1 = (() => { let lo = .05, hi = 2; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (lapTime(profile(m)) > LAP_S) lo = m; else hi = m; } return profile((lo + hi) / 2); })();
 const T1 = (() => { const t = [0]; for (let i = 1; i <= N1; i++) t.push(t[i - 1] + DS / ((V1[i - 1] + V1[i % N1]) / 2)); const k = LAP_S / t[N1]; return t.map(x => x * k); })();
+const ACC1 = V1.map((v, i) => (V1[(i + 1) % N1] - V1[(i - 1 + N1) % N1]) / (2 * DS) * v);   // m/s²
+const STATE1 = ACC1.map(a => a > 1 ? "up" : a < -1 ? "down" : "steady");
+const SCOL = {up: "#2F9E44", steady: "#1C7ED6", down: "#E03131"};
 const START = (() => { let b = 0, d = 1e9; PATH.forEach((p, i) => { const q = Math.hypot(p[0] - 300, p[1] - 255); if (q < d) { d = q; b = i; } }); return b; })();
 let run1 = false, last1 = 0;
 $("p1").addEventListener("click", () => { if (+$("s1").value >= 87319) $("s1").value = 0; run1 = !run1; $("p1").textContent = run1 ? "Pause" : "Play (4× speed)"; });
@@ -343,10 +346,14 @@ function draw1(now){
   const tr = (w, c) => { x1.strokeStyle = c; x1.lineWidth = w; x1.lineJoin = "round"; x1.beginPath(); PATH.forEach((p, i) => { const q = PATH[(i + START) % N1]; i ? x1.lineTo(q[0], q[1]) : x1.moveTo(q[0], q[1]); }); x1.closePath(); x1.stroke(); };
   tr(27, "#F5F5F5"); x1.setLineDash([7, 7]); tr(27, "#D63031"); x1.setLineDash([]); tr(21, (() => { const p = pat(x1, "asphalt", asphaltT); p.setTransform(new DOMMatrix().scale(.5)); return p; })());
   // trail of the part already driven, colored by speed
-  for (let k = 0; k < S1.i; k += 2) { const a = PATH[(k + START) % N1], b = PATH[(k + 2 + START) % N1], u = (V1[k] - VMIN) / (VMAX - VMIN);
-    x1.strokeStyle = "hsl(" + (210 - 200 * u) + ",85%,55%)"; x1.lineWidth = 6; x1.beginPath(); x1.moveTo(a[0], a[1]); x1.lineTo(b[0], b[1]); x1.stroke(); }
+  for (let k = 0; k < S1.i; k += 2) { const a = PATH[(k + START) % N1], b = PATH[(k + 2 + START) % N1];
+    x1.strokeStyle = SCOL[STATE1[k]]; x1.lineWidth = 6; x1.beginPath(); x1.moveTo(a[0], a[1]); x1.lineTo(b[0], b[1]); x1.stroke(); }
   // start/finish
   const sp = PATH[START]; x1.fillStyle = "#FFFFFF"; x1.fillRect(sp[0] - 3, sp[1] - 12, 6, 24); tag(x1, "start / finish", sp[0], sp[1] + 30, COL.ink, 12);
+  // color key
+  x1.fillStyle = "rgba(255,255,255,.9)"; rr(x1, 150, 136, 176, 86, 10); x1.fill();
+  tag(x1, "Trail color", 162, 156, COL.ink, 13, "left");
+  [["up", "speeding up"], ["steady", "constant speed"], ["down", "slowing down"]].forEach(([k, t], j) => { x1.fillStyle = SCOL[k]; rr(x1, 162, 166 + j * 18, 22, 8, 4); x1.fill(); tag(x1, t, 192, 174 + j * 18, COL.ink, 12, "left", "600"); });
   // car
   const p = PATH[(S1.i + START) % N1], q = PATH[(S1.i + 3 + START) % N1], ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
   f1top(x1, p[0], p[1], ang, COL.accent, .2);
@@ -359,10 +366,10 @@ function draw1(now){
   x1.strokeStyle = COL.grid; x1.lineWidth = 1; [0, 100, 200, 300].forEach(k => { const y = gy + gh - k / 340 * gh; x1.beginPath(); x1.moveTo(gx, y); x1.lineTo(gx + gw, y); x1.stroke(); tag(x1, k + "", gx - 6, y + 4, COL.soft, 11, "right", "600"); });
   tag(x1, "km/h", gx - 6, gy - 6, COL.soft, 11, "right", "600");
   x1.strokeStyle = "#B8C4CE"; x1.lineWidth = 1.5; x1.beginPath(); for (let k = 0; k <= N1; k++) { const X = gx + k / N1 * gw, Y = gy + gh - V1[k % N1] * 3.6 / 340 * gh; k ? x1.lineTo(X, Y) : x1.moveTo(X, Y); } x1.stroke();
-  x1.strokeStyle = COL.accent; x1.lineWidth = 2.5; x1.beginPath(); for (let k = 0; k <= S1.i; k++) { const X = gx + k / N1 * gw, Y = gy + gh - V1[k % N1] * 3.6 / 340 * gh; k ? x1.lineTo(X, Y) : x1.moveTo(X, Y); } x1.stroke();
+  x1.lineWidth = 3; x1.lineCap = "round"; for (let k = 0; k < S1.i; k++) { const Xa = gx + k / N1 * gw, Ya = gy + gh - V1[k] * 3.6 / 340 * gh, Xb = gx + (k + 1) / N1 * gw, Yb = gy + gh - V1[(k + 1) % N1] * 3.6 / 340 * gh; x1.strokeStyle = SCOL[STATE1[k]]; x1.beginPath(); x1.moveTo(Xa, Ya); x1.lineTo(Xb, Yb); x1.stroke(); } x1.lineCap = "butt";
   const avg = t > .5 ? S1.s / t : 0;
-  if (t > .5) { const Y = gy + gh - avg * 3.6 / 340 * gh; x1.strokeStyle = COL.blue; x1.lineWidth = 2; x1.setLineDash([6, 5]); x1.beginPath(); x1.moveTo(gx, Y); x1.lineTo(gx + gw, Y); x1.stroke(); x1.setLineDash([]);
-    tag(x1, "average so far: " + Math.round(avg * 3.6) + " km/h", gx + gw - 4, Y - 6, COL.blue, 12, "right"); }
+  if (t > .5) { const Y = gy + gh - avg * 3.6 / 340 * gh; x1.strokeStyle = "#7048E8"; x1.lineWidth = 2; x1.setLineDash([6, 5]); x1.beginPath(); x1.moveTo(gx, Y); x1.lineTo(gx + gw, Y); x1.stroke(); x1.setLineDash([]);
+    tag(x1, "average so far: " + Math.round(avg * 3.6) + " km/h", gx + gw - 4, Y - 6, "#7048E8", 12, "right"); }
   tag(x1, "distance around the lap →", gx + gw, gy + gh + 18, COL.soft, 11, "right", "600");
   // panel
   $("l1").textContent = "Time into the lap: " + fmt(t, 1) + " s";
