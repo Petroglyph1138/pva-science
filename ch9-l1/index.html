@@ -211,38 +211,109 @@ function label(ctx, txt, x, y, col, size, align){ ctx.font = "bold " + (size || 
   const bx = align === "left" ? x - 6 : x - w / 2 - 6; ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect(bx, y - (size || 14) - 3, w + 12, (size || 14) + 9, 6); ctx.fill();
   ctx.fillStyle = col || C.ink; ctx.fillText(txt, x, y); }
 function ring(ctx, x, y, r, col){ ctx.strokeStyle = col || C.accent; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-function treeTop(ctx, x, y, r){ ctx.fillStyle = C.tree; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = C.tree2; ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .55, 0, 7); ctx.fill(); }
-function treeSide(ctx, x, base, h){ ctx.fillStyle = C.trunk; ctx.fillRect(x - 5, base - h * .45, 10, h * .45); ctx.fillStyle = C.tree; ctx.beginPath(); ctx.arc(x, base - h * .62, h * .3, 0, 7); ctx.fill(); ctx.fillStyle = C.tree2; ctx.beginPath(); ctx.arc(x - h * .1, base - h * .7, h * .17, 0, 7); ctx.fill(); }
+// ---------- shared "game look" helpers ----------
+const DPR = 2;
+function hiDPI(cv){ const w = cv.width, h = cv.height; cv.width = w * DPR; cv.height = h * DPR; return cv.getContext("2d"); }
+function noiseTile(w, h, base, amp, speck, seed){
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); const im = g.createImageData(w, h);
+  let s = seed || 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < w * h; i++) { const n = (rnd() - .5) * amp + (rnd() < speck ? 26 : 0);
+    im.data[i * 4] = base[0] + n; im.data[i * 4 + 1] = base[1] + n; im.data[i * 4 + 2] = base[2] + n * 1.05; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); return c; }
+function grassTile(w, h, seed){
+  const c = noiseTile(w, h, [104, 160, 72], 26, 0, seed), g = c.getContext("2d"); let s = seed || 3; const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) { const x = rnd() * w, y = rnd() * h, l = 2 + rnd() * 4; g.strokeStyle = rnd() < .5 ? "rgba(70,120,45,.55)" : "rgba(150,200,100,.45)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() - .5, y - l); g.stroke(); }
+  return c; }
+const TEX = {};
+function pat(ctx, key, make){ if (!TEX[key]) TEX[key] = make(); if (!TEX[key + "p"]) TEX[key + "p"] = ctx.createPattern(TEX[key], "repeat"); return TEX[key + "p"]; }
+function fillPat(ctx, key, make, x, y, w, h, ox){
+  const p = pat(ctx, key, make); p.setTransform(new DOMMatrix().translate(-(ox || 0), 0)); ctx.fillStyle = p; ctx.fillRect(x, y, w, h); }
+const asphaltT = () => noiseTile(128, 128, [78, 82, 88], 22, .03, 11);
+const concreteT = () => noiseTile(128, 128, [176, 181, 186], 14, .01, 5);
+const sidewalkT = () => noiseTile(128, 64, [206, 210, 214], 12, 0, 9);
+const grassT = () => grassTile(128, 128, 21);
+function softShadow(ctx, x, y, rx, ry, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, rx); g.addColorStop(0, "rgba(0,0,0," + (a || .35) + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); ctx.translate(-x, -y); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rx, 0, 7); ctx.fill(); ctx.restore(); }
+function lin(ctx, x0, y0, x1, y1, stops){ const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+function shade(hex, f){ const n = parseInt(hex.slice(1), 16); const r = Math.min(255, Math.round((n >> 16) * f)), g = Math.min(255, Math.round(((n >> 8) & 255) * f)), b = Math.min(255, Math.round((n & 255) * f)); return "rgb(" + r + "," + g + "," + b + ")"; }
+function foliageBlob(ctx, x, y, r, seed){
+  let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let k = 0; k < 9; k++) { const a = rnd() * 6.28, d = rnd() * r * .55, cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d * .85, rr = r * (.42 + rnd() * .25);
+    const g = ctx.createRadialGradient(cx - rr * .35, cy - rr * .4, rr * .1, cx, cy, rr); g.addColorStop(0, "#5DB25A"); g.addColorStop(.6, "#2F8A3B"); g.addColorStop(1, "#1E6A2C");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.fill(); } }
+function treeTop(ctx, x, y, r){ softShadow(ctx, x + r * .35, y + r * .35, r * 1.15, r * .9, .35); foliageBlob(ctx, x, y, r, Math.round(x * 7 + y) & 255 || 3); }
+function treeSide(ctx, x, base, h){
+  softShadow(ctx, x + 6, base, h * .32, h * .06, .35);
+  ctx.fillStyle = lin(ctx, x - 6, 0, x + 6, 0, [[0, "#5A3B22"], [.5, "#8A5D38"], [1, "#4A2F1B"]]); ctx.beginPath(); ctx.moveTo(x - 7, base); ctx.lineTo(x - 4, base - h * .5); ctx.lineTo(x + 4, base - h * .5); ctx.lineTo(x + 7, base); ctx.fill();
+  foliageBlob(ctx, x, base - h * .64, h * .34, (Math.round(x) & 63) + 5); }
+function cloud(ctx, x, y, s){ ctx.fillStyle = "rgba(255,255,255,.85)"; [[0, 0, 22], [22, -8, 26], [48, 0, 20], [26, 8, 22]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }); }
+function skyGrad(ctx, w, h){ ctx.fillStyle = lin(ctx, 0, 0, 0, h, [[0, "#6FB2EA"], [1, "#DDF0FC"]]); ctx.fillRect(0, 0, w, h); }
+function vignette(ctx, w, h){ const g = ctx.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, w * .75); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.22)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
+function wheel(ctx, x, y, r){ ctx.fillStyle = "#151515"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.fillStyle = lin(ctx, x - r, y - r, x + r, y + r, [[0, "#D9DEE3"], [1, "#7D868F"]]); ctx.beginPath(); ctx.arc(x, y, r * .55, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3A4048"; ctx.beginPath(); ctx.arc(x, y, r * .18, 0, 7); ctx.fill(); }
 
 // ---------- 1. Side-by-side race cars (top view) ----------
-const c1 = $("c1"), x1 = c1.getContext("2d"), W1 = 600, K1 = 0.8;  // K1: pixels per second for each km/h (slow motion)
+const c1 = $("c1"), x1 = hiDPI(c1), W1 = 600, K1 = 0.8;  // K1: pixels per second for each km/h (slow motion)
 const view1 = seg("v1", () => { last1 = 0; });
 let s1 = 0, d1 = 0, last1 = 0;      // s1: Car 1's track position; d1: how far Car 2 is ahead of Car 1 (px)
 function f1car(ctx, x, y, body, num){
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = "#1B1B1B"; [[-38, -22], [-38, 14], [30, -21], [30, 13]].forEach(([wx, wy]) => ctx.fillRect(wx, wy, 18, 8));   // tyres
-  ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(-52, -9); ctx.lineTo(10, -13); ctx.lineTo(50, -4); ctx.lineTo(56, 0); ctx.lineTo(50, 4); ctx.lineTo(10, 13); ctx.lineTo(-52, 9); ctx.closePath(); ctx.fill();
-  ctx.fillRect(-58, -18, 9, 36); ctx.fillRect(50, -17, 7, 34);   // rear and front wings
-  ctx.fillStyle = "#16202B"; ctx.beginPath(); ctx.ellipse(-4, 0, 11, 6, 0, 0, 7); ctx.fill();   // cockpit
-  ctx.fillStyle = "#fff"; ctx.font = "bold 13px " + F; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(num, -28, 1); ctx.textBaseline = "alphabetic";
+  softShadow(ctx, 6, 8, 64, 26, .45);
+  // tyres
+  [[-38, -23], [-38, 14], [30, -22], [30, 13]].forEach(([wx, wy]) => { ctx.fillStyle = lin(ctx, 0, wy, 0, wy + 9, [[0, "#3A3A3A"], [.5, "#111"], [1, "#2A2A2A"]]); ctx.beginPath(); ctx.roundRect(wx, wy, 19, 9, 3); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(wx + 2, wy + 1, 15, 1.5); });
+  ctx.strokeStyle = "#2B2B2B"; ctx.lineWidth = 2; [[-30, -14, -30, -9], [-30, 14, -30, 9], [38, -13, 38, -8], [38, 13, 38, 8]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
+  // floor
+  ctx.fillStyle = "#1E2227"; ctx.beginPath(); ctx.moveTo(-50, -12); ctx.lineTo(14, -15); ctx.lineTo(40, -6); ctx.lineTo(40, 6); ctx.lineTo(14, 15); ctx.lineTo(-50, 12); ctx.closePath(); ctx.fill();
+  // body with a rounded, lit look
+  ctx.fillStyle = lin(ctx, 0, -13, 0, 13, [[0, shade(body, .72)], [.35, shade(body, 1.18)], [.55, shade(body, 1.05)], [1, shade(body, .62)]]);
+  ctx.beginPath(); ctx.moveTo(-52, -8); ctx.quadraticCurveTo(-20, -13, 10, -12); ctx.quadraticCurveTo(36, -8, 52, -3); ctx.lineTo(57, 0); ctx.lineTo(52, 3); ctx.quadraticCurveTo(36, 8, 10, 12); ctx.quadraticCurveTo(-20, 13, -52, 8); ctx.closePath(); ctx.fill();
+  // sidepods
+  ctx.fillStyle = lin(ctx, 0, -15, 0, 15, [[0, shade(body, .8)], [.5, shade(body, 1.1)], [1, shade(body, .7)]]);
+  [[-1], [1]].forEach(([sg]) => { ctx.beginPath(); ctx.moveTo(-26, sg * 8); ctx.quadraticCurveTo(-6, sg * 16, 10, sg * 12); ctx.lineTo(10, sg * 6); ctx.lineTo(-26, sg * 5); ctx.closePath(); ctx.fill(); });
+  // livery stripe and number roundel
+  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(-52, -1.5, 104, 3);
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-30, 0, 7.5, 0, 7); ctx.fill(); ctx.fillStyle = "#111"; ctx.font = "bold 10px " + F; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(num, -30, .5); ctx.textBaseline = "alphabetic";
+  // cockpit, driver helmet and halo
+  ctx.fillStyle = "#0F151C"; ctx.beginPath(); ctx.ellipse(-4, 0, 12, 6.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = lin(ctx, -8, -4, 0, 4, [[0, "#FFE066"], [1, "#E0A800"]]); ctx.beginPath(); ctx.arc(-6, 0, 4, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#B8C0C8"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(-3, 0, 10, 6, 0, -1.1, 1.1); ctx.stroke(); ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(13, 0); ctx.stroke();
+  // wings
+  ctx.fillStyle = lin(ctx, 0, -19, 0, 19, [[0, "#2A2F36"], [.5, shade(body, .9)], [1, "#2A2F36"]]); ctx.beginPath(); ctx.roundRect(-60, -19, 10, 38, 2); ctx.fill();
+  ctx.fillStyle = "#11161C"; ctx.fillRect(-61, -20, 12, 3); ctx.fillRect(-61, 17, 12, 3);
+  ctx.fillStyle = lin(ctx, 0, -18, 0, 18, [[0, "#2A2F36"], [.5, shade(body, 1.05)], [1, "#2A2F36"]]); ctx.beginPath(); ctx.moveTo(50, -18); ctx.lineTo(58, -16); ctx.lineTo(58, 16); ctx.lineTo(50, 18); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.ellipse(10, -6, 26, 2.2, -.05, 0, 7); ctx.fill();
   ctx.restore(); }
 function streaks(ctx, x, y, rel){ if (Math.abs(rel) < 3) return; const n = Math.min(1, Math.abs(rel) / 310), dir = rel > 0 ? -1 : 1;
-  ctx.strokeStyle = "rgba(255,255,255," + (.25 + .5 * n) + ")"; ctx.lineWidth = 2;
-  [-12, 0, 12].forEach((dy, i) => { const x0 = x + dir * (62 + i * 6); ctx.beginPath(); ctx.moveTo(x0, y + dy); ctx.lineTo(x0 + dir * (20 + 70 * n), y + dy); ctx.stroke(); }); }
+  ctx.lineWidth = 2; ctx.lineCap = "round";
+  [-14, -5, 5, 14].forEach((dy, i) => { const x0 = x + dir * (62 + i * 5), L = 24 + 80 * n * (i % 2 ? .8 : 1); ctx.strokeStyle = lin(ctx, x0, 0, x0 + dir * L, 0, [[0, "rgba(255,255,255," + (.2 + .5 * n) + ")"], [1, "rgba(255,255,255,0)"]]);
+    ctx.beginPath(); ctx.moveTo(x0, y + dy); ctx.lineTo(x0 + dir * L, y + dy); ctx.stroke(); }); ctx.lineCap = "butt"; }
 function ground1(ctx, camX){
-  ctx.fillStyle = "#9AA3AC"; ctx.fillRect(0, 0, W1, 70);       // pit lane
-  ctx.fillStyle = C.road; ctx.fillRect(0, 70, W1, 230);        // track
-  ctx.fillStyle = C.grass; ctx.fillRect(0, 300, W1, 80);
   const o = mod(camX, 600);
+  fillPat(ctx, "concrete", concreteT, 0, 0, W1, 62, camX);            // pit lane
+  fillPat(ctx, "asphalt", asphaltT, 0, 70, W1, 222, camX);            // track
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, 118, W1, 26); ctx.fillRect(0, 226, W1, 26);   // rubbered racing lines
+  ctx.fillStyle = lin(ctx, 0, 70, 0, 84, [[0, "rgba(0,0,0,.35)"], [1, "rgba(0,0,0,0)"]]); ctx.fillRect(0, 70, W1, 14);   // pit wall shadow
+  fillPat(ctx, "grass", grassT, 0, 302, W1, 78, camX);
   for (const base of [-o, 600 - o]) {
-    for (let i = 0; i < 600; i += 40) { ctx.fillStyle = (i / 40) % 2 ? "#D93A3A" : "#FFFFFF"; ctx.fillRect(base + i, 292, 40, 10); }   // kerb
-    ctx.fillStyle = "#DADDE0"; ctx.fillRect(base, 62, 600, 8);                                                                      // pit wall
-    for (let i = 0; i < 600; i += 200) { ctx.fillStyle = "#F4F6F8"; ctx.fillRect(base + i + 60, 64, 70, 5); }
-    for (let i = 0; i < 600; i += 60) { ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(base + i, 183, 30, 4); }             // lane dashes
+    for (let i = 0; i < 600; i += 60) { ctx.fillStyle = (i / 60) % 2 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.05)"; ctx.fillRect(base + i, 302, 60, 78); }   // mowing stripes
+    for (let i = 0; i < 600; i += 200) {   // pit garages
+      ctx.fillStyle = ["#3B4552", "#45505E"][(i / 200) % 2]; ctx.fillRect(base + i + 8, 0, 184, 20);
+      ctx.fillStyle = ["#F08C00", "#1C7ED6", "#2F9E44"][(i / 200) % 3]; ctx.fillRect(base + i + 8, 18, 184, 3); }
+    for (let i = 0; i < 600; i += 40) { const red = (i / 40) % 2; ctx.fillStyle = red ? "#D63031" : "#F5F5F5"; ctx.fillRect(base + i, 292, 40, 10); ctx.fillStyle = red ? "#F1696A" : "#FFFFFF"; ctx.fillRect(base + i, 292, 40, 2.5); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(base + i, 300, 40, 2); }   // kerb
+    ctx.fillStyle = lin(ctx, 0, 60, 0, 70, [[0, "#F2F4F6"], [1, "#B9C0C7"]]); ctx.fillRect(base, 61, 600, 9);                              // pit wall
+    for (let i = 0; i < 600; i += 200) { ctx.fillStyle = "#E8590C"; ctx.fillRect(base + i + 60, 63, 70, 4); }
+    for (let i = 0; i < 600; i += 60) { ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(base + i, 184, 30, 3); }                     // lane dashes
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(base, 72, 600, 2); ctx.fillRect(base, 289, 600, 2);                               // white edge lines
     for (let i = 0; i < 600; i += 150) treeTop(ctx, base + i + 70, 345, 22);
-    for (let i = 0; i < 600; i += 100) { ctx.fillStyle = ["#F08C00", "#1C7ED6", "#2F9E44"][(i / 100) % 3]; ctx.beginPath(); ctx.arc(base + i + 40, 36, 9, 0, 7); ctx.fill(); }   // pit crew
-  } }
+    for (let i = 0; i < 600; i += 100) {   // pit crew, seen from above
+      const cx = base + i + 40, col = ["#F08C00", "#1C7ED6", "#2F9E44"][(i / 100) % 3]; softShadow(ctx, cx + 3, 39, 12, 8, .3);
+      ctx.fillStyle = shade(col, .8); ctx.beginPath(); ctx.ellipse(cx, 36, 10, 7, 0, 0, 7); ctx.fill(); ctx.fillStyle = lin(ctx, cx - 5, 31, cx + 5, 41, [[0, shade(col, 1.25)], [1, col]]); ctx.beginPath(); ctx.arc(cx, 36, 5.5, 0, 7); ctx.fill(); }
+  }
+  vignette(ctx, W1, 380); }
 function draw1(t){
+  x1.setTransform(DPR, 0, 0, DPR, 0, 0);
   const dt = last1 ? Math.min(.05, (t - last1) / 1000) : 0; last1 = t;
   const v1 = 310, v2 = +$("s1").value, view = view1();
   s1 += v1 * K1 * dt; d1 += (v2 - v1) * K1 * dt; d1 = mod(d1 + 380, 760) - 380;
@@ -272,40 +343,60 @@ function draw1(t){
 }
 
 // ---------- 2. The school bus window (side view) ----------
-const c2 = $("c2"), x2 = c2.getContext("2d"), PX = 20;   // 20 px = 1 m
+const c2 = $("c2"), x2 = hiDPI(c2), PX = 20;   // 20 px = 1 m
 const where2 = seg("w2"), ref2 = seg("ref2");
 let t2 = 0, last2 = 0, run2 = true;
 $("p2").addEventListener("click", () => { run2 = !run2; $("p2").textContent = run2 ? "Pause" : "Play"; });
 $("b2").addEventListener("click", () => { t2 = 0; });
 const TREES2 = [-460, -140, 180, 520, 860, 1200, 1540, 1880, 2220], TREE2 = 520, SIGN2 = 330, STOP2 = 290;   // world x of things beside the road
 function bus(ctx, x, base, wave){   // x = rear of the bus; 240 px long
-  ctx.fillStyle = "#F2B705"; ctx.beginPath(); ctx.roundRect(x, base - 112, 240, 92, 10); ctx.fill();
-  ctx.fillStyle = "#1B1B1B"; ctx.fillRect(x, base - 52, 240, 5);
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = "#BFE0F2"; ctx.fillRect(x + 14 + i * 40, base - 100, 32, 34); }
-  ctx.fillStyle = "#BFE0F2"; ctx.fillRect(x + 214, base - 100, 20, 40);   // windshield (front at the right)
-  // seat backs and riders in windows 3 and 4 (window 4: the rider, window 3: the friend)
-  [[2, "#6C4A2B", "friend"], [3, "#3B2A1E", "rider"]].forEach(([i, hair]) => { const cx = x + 30 + i * 40; ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(cx, base - 80, 9, 0, 7); ctx.fill(); ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(cx, base - 84, 9, Math.PI, 0); ctx.fill(); });
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = "#2F5D8A"; ctx.fillRect(x + 40 + i * 40, base - 82, 6, 16); }   // seat backs (in front of each rider)
-  ctx.fillStyle = "#1B1B1B"; [44, 190].forEach(w => { ctx.beginPath(); ctx.arc(x + w, base - 18, 17, 0, 7); ctx.fill(); ctx.fillStyle = "#9AA3AC"; ctx.beginPath(); ctx.arc(x + w, base - 18, 7, 0, 7); ctx.fill(); ctx.fillStyle = "#1B1B1B"; });
+  softShadow(ctx, x + 125, base - 2, 140, 10, .45);
+  ctx.fillStyle = lin(ctx, 0, base - 112, 0, base - 20, [[0, "#FFD43B"], [.45, "#F7B500"], [1, "#D99400"]]); ctx.beginPath(); ctx.roundRect(x, base - 112, 240, 92, [14, 22, 8, 8]); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.roundRect(x + 6, base - 110, 226, 5, 3); ctx.fill();
+  ctx.fillStyle = "#1B1B1B"; ctx.fillRect(x, base - 52, 240, 5); ctx.fillRect(x, base - 40, 240, 3);
+  for (let i = 0; i < 5; i++) { const wx = x + 14 + i * 40; ctx.fillStyle = "#2B2F35"; ctx.beginPath(); ctx.roundRect(wx - 2, base - 102, 36, 38, 4); ctx.fill();
+    ctx.fillStyle = lin(ctx, wx, base - 100, wx + 32, base - 66, [[0, "#CFEAFB"], [.5, "#9CCBE8"], [1, "#7FB2D3"]]); ctx.beginPath(); ctx.roundRect(wx, base - 100, 32, 34, 3); ctx.fill(); }
+  ctx.fillStyle = lin(ctx, 0, base - 100, 0, base - 60, [[0, "#CFEAFB"], [1, "#86BBDD"]]); ctx.beginPath(); ctx.roundRect(x + 214, base - 100, 20, 40, [3, 10, 3, 3]); ctx.fill();
+  [[2, "#6C4A2B"], [3, "#3B2A1E"]].forEach(([i, hair]) => { const cx = x + 30 + i * 40; ctx.fillStyle = "#3F6FA0"; ctx.beginPath(); ctx.roundRect(cx - 9, base - 72, 18, 8, 3); ctx.fill();
+    ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(cx, base - 80, 8.5, 0, 7); ctx.fill(); ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(cx, base - 83, 9, Math.PI * .95, Math.PI * 2.05); ctx.fill(); });
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = lin(ctx, x + 40 + i * 40, 0, x + 46 + i * 40, 0, [[0, "#3C6E9E"], [1, "#24496E"]]); ctx.beginPath(); ctx.roundRect(x + 40 + i * 40, base - 84, 6, 18, 2); ctx.fill(); }
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(x + 18 + i * 40, base - 100); ctx.lineTo(x + 26 + i * 40, base - 100); ctx.lineTo(x + 18 + i * 40, base - 84); ctx.fill(); }
+  ctx.fillStyle = "#FFF3BF"; ctx.beginPath(); ctx.roundRect(x + 232, base - 46, 8, 10, 2); ctx.fill(); ctx.fillStyle = "#E03131"; ctx.fillRect(x, base - 46, 5, 10);
+  ctx.fillStyle = "#3A3A3A"; ctx.beginPath(); ctx.roundRect(x - 3, base - 26, 246, 7, 3); ctx.fill();
+  [44, 190].forEach(w => { ctx.fillStyle = "#1A1A1A"; ctx.beginPath(); ctx.arc(x + w, base - 18, 21, Math.PI, 0); ctx.fill(); wheel(ctx, x + w, base - 18, 17); });
   ctx.fillStyle = "#1B1B1B"; ctx.font = "bold 12px " + F; ctx.textAlign = "center"; ctx.fillText("SCHOOL BUS", x + 120, base - 30); }
-function person(ctx, x, base, shirt){ ctx.fillStyle = "#2B3A4A"; ctx.fillRect(x - 6, base - 28, 5, 28); ctx.fillRect(x + 1, base - 28, 5, 28); ctx.fillStyle = shirt; ctx.fillRect(x - 9, base - 56, 18, 30); ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(x, base - 64, 9, 0, 7); ctx.fill(); }
+function person(ctx, x, base, shirt){ softShadow(ctx, x + 3, base, 14, 4, .35);
+  ctx.fillStyle = "#2B3A4A"; ctx.beginPath(); ctx.roundRect(x - 7, base - 30, 6, 30, 2); ctx.roundRect(x + 1, base - 30, 6, 30, 2); ctx.fill();
+  ctx.fillStyle = lin(ctx, x - 10, 0, x + 10, 0, [[0, shade(shirt, 1.15)], [1, shade(shirt, .8)]]); ctx.beginPath(); ctx.roundRect(x - 10, base - 58, 20, 32, 6); ctx.fill();
+  ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(x, base - 66, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#3B2A1E"; ctx.beginPath(); ctx.arc(x, base - 69, 9.5, Math.PI, 0); ctx.fill(); }
 function draw2(t){
+  x2.setTransform(DPR, 0, 0, DPR, 0, 0);
   const dt = last2 ? Math.min(.05, (t - last2) / 1000) : 0; last2 = t;
   const v = +$("s2").value, ms = v / 3.6; $("l2").textContent = "Bus speed: " + v + " km/h (" + mph(v) + " mph)";
   if (run2) { t2 += dt; if (t2 > 7) t2 = 0; }
   const busX = -260 + ms * PX * t2 * .55;        // world x of the bus's rear (shown a little slower than real time)
   const inside = where2() === "in", camX = inside ? busX - 180 : 0;
   const base = 300, X = (wx) => wx - camX;
-  x2.fillStyle = C.sky; x2.fillRect(0, 0, 600, 360);
-  // far buildings (scroll with the ground)
-  for (let i = -2; i < 12; i++) { const bx = X(i * 170) ; if (bx < -160 || bx > 640) continue; x2.fillStyle = ["#B9C7D3", "#AEBBC8", "#C5D1DB"][mod(i, 3)]; x2.fillRect(bx, 120 - (mod(i * 37, 50)), 120, 140); }
-  x2.fillStyle = "#D7DCE0"; x2.fillRect(0, 238, 600, 22);        // sidewalk
-  x2.fillStyle = C.road; x2.fillRect(0, 260, 600, 60); x2.fillStyle = C.grass2; x2.fillRect(0, 320, 600, 40);
-  for (let i = -20; i < 60; i++) { const lx = X(i * 80); if (lx > -50 && lx < 650) { x2.fillStyle = "rgba(255,255,255,.7)"; x2.fillRect(lx, 312, 40, 4); } }
+  skyGrad(x2, 600, 250);
+  for (let i = -3; i < 10; i++) { const cxp = mod(i * 230 - camX * .15, 1400) - 300; cloud(x2, cxp, 50 + (mod(i * 53, 40)), .9 + mod(i, 3) * .15); }
+  // far buildings (a little slower than the ground: they are far away)
+  for (let i = -6; i < 20; i++) { const bx = i * 170 - camX * .7; if (bx < -160 || bx > 640) continue; const top = 120 - (mod(i * 37, 50)), col = ["#9FB2C3", "#93A7B9", "#ABBCCB"][mod(i, 3)];
+    x2.fillStyle = lin(x2, bx, 0, bx + 120, 0, [[0, col], [1, shade(col, .88)]]); x2.fillRect(bx, top, 120, 260 - top);
+    x2.fillStyle = "rgba(255,255,255,.35)"; for (let r = top + 12; r < 228; r += 18) for (let c = bx + 10; c < bx + 110; c += 22) x2.fillRect(c, r, 12, 9); }
+  x2.fillStyle = "rgba(220,240,252,.25)"; x2.fillRect(0, 0, 600, 238);
+  fillPat(x2, "side", sidewalkT, 0, 238, 600, 22, camX);
+  for (let i = -20; i < 80; i++) { const lx = X(i * 30); if (lx > -5 && lx < 605) { x2.fillStyle = "rgba(0,0,0,.12)"; x2.fillRect(lx, 238, 1.5, 22); } }
+  x2.fillStyle = lin(x2, 0, 256, 0, 262, [[0, "#ECEFF1"], [1, "#9AA3AC"]]); x2.fillRect(0, 256, 600, 6);   // curb
+  fillPat(x2, "asphalt", asphaltT, 0, 262, 600, 58, camX);
+  fillPat(x2, "grass", grassT, 0, 320, 600, 40, camX);
+  for (let i = -20; i < 60; i++) { const lx = X(i * 80); if (lx > -50 && lx < 650) { x2.fillStyle = "rgba(255,255,255,.8)"; x2.fillRect(lx, 312, 40, 3); } }
   TREES2.forEach(w => { const tx = X(w); if (tx > -60 && tx < 660) treeSide(x2, tx, 246, w === TREE2 ? 120 : 100); });
-  const sx = X(SIGN2); x2.fillStyle = "#6B7682"; x2.fillRect(sx - 2, 170, 4, 76); x2.fillStyle = C.blue; x2.beginPath(); x2.roundRect(sx - 18, 158, 36, 26, 4); x2.fill(); x2.fillStyle = "#fff"; x2.font = "bold 11px " + F; x2.textAlign = "center"; x2.fillText("BUS", sx, 175);
+  const sx = X(SIGN2); softShadow(x2, sx + 4, 247, 10, 3, .35); x2.fillStyle = lin(x2, sx - 2, 0, sx + 2, 0, [[0, "#9AA3AC"], [1, "#56606A"]]); x2.fillRect(sx - 2, 170, 4, 77);
+  x2.fillStyle = lin(x2, 0, 158, 0, 184, [[0, "#3B8FE0"], [1, "#1864AB"]]); x2.beginPath(); x2.roundRect(sx - 18, 158, 36, 26, 4); x2.fill(); x2.strokeStyle = "#fff"; x2.lineWidth = 1.5; x2.beginPath(); x2.roundRect(sx - 16, 160, 32, 22, 3); x2.stroke();
+  x2.fillStyle = "#fff"; x2.font = "bold 11px " + F; x2.textAlign = "center"; x2.fillText("BUS", sx, 175);
   const px = X(STOP2); person(x2, px, 248, "#E8590C");
   bus(x2, X(busX), base + 20);
+  vignette(x2, 600, 360);
   // reference point and the rider
   const riderW = busX + 150, refName = ref2();
   const refW = {friend: busX + 110, seat: busX + 160, tree: TREE2, sign: SIGN2}[refName];
@@ -327,7 +418,7 @@ function draw2(t){
 }
 
 // ---------- 3. Choose a reference point (side view) ----------
-const c3 = $("c3"), x3 = c3.getContext("2d"), ref3 = seg("ref3");
+const c3 = $("c3"), x3 = hiDPI(c3), ref3 = seg("ref3");
 let run3 = false, last3 = 0;
 $("p3").addEventListener("click", () => { if (+$("s3").value >= 600) $("s3").value = 0; run3 = !run3; $("p3").textContent = run3 ? "Pause" : "Play"; });
 const HOUSE = [30, 190], TREE3 = 300;
@@ -335,32 +426,57 @@ const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u);
 const carX = (u) => 200 + 420 * ease((u - .08) / .92);     // driver's position (world px); the car waits a moment, then pulls away
 const truckX = (u) => 680 - 820 * u;
 function car3(ctx, x, base){   // x = driver's head
-  ctx.fillStyle = "#1C7ED6"; ctx.beginPath(); ctx.roundRect(x - 62, base - 40, 110, 24, 8); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(x - 40, base - 40); ctx.lineTo(x - 26, base - 62); ctx.lineTo(x + 14, base - 62); ctx.lineTo(x + 30, base - 40); ctx.fill();
-  ctx.fillStyle = "#BFE0F2"; ctx.beginPath(); ctx.moveTo(x - 34, base - 42); ctx.lineTo(x - 24, base - 58); ctx.lineTo(x + 12, base - 58); ctx.lineTo(x + 24, base - 42); ctx.fill();
-  [[x + 2, "#3B2A1E"], [x - 22, "#B5651D"]].forEach(([hx, hair]) => { ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(hx, base - 49, 6, 0, 7); ctx.fill(); ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(hx, base - 52, 6, Math.PI, 0); ctx.fill(); });
-  ctx.fillStyle = "#1B1B1B"; [x - 40, x + 28].forEach(w => { ctx.beginPath(); ctx.arc(w, base - 14, 11, 0, 7); ctx.fill(); }); }
+  softShadow(ctx, x - 6, base - 2, 66, 7, .45);
+  ctx.fillStyle = lin(ctx, 0, base - 62, 0, base - 14, [[0, "#4DABF7"], [.5, "#1C7ED6"], [1, "#1259A0"]]);
+  ctx.beginPath(); ctx.moveTo(x - 64, base - 20); ctx.lineTo(x - 64, base - 34); ctx.quadraticCurveTo(x - 62, base - 41, x - 44, base - 42); ctx.lineTo(x - 28, base - 62); ctx.quadraticCurveTo(x - 4, base - 66, x + 14, base - 62); ctx.lineTo(x + 32, base - 42);
+  ctx.quadraticCurveTo(x + 50, base - 40, x + 50, base - 32); ctx.lineTo(x + 50, base - 20); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = lin(ctx, x - 30, base - 58, x + 20, base - 42, [[0, "#D7EEFC"], [.6, "#8CC3E6"], [1, "#6FA9D1"]]); ctx.beginPath(); ctx.moveTo(x - 36, base - 43); ctx.lineTo(x - 25, base - 58); ctx.lineTo(x + 12, base - 58); ctx.lineTo(x + 26, base - 43); ctx.closePath(); ctx.fill();
+  [[x + 2, "#3B2A1E"], [x - 22, "#B5651D"]].forEach(([hx, hair]) => { ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(hx, base - 49, 5.5, 0, 7); ctx.fill(); ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(hx, base - 51, 6, Math.PI, 0); ctx.fill(); });
+  ctx.strokeStyle = "#0F4C8A"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 6, base - 58); ctx.lineTo(x - 6, base - 43); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.moveTo(x - 20, base - 57); ctx.lineTo(x - 12, base - 57); ctx.lineTo(x - 24, base - 44); ctx.lineTo(x - 30, base - 44); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fillRect(x - 60, base - 38, 106, 2);
+  ctx.fillStyle = "#FFF3BF"; ctx.beginPath(); ctx.roundRect(x + 44, base - 36, 7, 5, 2); ctx.fill(); ctx.fillStyle = "#E03131"; ctx.fillRect(x - 64, base - 36, 4, 6);
+  [x - 40, x + 28].forEach(w => { ctx.fillStyle = "#0B2E52"; ctx.beginPath(); ctx.arc(w, base - 14, 14, Math.PI, 0); ctx.fill(); wheel(ctx, w, base - 14, 11); }); }
 function truck(ctx, x, base){
-  ctx.fillStyle = "#8D6E63"; ctx.fillRect(x - 10, base - 66, 110, 50); ctx.fillStyle = "#C62828"; ctx.beginPath(); ctx.roundRect(x - 52, base - 56, 44, 40, 6); ctx.fill();
-  ctx.fillStyle = "#BFE0F2"; ctx.fillRect(x - 46, base - 50, 18, 16);
-  ctx.fillStyle = "#1B1B1B"; [x - 34, x + 30, x + 80].forEach(w => { ctx.beginPath(); ctx.arc(w, base - 12, 11, 0, 7); ctx.fill(); }); }
+  softShadow(ctx, x + 22, base - 2, 80, 7, .45);
+  ctx.fillStyle = lin(ctx, 0, base - 66, 0, base - 16, [[0, "#BCAAA4"], [1, "#8D6E63"]]); ctx.beginPath(); ctx.roundRect(x - 10, base - 66, 110, 50, 3); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = 1; for (let i = 12; i < 110; i += 14) { ctx.beginPath(); ctx.moveTo(x - 10 + i, base - 64); ctx.lineTo(x - 10 + i, base - 18); ctx.stroke(); }
+  ctx.fillStyle = lin(ctx, 0, base - 56, 0, base - 16, [[0, "#F03E3E"], [1, "#A51D1D"]]); ctx.beginPath(); ctx.roundRect(x - 52, base - 56, 44, 40, [10, 4, 4, 4]); ctx.fill();
+  ctx.fillStyle = lin(ctx, x - 46, base - 50, x - 28, base - 34, [[0, "#D7EEFC"], [1, "#7FB2D3"]]); ctx.beginPath(); ctx.roundRect(x - 46, base - 50, 18, 16, 3); ctx.fill();
+  ctx.fillStyle = "#FFF3BF"; ctx.fillRect(x - 53, base - 30, 4, 6);
+  [x - 34, x + 30, x + 80].forEach(w => wheel(ctx, w, base - 12, 11)); }
+function house(ctx){
+  const L = HOUSE[0], R = HOUSE[1];
+  softShadow(ctx, (L + R) / 2 + 10, 232, 100, 6, .3);
+  ctx.fillStyle = "#EFE3D3"; ctx.fillRect(L, 140, R - L, 92);
+  ctx.strokeStyle = "rgba(120,90,60,.18)"; ctx.lineWidth = 1; for (let y = 148; y < 232; y += 8) { ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); }   // siding
+  ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(L, 140, R - L, 6);
+  ctx.fillStyle = "#8F8A84"; ctx.fillRect(R - 44, 92, 14, 30);   // chimney
+  ctx.fillStyle = lin(ctx, 0, 88, 0, 142, [[0, "#C2554A"], [1, "#8E3329"]]); ctx.beginPath(); ctx.moveTo(L - 14, 144); ctx.lineTo((L + R) / 2, 86); ctx.lineTo(R + 14, 144); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.18)"; for (let k = 1; k < 6; k++) { const y = 86 + k * 10, w = (y - 86) / 58 * ((R - L) / 2 + 14); ctx.beginPath(); ctx.moveTo((L + R) / 2 - w, y); ctx.lineTo((L + R) / 2 + w, y); ctx.stroke(); }
+  ctx.fillStyle = lin(ctx, 60, 186, 86, 232, [[0, "#8D5B3C"], [1, "#5D3A24"]]); ctx.beginPath(); ctx.roundRect(60, 186, 26, 46, [8, 8, 0, 0]); ctx.fill(); ctx.fillStyle = "#F4D35E"; ctx.beginPath(); ctx.arc(81, 210, 2, 0, 7); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(106, 158, 54, 38); ctx.fillStyle = lin(ctx, 110, 162, 156, 192, [[0, "#D7EEFC"], [1, "#7FB2D3"]]); ctx.fillRect(110, 162, 46, 30);
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(132, 162, 2, 30); ctx.fillRect(110, 176, 46, 2); ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.moveTo(112, 164); ctx.lineTo(122, 164); ctx.lineTo(112, 176); ctx.fill();
+  ctx.fillStyle = "#3E7A3A"; [[96, 226], [176, 226]].forEach(([bx, by]) => { ctx.beginPath(); ctx.arc(bx, by, 9, 0, 7); ctx.arc(bx + 9, by + 2, 7, 0, 7); ctx.fill(); }); }
 function draw3(t){
+  x3.setTransform(DPR, 0, 0, DPR, 0, 0);
   const dt = last3 ? Math.min(.05, (t - last3) / 1000) : 0; last3 = t;
   if (run3) { const nv = Math.min(600, +$("s3").value + dt * 85); $("s3").value = nv; if (nv >= 600) { run3 = false; $("p3").textContent = "Play"; } }
   const u = +$("s3").value / 600, cx = carX(u), tx = truckX(u), refName = ref3();
-  x3.fillStyle = C.sky; x3.fillRect(0, 0, 600, 360);
-  x3.fillStyle = C.grass; x3.fillRect(0, 230, 600, 40);
-  x3.fillStyle = "#A9AFB5"; x3.fillRect(150, 230, 90, 40);                                   // driveway
-  x3.fillStyle = "#7C858F"; x3.fillRect(0, 270, 600, 34); x3.fillStyle = C.road; x3.fillRect(0, 304, 600, 56);   // near lane (car), far lane drawn darker
-  for (let i = 0; i < 600; i += 70) { x3.fillStyle = "rgba(255,255,255,.75)"; x3.fillRect(i, 302, 36, 3); }
-  // house
-  x3.fillStyle = "#E9D8C4"; x3.fillRect(HOUSE[0], 140, HOUSE[1] - HOUSE[0], 92); x3.fillStyle = "#B4483C"; x3.beginPath(); x3.moveTo(HOUSE[0] - 12, 142); x3.lineTo((HOUSE[0] + HOUSE[1]) / 2, 88); x3.lineTo(HOUSE[1] + 12, 142); x3.fill();
-  x3.fillStyle = "#6D4C41"; x3.fillRect(60, 186, 26, 46); x3.fillStyle = "#BFE0F2"; x3.fillRect(110, 162, 46, 30);
+  skyGrad(x3, 600, 240); cloud(x3, 330, 60, 1); cloud(x3, 470, 40, .8); cloud(x3, 60, 50, .7);
+  x3.fillStyle = "#7FA889"; x3.beginPath(); x3.moveTo(0, 232); for (let i = 0; i <= 600; i += 30) x3.lineTo(i, 214 - 10 * Math.sin(i * .02) - 6 * Math.sin(i * .07)); x3.lineTo(600, 232); x3.fill();   // far hills
+  fillPat(x3, "grass", grassT, 0, 230, 600, 40, 0);
+  fillPat(x3, "concrete", concreteT, 150, 230, 90, 40, 0); x3.fillStyle = "rgba(0,0,0,.08)"; x3.fillRect(150, 230, 3, 40); x3.fillRect(237, 230, 3, 40);   // driveway
+  fillPat(x3, "asphalt", asphaltT, 0, 270, 600, 90, 0); x3.fillStyle = "rgba(255,255,255,.06)"; x3.fillRect(0, 270, 600, 33);   // far lane slightly lighter
+  x3.fillStyle = lin(x3, 0, 266, 0, 272, [[0, "#ECEFF1"], [1, "#9AA3AC"]]); x3.fillRect(0, 266, 150, 5); x3.fillRect(240, 266, 360, 5);   // curb
+  for (let i = 0; i < 600; i += 70) { x3.fillStyle = "#F4D35E"; x3.fillRect(i, 302, 36, 3); }
+  house(x3);
   treeSide(x3, TREE3, 240, 130);
   // the truck drives the other way in the far lane; the car pulls out of the driveway into the near lane
   truck(x3, tx, 300);
   const base = u < .08 ? 268 : 268 + Math.min(1, (u - .08) / .25) * 70;   // drops from the driveway onto the road
   car3(x3, cx, Math.min(338, base));
+  vignette(x3, 600, 360);
   const refX = {house: HOUSE[1], tree: TREE3, pass: cx - 22, truck: tx}[refName];
   const refY = {house: 180, tree: 150, pass: Math.min(338, base) - 49, truck: 260}[refName];
   const dY = Math.min(338, base) - 49;
