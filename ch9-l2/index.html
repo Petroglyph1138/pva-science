@@ -116,7 +116,7 @@ canvas.day{background:#CFE8F7}
    <input id="s1" type="range" min="0" max="87319" value="0">
    <div class="row"><button class="act" id="p1">Play (4× speed)</button><button class="act" id="b1">Start over</button></div></div>
   <div class="panel">
-   <h2>One lap, two speeds</h2>
+   <div class="hrow"><h2>One lap, two speeds</h2><button class="watch" data-video="graph">Watch the video</button></div>
    <div class="mini">
     <span>Time</span><b id="m1t"></b>
     <span>Distance so far</span><b id="m1d"></b>
@@ -188,6 +188,20 @@ canvas.day{background:#CFE8F7}
  </div>
 </section>
 </div></main>
+<div class="vmodal" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt">
+ <div class="vcard">
+  <div class="vhead"><h2 id="vmt">Watch</h2><button class="vclose" id="vx">Close ✕</button></div>
+  <div class="vbox">
+   <video id="vv" preload="none" playsinline></video>
+   <button class="play" id="vp" aria-label="Play the video with narration"><span>Play</span></button>
+  </div>
+  <div class="vbar">
+   <button id="vcc" aria-pressed="true">Captions on</button>
+   <button id="vre">Replay</button>
+  </div>
+  <small id="vcr"></small>
+ </div>
+</div>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -528,6 +542,42 @@ function draw4(){
 }
 function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); else last2 = 0; if (active === "t3") draw3(t); else g3.last = 0; if (active === "t4") draw4(t); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+
+// ---------- lesson video (pop-up player) ----------
+(function(){
+  const VIDEOS={
+    graph:{title:'Watch: The speedometer draws a graph',src:'L2_T1_Speedometer_Graph.mp4',vtt:'L2_T1_Speedometer_Graph.vtt',poster:'L2_T1_Speedometer_Graph_poster.jpg',
+      label:'3D animation, split screen: on the left, an orange sports car drives along a road with distance posts every 10 meters, with a timer, a distance box and a speedometer; on the right, a distance-time graph draws itself as the car drives. The car speeds up, holds a steady 20 m/s, brakes to a stop at 300 m, waits, speeds up again and holds a steady 10 m/s to 400 m at 40 s. The graph is green where it speeds up, blue where it is steady, red where it slows down and flat grey where it is stopped. At the end a dashed line shows the average speed: 400 m in 40 s is 10 m/s.',
+      credit:"3D model made in Blender: the trip is made up to show the idea, and the graph is drawn from the car's motion. Car model: TurboSquid (free model). Sky, road texture and trees: Poly Haven (CC0). Narration voice: Kokoro."}
+  };
+
+  const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
+        cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
+        t=document.getElementById('vmt'), cr=document.getElementById('vcr');
+  let opener=null;
+  const tr=()=>v.textTracks&&v.textTracks[0];
+  const setCC=on=>{const k=tr(); if(k) k.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
+  function open(id,btn){
+    const d=VIDEOS[id]; if(!d) return; opener=btn;
+    if(run1){ run1=false; $("p1").textContent="Play (4× speed)"; }
+    t.textContent=d.title; cr.innerHTML=d.credit;
+    v.innerHTML='<source src="'+d.src+'" type="video/mp4"><track kind="captions" src="'+d.vtt+'" srclang="en" label="English" default>';
+    v.poster=d.poster; v.setAttribute('aria-label',d.label); v.controls=false; v.load();
+    p.hidden=false; p.querySelector('span').textContent='Play';
+    m.hidden=false; p.focus();
+  }
+  function close(){ if(m.hidden) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
+  document.querySelectorAll('.watch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.video,b)));
+  v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
+  p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
+  cc.addEventListener('click',()=>setCC(cc.getAttribute('aria-pressed')!=='true'));
+  re.addEventListener('click',()=>{p.hidden=true; v.controls=true; v.currentTime=0; v.play();});
+  v.addEventListener('ended',()=>{p.hidden=false; p.querySelector('span').textContent='Watch again';});
+  x.addEventListener('click',close);
+  m.addEventListener('click',e=>{ if(e.target===m) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
+})();
 </script>
 </body>
 </html>
