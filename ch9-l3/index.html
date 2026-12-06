@@ -481,18 +481,18 @@ requestAnimationFrame(loop);
   const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
         cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
         t=document.getElementById('vmt'), cr=document.getElementById('vcr');
-  let opener=null;
+  let opener=null, cur=null, must=null;
   const tr=()=>v.textTracks&&v.textTracks[0];
   const setCC=on=>{const k=tr(); if(k) k.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on); cc.textContent=on?'Captions on':'Captions off';};
   function open(id,btn){
-    const d=VIDEOS[id]; if(!d) return; opener=btn;
+    const d=VIDEOS[id]; if(!d) return; opener=btn; cur=id; lock(false);
     t.textContent=d.title; cr.innerHTML=d.credit;
     v.innerHTML='<source src="'+d.src+'" type="video/mp4"><track kind="captions" src="'+d.vtt+'" srclang="en" label="English" default>';
     v.poster=d.poster; v.setAttribute('aria-label',d.label); v.controls=false; v.load();
     p.hidden=false; p.querySelector('span').textContent='Play';
     m.hidden=false; p.focus();
   }
-  function close(){ if(m.hidden) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
+  function close(){ if(m.hidden||must) return; v.pause(); m.hidden=true; if(opener) opener.focus(); }
   document.querySelectorAll('.watch').forEach(b=>b.addEventListener('click',()=>open(b.dataset.video,b)));
   v.addEventListener('loadedmetadata',()=>setCC(cc.getAttribute('aria-pressed')==='true'));
   p.addEventListener('click',()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true'); v.play();});
@@ -503,6 +503,29 @@ requestAnimationFrame(loop);
   m.addEventListener('click',e=>{ if(e.target===m) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
   document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
+
+  // ---------- first visit: the video opens by itself (Colin, 2026-12-05) ----------
+  // On a Chromebook's first visit, opening a tab that has a video opens it in the player.
+  // Close stays off until the video ends; the Watch button stays for replays.
+  const APP=(location.pathname.split('/').filter(Boolean).pop()||'app').replace(/\.html?$/,'');
+  const KEY=id=>'pva-seen:'+APP+':'+id;
+  const seen=id=>{try{return localStorage.getItem(KEY(id))==='1';}catch(e){return false;}};
+  const markSeen=id=>{try{localStorage.setItem(KEY(id),'1');}catch(e){}};
+  function lock(on){ must=on?cur:null; x.disabled=on; x.textContent=on?'Close appears when the video ends':'Close ✕'; x.style.opacity=on?'.6':''; x.style.cursor=on?'default':''; }
+  v.addEventListener('ended',()=>{ if(cur) markSeen(cur); if(must){ lock(false); x.focus(); } });
+  v.addEventListener('error',e=>{ if(must&&e.target.tagName!=='TRACK') lock(false); },true);   // never trap anyone if the video can't load
+  let maxT=0;   // while Close is off, no skipping ahead past what has been watched
+  v.addEventListener('timeupdate',()=>{ if(!v.seeking) maxT=Math.max(maxT,v.currentTime); });
+  v.addEventListener('seeking',()=>{ if(must&&v.currentTime>maxT+1) v.currentTime=maxT; });
+  v.addEventListener('emptied',()=>{ maxT=0; });
+  function autoOpen(sec){
+    const b=sec&&sec.querySelector('.watch'); if(!b) return;
+    const id=b.dataset.video; if(!VIDEOS[id]||seen(id)||!m.hidden) return;
+    open(id,b); lock(true);
+    const pr=v.play(); if(pr&&pr.then) pr.then(()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true');}).catch(()=>{});  // without a tap first, the browser waits for Play
+  }
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>autoOpen(document.getElementById(b.dataset.t)),0)));
+  autoOpen(document.querySelector('section.on'));
 })();
 </script>
 </body>
