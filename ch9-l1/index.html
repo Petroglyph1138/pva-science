@@ -132,7 +132,7 @@ canvas.day{background:#CFE8F7}
   <div class="panel"><canvas id="c2" class="day" width="600" height="360" aria-label="A school bus on a street with a sidewalk, a bus stop sign and trees"></canvas>
    <div class="row" style="margin-top:10px"><button class="act" id="p2">Pause</button><button class="act" id="b2">Start over</button></div></div>
   <div class="panel">
-   <h2>The school bus window</h2>
+   <div class="hrow"><h2>The school bus window</h2><button class="watch" data-video="moving">Watch the video</button></div>
    <label>Where are you?</label>
    <div class="seg" id="w2">
     <button aria-pressed="true" data-v="in">In a seat on the bus</button>
@@ -503,7 +503,10 @@ requestAnimationFrame(loop);
   const VIDEOS={
     racecars:{title:'Watch: Side-by-side race cars',src:'media/L9_T1_RaceCars.mp4',vtt:'media/L9_T1_RaceCars.vtt',poster:'media/L9_T1_RaceCars_poster.jpg',
       label:'Video: two race cars, one olive green and one silver-blue, speed side by side at about 310 kilometers per hour. The video freezes four times to define motion, reference point, frame of reference and relative motion: arrows show both cars changing position along the track, the pit wall is outlined as a reference point for the pit crew, the driver of Car 1 is shown in her own car, her frame of reference, and a marker shows the gap between the two cars staying the same.',
-      credit:"Artist's view: the race cars, track and driver were made with Adobe Firefly (they are not real teams or cars). The freeze frames, labels and definitions were added in code; the definitions follow the Lesson 1 reading. Narration voice: Kokoro."}
+      credit:"Artist's view: the race cars, track and driver were made with Adobe Firefly (they are not real teams or cars). The freeze frames, labels and definitions were added in code; the definitions follow the Lesson 1 reading. Narration voice: Kokoro."},
+    moving:{title:'Watch: Are you moving?',src:'media/L1_T2_AreYouMoving_v3.mp4',vtt:'media/L1_T2_AreYouMoving_v3.vtt',poster:'media/L1_T2_AreYouMoving_v3_poster.jpg',
+      label:"3D animation: a jeep drives up a foggy mountain trail. From the driver's seat, the jeep's seat and dashboard stay still, but once the fog lifts, trees and a trail sign slide past. After the jeep pulls off and stops, a red SUV creeps by and it feels like rolling backward, until a rock beside the trail shows the jeep is not moving. Labels and narration explain that motion depends on the reference point.",
+      credit:"3D scene made in Blender. Jeep model: BlendSwap, rahulkra (CC-BY 4.0). SUV model: BlendSwap, jermesa-studio (CC0). Trees, rocks, ground, grass and sky: Poly Haven (CC0). Drivers: MakeHuman/MPFB (CC0). Narration voice: Kokoro."}
   };
   const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
         cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
