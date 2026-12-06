@@ -339,12 +339,16 @@ function draw6(t){
   x6.fillStyle = COL.head; x6.font = "bold 15px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x6.textAlign = "left"; x6.fillText("star (a tiny point)", 236, 55); x6.textAlign = "center";
   let x = 210, y = 60; const pts = [[x, y]];
   layers.forEach((ly, k) => { live.forEach(p => { if (p.layer === k) x += (p.warm ? 1 : -1) * 15 * Math.exp(-Math.pow((p.px - x) / 36, 2)); }); pts.push([x, ly]); });
-  pts.push([x, 380]);
-  const hit = Math.abs(pts[pts.length - 1][0] - 210);           // how far the light misses the eye
-  x6.strokeStyle = "rgba(255,214,107,.95)"; x6.lineWidth = 3; x6.beginPath(); pts.forEach(([px, py], i) => i ? x6.lineTo(px, py) : x6.moveTo(px, py)); x6.stroke();
+  pts.push([x, 392]);
+  const hit = Math.abs(x - 210);           // how much the air has bent the light on the way down
+  // the light that reaches you always lands in the center of your eye: tilt the path so it starts at the star and ends at the pupil,
+  // keeping the bends in between (Colin, 2026-12-06)
+  const drift = x - 210; pts.forEach(p => { p[0] -= drift * (p[1] - 60) / (392 - 60); });
   x6.fillStyle = COL.head; x6.beginPath(); x6.ellipse(210, 392, 22, 11, 0, 0, 7); x6.fill(); x6.fillStyle = COL.bg; x6.beginPath(); x6.arc(210, 392, 6, 0, 7); x6.fill();
+  x6.strokeStyle = "rgba(255,214,107,.95)"; x6.lineWidth = 3; x6.lineJoin = "round"; x6.beginPath(); pts.forEach(([px, py], i) => i ? x6.lineTo(px, py) : x6.moveTo(px, py)); x6.stroke();
+  x6.fillStyle = "#FFF6DA"; x6.beginPath(); x6.arc(210, 392, 3, 0, 7); x6.fill();
   x6.fillStyle = COL.muted; x6.font = "13px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x6.fillText("your eye", 280, 397); if (air) { x6.textAlign = "left"; x6.fillStyle = "#FF8C42"; x6.fillText("warmer air", 12, 128); x6.fillStyle = "#6EC1E4"; x6.fillText("cooler air", 100, 128); }
-  // right: the night sky as you see it; brightness and color jump when the light misses the eye
+  // right: the night sky as you see it; brightness and color jump when the air bends the light more
   const b = air ? Math.max(.15, 1 - hit / 34) : 1;
   x7.fillStyle = "#06101C"; x7.fillRect(0, 0, 420, 420);
   bgStars.forEach(s => { const tw = air ? .55 + .45 * Math.sin(t / 160 * s.f + s.p) : .9; x7.fillStyle = "rgba(230,240,255," + (.35 * tw + .1) + ")"; x7.beginPath(); x7.arc(s.x, s.y, s.r, 0, 7); x7.fill(); });
