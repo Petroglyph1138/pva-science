@@ -170,19 +170,19 @@ canvas.day{background:#CFE8F7}
 <!-- 4 -->
 <section id="t4">
  <div class="wrap">
-  <div class="panel"><canvas id="c4" class="paper" width="600" height="440" aria-label="A distance-time graph of a walk with three parts, A, B and C"></canvas></div>
+  <div class="panel"><canvas id="c4" class="paper" width="600" height="440" aria-label="A distance-time graph of a mountain bike ride on a trail, with three parts, A, B and C"></canvas></div>
   <div class="panel">
    <h2>Read the graph</h2>
-   <div class="status" style="min-height:0">A practice walk, different from the one in your notes. Read the graph, then check yourself.</div>
-   <label>1. In which part is the walker fastest?</label>
+   <div class="status" style="min-height:0">A practice mountain bike ride, different from the walk in your notes. Read the graph, then check yourself.</div>
+   <label>1. In which part is the rider fastest?</label>
    <div class="seg" id="q41"><button aria-pressed="false" data-v="A">A</button><button aria-pressed="false" data-v="B">B</button><button aria-pressed="false" data-v="C">C</button></div>
-   <label>2. In which part is the walker stopped?</label>
+   <label>2. In which part is the rider stopped?</label>
    <div class="seg" id="q42"><button aria-pressed="false" data-v="A">A</button><button aria-pressed="false" data-v="B">B</button><button aria-pressed="false" data-v="C">C</button></div>
    <label>3. Tap a part to see its speed (rise ÷ run)</label>
    <div class="seg" id="q43"><button aria-pressed="false" data-v="A">Part A</button><button aria-pressed="false" data-v="B">Part B</button><button aria-pressed="false" data-v="C">Part C</button></div>
    <div class="formula" id="f4"></div>
    <div class="status" id="st4"></div>
-   <div class="row"><button class="act" id="n4">New walk</button></div>
+   <div class="row"><button class="act" id="n4">New ride</button></div>
    <div class="think"><b>Think:</b> How can you tell which part is slowest without doing any math? Now use the same steps on the walk to the store in your notes. (Key Facts 5 and 7)</div>
   </div>
  </div>
@@ -502,11 +502,11 @@ const c4 = $("c4"), x4 = hiDPI(c4);
 let W4, pick4 = null;
 const q41 = seg("q41", () => upd4()), q42 = seg("q42", () => upd4()), q43 = seg("q43", (v) => { pick4 = v; upd4(); });
 function newWalk(){
-  const sp = [1, 1.5, 2, 2.5, 3].sort(() => Math.random() - .5), stopAt = [0, 1, 2][Math.floor(Math.random() * 3)];
+  const sp = [2, 3, 4, 5, 6].sort(() => Math.random() - .5), stopAt = [0, 1, 2][Math.floor(Math.random() * 3)];
   const parts = []; let t = 0, d = 0, used = 0;
   ["A", "B", "C"].forEach((n, i) => { const dur = 20 + 10 * Math.floor(Math.random() * 3), v = i === stopAt ? 0 : sp[used++]; parts.push({n, t0: t, d0: d, dur, v, rise: v * dur}); t += dur; d += v * dur; });
   if (parts.filter(p => p.v > 0).map(p => p.v)[0] === parts.filter(p => p.v > 0).map(p => p.v)[1]) return newWalk();
-  W4 = {parts, T: t, D: Math.ceil(d / 20) * 20 + 20}; pick4 = null;
+  W4 = {parts, T: t, D: Math.ceil(d / 40) * 40 + 40}; pick4 = null;
   ["q41", "q42", "q43"].forEach(id => document.querySelectorAll("#" + id + " button").forEach(b => b.setAttribute("aria-pressed", "false")));
   upd4(); }
 $("n4").addEventListener("click", newWalk);
@@ -527,7 +527,8 @@ function draw4(){
   x4.fillStyle = "#FFFFFF"; x4.fillRect(0, 0, 600, 440);
   x4.strokeStyle = COL.grid; x4.lineWidth = 1;
   for (let s = 0; s <= T; s += 10) { const X = gx + s / T * gw; x4.beginPath(); x4.moveTo(X, gy); x4.lineTo(X, gy + gh); x4.stroke(); if (s % 20 === 0) tag(x4, s + "", X, gy + gh + 18, COL.soft, 12, "center", "600"); }
-  for (let m = 0; m <= D; m += 20) { const Y = gy + gh - m / D * gh; x4.beginPath(); x4.moveTo(gx, Y); x4.lineTo(gx + gw, Y); x4.stroke(); tag(x4, m + "", gx - 8, Y + 4, COL.soft, 12, "right", "600"); }
+  const dStep = D > 200 ? 40 : 20;
+  for (let m = 0; m <= D; m += dStep) { const Y = gy + gh - m / D * gh; x4.beginPath(); x4.moveTo(gx, Y); x4.lineTo(gx + gw, Y); x4.stroke(); tag(x4, m + "", gx - 8, Y + 4, COL.soft, 12, "right", "600"); }
   x4.strokeStyle = COL.ink; x4.lineWidth = 2; x4.beginPath(); x4.moveTo(gx, gy); x4.lineTo(gx, gy + gh); x4.lineTo(gx + gw, gy + gh); x4.stroke();
   tag(x4, "time (s)", gx + gw, gy + gh + 38, COL.ink, 13, "right"); x4.save(); x4.translate(20, gy + gh / 2); x4.rotate(-Math.PI / 2); tag(x4, "distance from start (m)", 0, 0, COL.ink, 13); x4.restore();
   const P = (t, d) => [gx + t / T * gw, gy + gh - d / D * gh];
