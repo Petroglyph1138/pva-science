@@ -138,7 +138,7 @@ canvas.day{background:#CFE8F7}
   <div class="panel">
    <h2>Speed = distance ÷ time</h2>
    <label>Pick a trip</label>
-   <div class="seg" id="k2"><button aria-pressed="true" data-v="walk">A brisk walk</button><button aria-pressed="false" data-v="car">CK-12's car trip</button><button aria-pressed="false" data-v="f1">Hamilton's lap</button></div>
+   <div class="seg" id="k2"><button aria-pressed="true" data-v="walk">A bike ride</button><button aria-pressed="false" data-v="car">CK-12's car trip</button><button aria-pressed="false" data-v="f1">Hamilton's lap</button></div>
    <label for="d2" id="ld2">Distance</label>
    <input id="d2" type="range" min="1" max="100" value="50">
    <label for="t2s" id="lt2">Time</label>
@@ -295,6 +295,16 @@ function f1top(ctx, x, y, ang, body, sc){
 
 function drawObj(ctx, kind, x, y, col){
   const hex = col[0] === "#", c = (f) => hex ? shade(col, f) : col;
+  if (kind === "bike") { softShadow(ctx, x, y + 4, 20, 3, .35);
+    const wr = 8, bx = x - 11, fx = x + 11, wy = y - wr + 3;
+    ctx.strokeStyle = "#1E2227"; ctx.lineWidth = 2.2; [bx, fx].forEach(wx => { ctx.beginPath(); ctx.arc(wx, wy, wr, 0, 7); ctx.stroke(); });
+    ctx.strokeStyle = hex ? c(.85) : col; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(bx, wy); ctx.lineTo(x - 1, wy); ctx.lineTo(x - 4, wy - 11); ctx.lineTo(bx, wy); ctx.moveTo(x - 1, wy); ctx.lineTo(x + 7, wy - 11); ctx.lineTo(x - 4, wy - 11); ctx.moveTo(x + 7, wy - 11); ctx.lineTo(fx, wy); ctx.moveTo(x + 7, wy - 11); ctx.lineTo(x + 9, wy - 15); ctx.stroke();
+    ctx.strokeStyle = "#2B3A4A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 4, wy - 13); ctx.lineTo(x + 2, wy - 6); ctx.lineTo(x - 1, wy); ctx.stroke();
+    ctx.strokeStyle = hex ? c(1.05) : col; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 4, wy - 13); ctx.lineTo(x + 4, wy - 24); ctx.stroke();
+    ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x + 3, wy - 22); ctx.lineTo(x + 9, wy - 15); ctx.stroke(); ctx.lineCap = "butt";
+    ctx.fillStyle = "#F1C9A5"; ctx.beginPath(); ctx.arc(x + 6, wy - 28, 4.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3D4A3A"; ctx.beginPath(); ctx.arc(x + 6, wy - 29, 5.2, Math.PI, 0); ctx.fill(); return; }
   if (kind === "walk") { softShadow(ctx, x + 2, y + 4, 11, 3, .35);
     ctx.fillStyle = "#2B3A4A"; rr(ctx, x - 6, y - 7, 5, 12, 2); ctx.fill(); rr(ctx, x + 1, y - 7, 5, 12, 2); ctx.fill();
     ctx.fillStyle = hex ? lin(ctx, x - 7, 0, x + 7, 0, [[0, c(1.15)], [1, c(.8)]]) : col; rr(ctx, x - 7, y - 24, 14, 19, 5); ctx.fill();
@@ -402,7 +412,7 @@ function draw1(now){
 // ---------- 2. Speed = distance ÷ time ----------
 const c2 = $("c2"), x2 = hiDPI(c2);
 const TRIPS = {
-  walk: {dl: "Distance", du: "m", dmin: 10, dmax: 200, dstep: 10, d: 90, tl: "Time", tu: "s", tmin: 10, tmax: 120, tstep: 10, t: 60, su: "m/s", who: "walker", unitT: "second", unitD: "meters", icon: "walk"},
+  walk: {dl: "Distance", du: "m", dmin: 50, dmax: 600, dstep: 10, d: 300, tl: "Time", tu: "s", tmin: 10, tmax: 120, tstep: 10, t: 60, su: "m/s", who: "rider", unitT: "second", unitD: "meters", icon: "bike"},
   car: {dl: "Distance", du: "miles", dmin: 20, dmax: 300, dstep: 10, d: 120, tl: "Time", tu: "hours", tmin: 1, tmax: 6, tstep: 1, t: 3, su: "miles per hour", who: "car", unitT: "hour", unitD: "miles", icon: "car"},
   f1: {dl: "Distance", du: "m", dmin: 1000, dmax: 6000, dstep: 1, d: 5807, tl: "Time", tu: "s", tmin: 60, tmax: 120, tstep: .001, t: 87.319, su: "m/s", who: "F1 car", unitT: "second", unitD: "meters", icon: "f1"}};
 let trip2 = "walk", ph2 = 0, run2 = false, last2 = 0;
@@ -440,7 +450,7 @@ function draw2(now){
     : "speed = " + fmt(D, 0) + " " + (T.du === "miles" ? "mi" : "m") + " ÷ " + fmt(Tm, dec) + " " + (T.tu === "hours" ? "h" : "s") + " = " + sTxt;
   setText("f2", f);
   const st = beside ? "Compared with the ground, the " + T.who + " moves at " + sTxt + ". Compared with something right beside it going the same speed, its speed is zero: the distance between them never changes. A speed only makes sense compared with a reference point."
-    : trip2 === "walk" ? "Speed tells how far something goes in a certain amount of time. \"Per\" means \"for each\": " + fmtT(sp, 2) + " m/s means " + fmtT(sp, 2) + " meters for each second. A brisk walk is about 1.5 m/s."
+    : trip2 === "walk" ? "Speed tells how far something goes in a certain amount of time. \"Per\" means \"for each\": " + fmtT(sp, 2) + " m/s means " + fmtT(sp, 2) + " meters for each second of the bike ride."
     : trip2 === "car" ? "CK-12's car trip: 120 miles in 3 hours is 120 ÷ 3 = 40 miles per hour, or 40 miles for each hour. Try other trips with the sliders."
     : "Hamilton's lap: 5,807 m ÷ 87.319 s ≈ 66.5 m/s, about 239 km/h. That's his average speed for the whole lap, not the speed on the readout at any one moment.";
   setText("st2", st);
