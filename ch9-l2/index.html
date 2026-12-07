@@ -578,9 +578,7 @@ requestAnimationFrame(loop);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
   document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',close));
 
-  // ---------- first visit: the video opens by itself (Colin, 2026-12-05) ----------
-  // On a Chromebook's first visit, opening a tab that has a video opens it in the player.
-  // Close stays off until the video ends; the Watch button stays for replays.
+  // ---------- videos play only when a scholar presses Watch (Colin, 2026-12-06: no autoplay) ----------
   const APP=(location.pathname.split('/').filter(Boolean).pop()||'app').replace(/\.html?$/,'');
   const KEY=id=>'pva-seen:'+APP+':'+id;
   const seen=id=>{try{return localStorage.getItem(KEY(id))==='1';}catch(e){return false;}};
@@ -592,14 +590,6 @@ requestAnimationFrame(loop);
   v.addEventListener('timeupdate',()=>{ if(!v.seeking) maxT=Math.max(maxT,v.currentTime); });
   v.addEventListener('seeking',()=>{ if(must&&v.currentTime>maxT+1) v.currentTime=maxT; });
   v.addEventListener('emptied',()=>{ maxT=0; });
-  function autoOpen(sec){
-    const b=sec&&sec.querySelector('.watch'); if(!b) return;
-    const id=b.dataset.video; if(!VIDEOS[id]||seen(id)||!m.hidden) return;
-    open(id,b); lock(true);
-    const pr=v.play(); if(pr&&pr.then) pr.then(()=>{p.hidden=true; v.controls=true; setCC(cc.getAttribute('aria-pressed')==='true');}).catch(()=>{});  // without a tap first, the browser waits for Play
-  }
-  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>autoOpen(document.getElementById(b.dataset.t)),0)));
-  autoOpen(document.querySelector('section.on'));
 })();
 </script>
 </body>
