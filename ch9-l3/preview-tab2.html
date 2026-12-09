@@ -98,6 +98,9 @@ table.rel th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:
 table.rel td{padding:6px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 table.rel tr.now td{background:var(--accent-soft);font-weight:700}
 /* L3 tab 2: acceleration step by step */
+.fbox{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:14px 0 4px;background:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
+.ftop{font-size:18px;font-weight:700;line-height:1.35}
+.flive{font-size:16px;font-weight:600;color:var(--soft);margin-top:4px}
 #a2v0,#a2v1{accent-color:var(--blue)} .cv{color:var(--blue)} .ct{color:var(--accent)} .ca{color:var(--ok)}
 .sl label{margin:10px 0 2px} .sl b{font-variant-numeric:tabular-nums}
 .tnow{font-weight:700;font-variant-numeric:tabular-nums;color:var(--soft);margin-left:auto}
@@ -154,6 +157,10 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
    <h2>Acceleration, step by step</h2>
    <label>Pick an example</label>
    <div class="seg" id="k2"><button aria-pressed="true" data-v="bike">1. Bike rider (easy numbers)</button><button aria-pressed="false" data-v="car">2. Race car launch</button><button aria-pressed="false" data-v="own">3. You control it</button></div>
+   <div class="fbox" aria-label="Formula: acceleration equals end velocity minus start velocity, divided by time">
+    <div class="ftop"><span class="ca">acceleration</span> = (<span class="cv">end velocity</span> − <span class="cv">start velocity</span>) ÷ <span class="ct">time</span></div>
+    <div class="flive" id="fl2" aria-live="polite"></div>
+   </div>
    <div class="sl"><label for="a2v0"><span class="cv">Start velocity</span>: <b id="v0t"></b></label><input id="a2v0" type="range" min="0" max="30" step="1" value="0"></div>
    <div class="sl"><label for="a2v1"><span class="cv">End velocity</span>: <b id="v1t"></b></label><input id="a2v1" type="range" min="0" max="30" step="1" value="6"></div>
    <div class="sl"><label for="a2t"><span class="ct">Time</span>: <b id="tt"></b></label><input id="a2t" type="range" min="1" max="10" step="1" value="3"></div>
@@ -396,6 +403,7 @@ $("p2").addEventListener("click", () => { const {T} = vals2(); if (t2 >= T - 1e-
 $("b2").addEventListener("click", reset2);
 function steps2(){
   const {v0, v1, T, dv, a} = vals2(), up = dv > 0, none = Math.abs(dv) < 1e-9;
+  $("fl2").innerHTML = "<span class=ca>acceleration</span> = (<span class=cv>" + nice(v1) + "</span> − <span class=cv>" + nice(v0) + "</span>) ÷ <span class=ct>" + nice(T) + "</span>";
   $("v0t").textContent = nice(v0) + " m/s"; $("v1t").textContent = nice(v1) + " m/s"; $("tt").textContent = nice(T) + " s";
   const who = ex2 === "car" || Math.max(v0, v1) > 12 ? "car" : "bike";
   const li = [
