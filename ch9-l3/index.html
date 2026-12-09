@@ -92,11 +92,25 @@ canvas.day{background:#CFE8F7}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15px;margin:8px 0;font-variant-numeric:tabular-nums}
 .mini b{color:var(--ink)} .mini span{color:var(--soft)}
 .answer{font-weight:700}
-.good{color:var(--ok)} .bad{color:#C92A2A}
+.good{color:var(--ok)} .bad{color:#C92A2A} .again{color:#9C5700}
 table.rel{width:100%;border-collapse:collapse;margin:10px 0 2px;font-size:15px}
 table.rel th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
 table.rel td{padding:6px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 table.rel tr.now td{background:var(--accent-soft);font-weight:700}
+/* L3 tab 2: acceleration step by step */
+.fbox{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:14px 0 4px;background:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
+.ftop{font-size:18px;font-weight:700;line-height:1.35} .ftop span,.flive span{white-space:nowrap}
+.flive{font-size:16px;font-weight:600;color:var(--soft);margin-top:4px}
+#a2v0,#a2v1{accent-color:var(--blue)} .cv{color:var(--blue)} .ct{color:var(--accent)} .ca{color:var(--ok)}
+.sl label{margin:10px 0 2px} .sl b{font-variant-numeric:tabular-nums}
+.tnow{font-weight:700;font-variant-numeric:tabular-nums;color:var(--soft);margin-left:auto}
+.steps{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px;background:#FBFCFD}
+.tryit label{margin-top:4px}
+.tryit input{width:110px;font:600 17px inherit;font-family:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.stepl{margin:10px 0 6px;padding-left:22px;font-size:17px;font-variant-numeric:tabular-nums}
+.stepl li{margin:6px 0} .stepl li[hidden]{display:none}
+.stepl .hint{display:block;font-size:14px;color:var(--soft);font-weight:400}
+button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -106,7 +120,7 @@ table.rel tr.now td{background:var(--accent-soft);font-weight:700}
   <div class="sub">Explore four models. Try each one, then answer the question under it in your notes.</div>
   <nav role="tablist">
     <button role="tab" aria-selected="true" data-t="t1"><span class="n">1</span>Velocity arrows</button>
-    <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>The launch</button>
+    <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>Acceleration, step by step</button>
     <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Accelerating or not?</button>
     <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>A lap ends where it started</button>
   </nav>
@@ -136,17 +150,30 @@ table.rel tr.now td{background:var(--accent-soft);font-weight:700}
 <!-- 2 -->
 <section id="t2">
  <div class="wrap">
-  <div class="panel"><canvas id="c2" class="day" width="600" height="400" aria-label="A race car launching from the starting line with its velocity arrow growing every second"></canvas>
-   <label for="s2" id="l2">Time after the lights go out</label>
-   <input id="s2" type="range" min="0" max="2600" value="0">
-   <div class="row"><button class="act" id="p2">Play (slow motion)</button><button class="act" id="b2">Start over</button></div></div>
+  <div class="panel"><canvas id="c2" class="day" width="600" height="440" aria-label="Top: a bike or race car speeding up, with a blue velocity arrow and a speedometer. Bottom: a velocity staircase, one step for each second, showing how much faster it gets every second."></canvas>
+   <div class="row"><button class="act" id="p2">Play</button><button class="act ghost" id="n2">Next second</button><button class="act ghost" id="b2">Start over</button><span class="tnow" id="tn2"></span></div>
+  </div>
   <div class="panel">
-   <h2>The launch</h2>
-   <table class="rel"><thead><tr><th>Time</th><th>Velocity</th><th>Change since last second</th></tr></thead><tbody id="tb2"></tbody></table>
-   <div class="formula" id="f2"></div>
+   <h2>Acceleration, step by step</h2>
+   <label>Pick an example</label>
+   <div class="seg" id="k2"><button aria-pressed="true" data-v="bike">1. Bike rider (easy numbers)</button><button aria-pressed="false" data-v="car">2. Race car launch</button><button aria-pressed="false" data-v="own">3. You control it</button></div>
+   <div class="fbox" aria-label="Formula: acceleration equals end velocity minus start velocity, divided by time">
+    <div class="ftop"><span class="ca">acceleration</span> = (<span class="cv">end velocity</span> − <span class="cv">start velocity</span>) ÷ <span class="ct">time</span></div>
+    <div class="flive" id="fl2" aria-live="polite"></div>
+   </div>
+   <div class="sl"><label for="a2v0"><span class="cv">Start velocity</span>: <b id="v0t"></b></label><input id="a2v0" type="range" min="0" max="30" step="1" value="0"></div>
+   <div class="sl"><label for="a2v1"><span class="cv">End velocity</span>: <b id="v1t"></b></label><input id="a2v1" type="range" min="0" max="30" step="1" value="6"></div>
+   <div class="sl"><label for="a2t"><span class="ct">Time</span>: <b id="tt"></b></label><input id="a2t" type="range" min="1" max="10" step="1" value="3"></div>
+   <div class="steps" id="sp2">
+    <div class="tryit"><label for="g2">Try it first: what is the acceleration?</label>
+     <div class="row"><input id="g2" type="number" step="any" inputmode="decimal" aria-describedby="gf2"> <span>m/s²</span><button class="act" id="gc2">Check</button></div>
+     <div id="gf2" class="status" aria-live="polite"></div></div>
+    <ol class="stepl" id="sl2"></ol>
+    <div class="row"><button class="act" id="sn2">Show step 1</button><button class="act ghost" id="sa2">Show all steps</button></div>
+   </div>
    <div class="status" id="st2"></div>
-   <div class="think"><b>Think:</b> Find the launch acceleration: (27.8 m/s − 0 m/s) ÷ 2.6 s. What does the unit m/s² mean? (Key Fact 3)</div>
-   <small>Model: the speed-up is shown as steady, so each second adds the same amount. Numbers from the reading: 0 to 100 km/h (27.8 m/s) in about 2.6 s.</small>
+   <div class="think"><b>Think:</b> In the race car launch, find the acceleration: (27.8 m/s − 0 m/s) ÷ 2.6 s. Then use "You control it": what happens to the acceleration if you keep the same change in velocity but take twice as long? (Key Fact 3)<br><b>For your notes:</b> "The velocity changed by ___ m/s in ___ s, so every second it changed by ___ m/s. The acceleration is ___ m/s²."</div>
+   <small>Model: the speed-up (or slow-down) is shown as steady, so every second changes the velocity by the same amount. Race car numbers from the reading: 0 to 100 km/h (27.8 m/s) in about 2.6 s.</small>
   </div>
  </div>
 </section>
@@ -351,44 +378,119 @@ function draw1(now){
   }
 }
 
-// ---------- 2. The launch ----------
-const c2 = $("c2"), x2 = hiDPI(c2), VF = 27.8, TF = 2.6, ACC = VF / TF;
-let run2 = false, last2 = 0;
-$("p2").addEventListener("click", () => { if (+$("s2").value >= 2600) $("s2").value = 0; run2 = !run2; $("p2").textContent = run2 ? "Pause" : "Play (slow motion)"; });
-$("b2").addEventListener("click", () => { $("s2").value = 0; run2 = false; $("p2").textContent = "Play (slow motion)"; });
+// ---------- 2. Acceleration, step by step ----------
+const c2 = $("c2"), x2 = hiDPI(c2);
+const PRE2 = {bike: {v0: 0, v1: 6, T: 3, st: 1}, car: {v0: 0, v1: 27.8, T: 2.6, st: .1}};
+let ex2 = "bike", t2 = 0, run2 = false, last2 = 0, shown2 = 0, stop2 = null;
+const S2 = {v0: $("a2v0"), v1: $("a2v1"), T: $("a2t")};
+const nice = (x) => { const r = Math.round(x * 10) / 10; return (Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : fmt(r, 1)).replace("-", "−"); };
+const approx = (x) => Math.abs(Math.round(x * 10) / 10 - x) > 1e-6 ? "≈ " : "= ";
+function vals2(){ const v0 = +S2.v0.value, v1 = +S2.v1.value, T = +S2.T.value; return {v0, v1, T, dv: v1 - v0, a: (v1 - v0) / T}; }
+function setEx2(k, keep){
+  ex2 = k; $("k2").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === k));
+  const p = PRE2[k], st = p ? p.st : 1;
+  Object.values(S2).forEach(s => s.step = st);
+  if (p) { S2.v0.value = p.v0; S2.v1.value = p.v1; S2.T.value = p.T; }
+  else if (!keep) { S2.v0.value = 0; S2.v1.value = 10; S2.T.value = 5; }
+  else Object.values(S2).forEach(s => s.value = Math.round(+s.value));
+  if (+S2.T.value < 1) S2.T.value = 1;
+  reset2(); shown2 = 0; $("g2").value = ""; setText("gf2", ""); steps2(); }
+$("k2").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setEx2(b.dataset.v)));
+Object.values(S2).forEach(s => s.addEventListener("input", () => { if (ex2 !== "own") { const v = vals2(); setEx2("own", true); S2.v0.value = Math.round(v.v0); S2.v1.value = Math.round(v.v1); S2.T.value = Math.max(1, Math.round(v.T)); }
+  reset2(); setText("gf2", ""); steps2(); }));
+function reset2(){ t2 = 0; run2 = false; stop2 = null; $("p2").textContent = "Play"; }
+$("p2").addEventListener("click", () => { const {T} = vals2(); if (t2 >= T - 1e-6) t2 = 0; stop2 = null; run2 = !run2; $("p2").textContent = run2 ? "Pause" : "Play"; });
+$("b2").addEventListener("click", reset2);
+function steps2(){
+  const {v0, v1, T, dv, a} = vals2(), up = dv > 0, none = Math.abs(dv) < 1e-9;
+  $("fl2").innerHTML = "<span class=ca>acceleration</span> = (<span class=cv>" + nice(v1) + "</span> − <span class=cv>" + nice(v0) + "</span>) ÷ <span class=ct>" + nice(T) + "</span>";
+  $("v0t").textContent = nice(v0) + " m/s"; $("v1t").textContent = nice(v1) + " m/s"; $("tt").textContent = nice(T) + " s";
+  const who = ex2 === "car" || Math.max(v0, v1) > 12 ? "car" : "bike";
+  const li = [
+    "<b>Find the change in velocity</b> (end − start):<br><span class=cv>" + nice(v1) + " m/s</span> − <span class=cv>" + nice(v0) + " m/s</span> = <b>" + nice(dv) + " m/s</b><span class=hint>" + (none ? "The velocity did not change." : "The " + who + " got " + nice(Math.abs(dv)) + " m/s " + (up ? "faster" : "slower") + " in all.") + "</span>",
+    "<b>Divide by the time</b>:<br><b>" + nice(dv) + " m/s</b> ÷ <span class=ct>" + nice(T) + " s</span><span class=hint>This shares the change out over each second.</span>",
+    "<b>Answer</b>: acceleration " + approx(a) + "<span class=ca><b>" + nice(a) + " m/s²</b></span><span class=hint>" + (none ? "0 m/s²: the velocity stays the same, so there is no acceleration." : "m/s² means \"m/s every second\": the " + who + " gets " + nice(Math.abs(a)) + " m/s " + (up ? "faster" : "slower") + " every second.") + "</span>" + (none ? "" : "<span class=hint>Check it: " + nice(a) + " × " + nice(T) + " " + approx(Math.round(a * 10) / 10 * T) + nice(Math.round(a * 10) / 10 * T) + " m/s, " + (Math.abs(Math.round(a * 10) / 10 * T - dv) < .15 ? "which matches the change in velocity ✓" : "close to the change in velocity ✓") + "</span>")];
+  $("sl2").innerHTML = li.map((h, i) => "<li" + (i < shown2 ? "" : " hidden") + ">" + h + "</li>").join("");
+  $("sn2").textContent = shown2 >= 3 ? "Hide the steps" : "Show step " + (shown2 + 1);
+  $("sa2").hidden = shown2 >= 3; }
+$("sn2").addEventListener("click", () => { shown2 = shown2 >= 3 ? 0 : shown2 + 1; steps2(); });
+$("sa2").addEventListener("click", () => { shown2 = 3; steps2(); });
+$("gc2").addEventListener("click", () => {
+  const g = parseFloat(String($("g2").value).replace("−", "-")), {dv, T, a} = vals2(), near = (x, y) => Math.abs(x - y) <= .06 + Math.abs(y) * .005;
+  let msg;
+  if (isNaN(g)) msg = "Type a number first. A good guess is fine!";
+  else if (near(g, a)) { msg = "Yes! " + nice(a) + " m/s². Nice work."; shown2 = 3; steps2(); }
+  else if (near(g, -a) && Math.abs(a) > 1e-9) msg = "Close: check the sign. Is it speeding up or slowing down? (end − start)";
+  else if (near(g, dv) && Math.abs(T - 1) > 1e-9) msg = "That's the change in velocity (step 1). Now divide it by the time.";
+  else if (near(g, dv * T)) msg = "It looks like you multiplied. Divide by the time instead.";
+  else msg = "Not yet. Press \"Show step 1\" for a hint, then try again.";
+  $("gf2").innerHTML = "<span class=" + (msg.startsWith("Yes") ? "good" : "again") + ">" + msg + "</span>"; });
+function bike2(ctx, x, y, s, spin){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  softShadow(ctx, 0, 22, 34, 5, .35);
+  [-16, 16].forEach(wx => { ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(wx, 10, 11, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#8A939C"; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { const an = spin + k * 1.047; ctx.beginPath(); ctx.moveTo(wx - Math.cos(an) * 10, 10 - Math.sin(an) * 10); ctx.lineTo(wx + Math.cos(an) * 10, 10 + Math.sin(an) * 10); ctx.stroke(); } });
+  ctx.strokeStyle = "#E8590C"; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(-16, 10); ctx.lineTo(-4, 10); ctx.lineTo(10, -6); ctx.lineTo(-8, -6); ctx.closePath(); ctx.moveTo(-4, 10); ctx.lineTo(-10, -10); ctx.moveTo(16, 10); ctx.lineTo(10, -10); ctx.lineTo(13, -13); ctx.stroke();
+  ctx.strokeStyle = "#2B6CB0"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(-9, -12); ctx.lineTo(2, -28); ctx.stroke();
+  ctx.strokeStyle = "#2B3138"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-9, -12); ctx.lineTo(-2 + Math.cos(spin) * 5, 6 + Math.sin(spin) * 5); ctx.stroke();
+  ctx.strokeStyle = "#2B6CB0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(12, -13); ctx.stroke();
+  ctx.fillStyle = "#E8B98F"; ctx.beginPath(); ctx.arc(4, -33, 5, 0, 7); ctx.fill(); ctx.fillStyle = "#2F9E44"; ctx.beginPath(); ctx.arc(4, -35, 6, 3.3, 6.2); ctx.fill();
+  ctx.restore(); }
+function dial2(ctx, cx, cy, r, v, vmax){
+  ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = COL.ink; ctx.lineWidth = 2; ctx.stroke();
+  const A0 = Math.PI * .8, A1 = Math.PI * 2.2, ang = (f) => A0 + (A1 - A0) * f;
+  ctx.strokeStyle = COL.blue; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r - 7, A0, ang(Math.max(0, Math.min(1, v / vmax)))); ctx.stroke();
+  const nd = vmax % 3 === 0 ? 3 : (vmax % 5 === 0 && vmax > 10 ? 5 : 2) * (vmax === 8 ? 2 : 1); for (let k = 0; k <= nd; k++) { const an = ang(k / nd); tag(ctx, nice(vmax * k / nd), cx + Math.cos(an) * (r - 20), cy + Math.sin(an) * (r - 20) + 4, COL.soft, 9, "center", "600"); }
+  const an = ang(Math.max(0, Math.min(1, v / vmax))); ctx.strokeStyle = COL.red; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * (r - 10), cy + Math.sin(an) * (r - 10)); ctx.stroke();
+  tag(ctx, fmt(v, 1), cx, cy + r * .55, COL.blue, 14); tag(ctx, "m/s", cx, cy + r * .55 + 12, COL.soft, 9, "center", "600"); }
 function draw2(now){
   x2.setTransform(DPR, 0, 0, DPR, 0, 0);
   const dt = last2 ? Math.min(.05, (now - last2) / 1000) : 0; last2 = now;
-  if (run2) { const nv = Math.min(2600, +$("s2").value + dt * 400); $("s2").value = nv; if (nv >= 2600) { run2 = false; $("p2").textContent = "Play (slow motion)"; } }
-  const t = +$("s2").value / 1000, v = ACC * t, d = .5 * ACC * t * t;   // d at 2.6 s ≈ 36 m
-  $("l2").textContent = "Time after the lights go out: " + fmt(t, 1) + " s";
-  skyGrad(x2, 600, 150); cloud(x2, 80, 100, .7); cloud(x2, 470, 96, .8);
-  fillPat(x2, "grass", grassT, 0, 150, 600, 250, 0);
-  fillPat(x2, "asphalt", asphaltT, 0, 170, 600, 90, 0);
-  for (let i = 0; i < 600; i += 30) { const red = (i / 30) % 2; x2.fillStyle = red ? "#D63031" : "#F5F5F5"; x2.fillRect(i, 164, 30, 6); x2.fillRect(i, 260, 30, 6); }
-  x2.fillStyle = "rgba(255,255,255,.85)"; x2.fillRect(0, 172, 600, 2); x2.fillRect(0, 256, 600, 2);
-  x2.fillStyle = "rgba(255,255,255,.8)"; rr(x2, 40, 302, 520, 78, 12); x2.fill();
-  const X0 = 60, K = 12, cx = X0 + d * K;
-  x2.fillStyle = "#FFFFFF"; x2.fillRect(X0 - 4, 170, 6, 90); tag(x2, "start", X0, 285, COL.ink, 13);
-  for (let m = 10; m <= 40; m += 10) { const X = X0 + m * K; x2.fillStyle = "rgba(255,255,255,.5)"; x2.fillRect(X - 1, 170, 2, 90); tag(x2, m + " m", X, 285, COL.ink, 12, "center", "600"); }
-  [1, 2].forEach(s => { const ds = .5 * ACC * s * s, X = X0 + ds * K; if (t >= s) { x2.globalAlpha = .45; car(x2, X, 215, 0, COL.accent, 1.2); x2.globalAlpha = 1; tag(x2, s + " s", X, 162, COL.soft, 12); } });
-  car(x2, cx, 215, 0, COL.accent, 1.4);
-  tag(x2, "velocity", 40, 118, COL.blue, 12, "left"); arrow(x2, 40, 130, v * 18, 0, COL.blue, 7, v > .3 ? fmt(v, 1) + " m/s" : "", [40 + v * 9, 152]);
-  // lights
-  for (let k = 0; k < 5; k++) { x2.fillStyle = "#111"; rr(x2, 200 + k * 42, 20, 34, 34, 6); x2.fill(); x2.fillStyle = t > 0 ? "#3A3A3A" : "#E03131"; x2.beginPath(); x2.arc(217 + k * 42, 37, 11, 0, 7); x2.fill(); }
-  tag(x2, t > 0 ? "Lights out: go!" : "Five red lights...", 300, 80, COL.ink, 15);
-  tag(x2, "Velocity: " + fmt(v, 1) + " m/s  (" + Math.round(v * 3.6) + " km/h)", 300, 340, COL.ink, 18);
-  tag(x2, "blue arrow = velocity: it grows by about 10.7 m/s every second", 300, 368, COL.blue, 13);
-  // table
-  const rows = [0, 1, 2, 2.6].map(s => [s, ACC * s]);
-  const html = rows.map(([s, vv], i) => "<tr" + (Math.abs(t - s) < .06 || (i === 3 && t >= 2.55) ? " class=now" : "") + "><td>" + s + " s</td><td>" + fmt(vv, 1) + " m/s</td><td>" + (i === 0 ? "—" : "+ " + fmt(vv - rows[i - 1][1], 1) + " m/s" + (i === 3 ? " (in 0.6 s)" : "")) + "</td></tr>").join("");
-  if ($("tb2").innerHTML !== html) $("tb2").innerHTML = html;
-  setText("f2", "acceleration = (27.8 m/s − 0 m/s) ÷ 2.6 s ≈ 10.7 m/s²");
-  setText("st2", t < .01 ? "Press Play. Watch the blue velocity arrow: it starts at zero and grows as the car speeds up."
-    : t >= 2.59 ? "100 km/h (27.8 m/s) in 2.6 seconds. Acceleration is the change in velocity divided by the time: about 10.7 m/s². The unit m/s² means the velocity grows by about 10.7 m/s every second."
-    : "Every second, the velocity grows by about 10.7 m/s. That steady change in velocity is the acceleration.");
+  const {v0, v1, T, dv, a} = vals2(), rate = Math.min(1, T / 6);
+  if (run2) { t2 = Math.min(T, t2 + dt * rate); if (stop2 !== null && t2 >= stop2) { t2 = stop2; run2 = false; stop2 = null; $("p2").textContent = "Play"; } if (t2 >= T) { run2 = false; $("p2").textContent = "Play again"; } }
+  const t = t2, v = v0 + a * t, D = (v0 + v1) / 2 * T, d = v0 * t + .5 * a * t * t, who = ex2 === "car" || Math.max(v0, v1) > 12 ? "car" : "bike";
+  const vmax = [6, 8, 10, 12, 15, 20, 25, 30].find(m => m >= Math.max(v0, v1) - 1e-9) || 30, nd = vmax % 3 === 0 ? 3 : (vmax % 5 === 0 && vmax > 10 ? 5 : 2) * (vmax === 8 ? 2 : 1);
+  setText("tn2", "Time: " + fmt(t, 1) + " s" + (rate < 1 ? "  (slow motion)" : ""));
+  // scene
+  skyGrad(x2, 600, 120); cloud(x2, 70, 34, .5); cloud(x2, 300, 26, .45);
+  fillPat(x2, "grass", grassT, 0, 120, 600, 60, 0);
+  if (who === "car") { fillPat(x2, "asphalt", asphaltT, 0, 128, 600, 44, 0); for (let i = 0; i < 600; i += 30) { x2.fillStyle = (i / 30) % 2 ? "#D63031" : "#F5F5F5"; x2.fillRect(i, 124, 30, 4); x2.fillRect(i, 172, 30, 4); } }
+  else { x2.fillStyle = "#B89B72"; x2.fillRect(0, 136, 600, 30); x2.fillStyle = "rgba(90,70,40,.25)"; for (let i = 0; i < 600; i += 23) x2.fillRect(i, 140 + (i * 7) % 20, 6, 2); }
+  const X0 = 50, K = 380 / Math.max(D, 1), ox = X0 + d * K;
+  x2.fillStyle = "#FFFFFF"; x2.fillRect(X0 - 3, who === "car" ? 128 : 136, 4, who === "car" ? 44 : 30);
+  if (who === "car") { car(x2, ox, 150, 0, COL.accent, 1.05);
+    if (ex2 === "car") for (let k = 0; k < 5; k++) { x2.fillStyle = "#111"; rr(x2, 214 + k * 30, 8, 24, 24, 5); x2.fill(); x2.fillStyle = t > 0 ? "#3A3A3A" : "#E03131"; x2.beginPath(); x2.arc(226 + k * 30, 20, 8, 0, 7); x2.fill(); } }
+  else bike2(x2, ox, 138, 1, d * 0.9);
+  const pv = 120 / vmax, ax = Math.max(X0 - 20, Math.min(ox - 20, 360));
+  tag(x2, "velocity: " + fmt(v, 1) + " m/s", ax, 52, COL.blue, 13, "left"); arrow(x2, ax, 72, v * pv, 0, COL.blue, 6);
+  dial2(x2, 545, 64, 46, v, vmax);
+  // velocity staircase
+  const cx0 = 70, cx1 = 580, cyB = 400, cyT = 214;
+  x2.fillStyle = "#FFFFFF"; rr(x2, 10, 188, 580, 246, 12); x2.fill();
+  tag(x2, "Velocity staircase: one step for each second", 300, 207, COL.ink, 14);
+  const N = Math.ceil(T - 1e-9), w = (cx1 - cx0 - 20) / (N + 1), py = (vv) => cyB - (vv / vmax) * (cyB - cyT - 10);
+  x2.strokeStyle = COL.grid; x2.lineWidth = 1;
+  for (let k = 0; k <= nd; k++) { const Y = py(vmax * k / nd); x2.beginPath(); x2.moveTo(cx0, Y); x2.lineTo(cx1, Y); x2.stroke(); tag(x2, nice(vmax * k / nd), cx0 - 8, Y + 4, COL.soft, 11, "right", "600"); }
+  x2.save(); x2.translate(22, (cyB + cyT) / 2); x2.rotate(-Math.PI / 2); tag(x2, "velocity (m/s)", 0, 0, COL.blue, 12); x2.restore();
+  tag(x2, "time (s)", (cx0 + cx1) / 2, cyB + 30, COL.accent, 12);
+  let prev = null;
+  for (let k = 0; k <= N; k++) {
+    const tk = Math.min(k, T), vk = v0 + a * tk, X = cx0 + 10 + w * (k + .5), on = t >= tk - 1e-6, bw = w * .56;
+    tag(x2, nice(tk) + " s", X, cyB + 15, on ? COL.accent : COL.soft, 11, "center", "600");
+    x2.globalAlpha = on ? 1 : .16; x2.fillStyle = COL.blue; rr(x2, X - bw / 2, py(vk), bw, cyB - py(vk), 4); x2.fill(); x2.globalAlpha = 1;
+    if (on) tag(x2, nice(vk), X, py(vk) - 5, COL.blue, 11);
+    if (k > 0 && on && Math.abs(dv) > 1e-9) { const part = tk - (k - 1), dvk = a * part;
+      x2.setLineDash([4, 3]); x2.strokeStyle = COL.ok; x2.lineWidth = 1.5; x2.beginPath(); x2.moveTo(prev[0], prev[1]); x2.lineTo(X + bw / 2, prev[1]); x2.stroke(); x2.setLineDash([]);
+      tag(x2, (dvk >= 0 ? "+" : "") + nice(dvk), X + bw / 2 + 3, (prev[1] + py(vk)) / 2 + 4, COL.ok, 12, "left");
+      if (Math.abs(part - 1) > 1e-6) tag(x2, "in " + nice(part) + " s", X + bw / 2 + 3, (prev[1] + py(vk)) / 2 + 17, COL.ok, 10, "left", "600"); }
+    prev = [X - bw / 2, py(vk)]; }
+  const done = t >= T - 1e-6, A = nice(Math.abs(a)), dir = dv >= 0 ? "faster" : "slower";
+  setText("st2", t < 1e-6 ? "Press Play or \"Next second\". Watch the blue arrow and the staircase: every second, the velocity changes by the same amount."
+    : done ? (Math.abs(dv) < 1e-9 ? "The velocity stayed at " + nice(v0) + " m/s the whole time. No change in velocity means no acceleration." : "In " + nice(T) + " s the velocity went from " + nice(v0) + " to " + nice(v1) + " m/s. Every second it got " + A + " m/s " + dir + ", so the acceleration is " + nice(a) + " m/s².")
+    : "Each green number shows how much the velocity changed in that second: " + (dv >= 0 ? "+" : "−") + A + " m/s every time.");
 }
-
+$("n2").addEventListener("click", () => { const {T} = vals2(); if (t2 >= T - 1e-6) t2 = 0; stop2 = Math.min(T, Math.floor(t2 + 1e-6) + 1); run2 = true; $("p2").textContent = "Pause"; });
+setEx2("bike");
 // ---------- 3. Accelerating or not? ----------
 const c3 = $("c3"), x3 = hiDPI(c3), k3 = seg("k3");
 const CASES = {
