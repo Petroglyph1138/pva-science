@@ -1,0 +1,86 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:06.701
+Acceleration can look like hard math. It is really two small steps: subtract, then divide.
+
+2
+00:00:07.201 --> 00:00:08.790
+Here is the formula.
+
+3
+00:00:08.790 --> 00:00:14.433
+Acceleration equals end velocity minus start velocity, divided by time.
+
+4
+00:00:15.333 --> 00:00:20.136
+Example 1: a bike rider. The rider starts at 0 meters per second.
+
+5
+00:00:20.136 --> 00:00:24.570
+Three seconds later, the rider is going 6 meters per second.
+
+6
+00:00:25.933 --> 00:00:30.314
+Step 1. Find the change in velocity. 6 minus 0 is 6.
+
+7
+00:00:30.314 --> 00:00:34.274
+The bike got 6 meters per second faster in all.
+
+8
+00:00:35.174 --> 00:00:41.894
+Step 2. Divide by the time. 6 divided by 3. This shares the change out over each second.
+
+9
+00:00:42.794 --> 00:00:47.520
+The answer is 2 meters per second, every second. Look at the staircase.
+
+10
+00:00:47.520 --> 00:00:51.114
+Each second, the bike gets 2 meters per second faster.
+
+11
+00:00:52.114 --> 00:00:56.658
+Check it. 2 times 3 is 6. That matches the change in velocity.
+
+12
+00:00:57.758 --> 00:01:04.094
+Example 2: a race car. The five red lights go out, and the car launches.
+
+13
+00:01:04.094 --> 00:01:09.022
+It goes from 0 to 27.8 meters per second in 2.6 seconds.
+
+14
+00:01:09.822 --> 00:01:14.195
+Pause and decide. What do you subtract? Then, what do you divide by?
+
+15
+00:01:18.195 --> 00:01:27.902
+Step 1. 27.8 minus 0 is 27.8. The car got 27.8 meters per second faster in all.
+
+16
+00:01:28.802 --> 00:01:36.397
+Step 2. Divide by the time. 27.8 divided by 2.6 is about 10.7.
+
+17
+00:01:37.397 --> 00:01:42.105
+So every second, the car gets about 10.7 meters per second faster.
+
+18
+00:01:42.105 --> 00:01:46.528
+The last stair is smaller because it is only part of a second.
+
+19
+00:01:47.428 --> 00:01:53.423
+Check it. 10.7 times 2.6 is about 27.8. It matches.
+
+20
+00:01:54.523 --> 00:01:58.446
+Subtract, then divide. The same two steps work every time.
+
+21
+00:01:58.446 --> 00:02:01.286
+Now try your own numbers with the sliders.
+
