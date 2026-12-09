@@ -154,7 +154,7 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
    <div class="row"><button class="act" id="p2">Play</button><button class="act ghost" id="n2">Next second</button><button class="act ghost" id="b2">Start over</button><span class="tnow" id="tn2"></span></div>
   </div>
   <div class="panel">
-   <h2>Acceleration, step by step</h2>
+   <div class="hrow"><h2>Acceleration, step by step</h2><button class="watch" data-video="step">Watch the video</button></div>
    <label>Pick an example</label>
    <div class="seg" id="k2"><button aria-pressed="true" data-v="bike">1. Bike rider (easy numbers)</button><button aria-pressed="false" data-v="car">2. Race car launch</button><button aria-pressed="false" data-v="own">3. You control it</button></div>
    <div class="fbox" aria-label="Formula: acceleration equals end velocity minus start velocity, divided by time">
@@ -578,7 +578,10 @@ requestAnimationFrame(loop);
   const VIDEOS={
     accel:{title:'Watch: Accelerating or not?',src:'L3_T3_Acceleration.mp4',vtt:'L3_T3_Acceleration.vtt',poster:'L3_T3_Acceleration_poster.jpg',
       label:'3D animation, split screen: on the left, the view from inside a sports car with an ornament hanging from the mirror; on the right, the car from outside with its velocity arrow. The car speeds up from a stop, brakes hard, takes a long turn at a steady 150 km/h, then drives straight at a steady 150 km/h. The ornament swings back, forward, to the outside, and then hangs straight down.',
-      credit:"3D model made in Blender: the speeds, the arrows and the ornament's swing show the idea and are simplified. Car model: TurboSquid (free model). Sky and road textures: Poly Haven (CC0). Narration voice: Kokoro."}
+      credit:"3D model made in Blender: the speeds, the arrows and the ornament's swing show the idea and are simplified. Car model: TurboSquid (free model). Sky and road textures: Poly Haven (CC0). Narration voice: Kokoro."},
+    step:{title:'Watch: Acceleration, step by step',src:'media/L3_T2_Acceleration_StepByStep.mp4',vtt:'media/L3_T2_Acceleration_StepByStep.vtt',poster:'media/L3_T2_Acceleration_StepByStep_poster.jpg',
+      label:'3D animation with the formula box from the app: acceleration = (end velocity − start velocity) ÷ time. First, a girl on a mountain bike speeds up from 0 to 6 m/s in 3 s while a velocity staircase grows by 2 m/s every second; the narrator subtracts (6 − 0 = 6 m/s), divides by the time (6 ÷ 3) and gets 2 m/s², then checks: 2 × 3 = 6. Next, five red lights go out and an orange race car launches from 0 to 27.8 m/s in 2.6 s. After a pause to decide what to subtract and what to divide by, the narrator works it out: 27.8 ÷ 2.6 is about 10.7 m/s², so the car gets about 10.7 m/s faster every second. The last stair is smaller because it is only 0.6 s long.',
+      credit:"3D scenes made in Blender: the speed-up is shown as steady, and the rides play in slow motion. Bike: Santa Cruz V10 DH bicycle by Res1n, Sketchfab (CC-BY 4.0). Rider: Daz 3D Genesis 9. Helmet: punkduck, MakeHuman hats04 (CC-BY), changed. Car model: TurboSquid (free model). Trees, rocks, ground, road and sky: Poly Haven (CC0). Sounds: Pixabay and Freesound (CC0), with the engine by florianreichelt. Narration voice: Kokoro."}
   };
   const m=document.getElementById('vm'), v=document.getElementById('vv'), p=document.getElementById('vp'),
         cc=document.getElementById('vcc'), re=document.getElementById('vre'), x=document.getElementById('vx'),
