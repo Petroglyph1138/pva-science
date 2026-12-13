@@ -440,7 +440,7 @@ function draw3(now){
     if (rpx >= a * AU * .97 && !s.pn && !s.wd) { gone.push(n); return; }
     if ((s.pn !== undefined || s.wd) && a < .8) { gone.push(n); return; }
     const squash = F < 3 ? .32 + Math.max(0, F - 2) * .68 : 1;
-    const ang = i * 2.1 + orb * 1.1 / per, px = SX + Math.cos(ang) * a * AU, py = SY + Math.sin(ang) * a * AU * squash;
+    const ang = i * 2.1 + orb * .3 / per, /* Colin 2026-12-13: slowed to match Tab 4 (Earth about 21 s a lap) */ px = SX + Math.cos(ang) * a * AU, py = SY + Math.sin(ang) * a * AU * squash;
     x3.globalAlpha = pAlpha; disk(x3, px, py, pr * (F < 3 ? lerp(.4, 1, pAlpha) : 1), c); if (pAlpha > .6 && F >= 2.8) txt(x3, n, px, py - 11, COL.head, 12); x3.globalAlpha = 1;
   });
   if (age >= .05 && !s.pn && !s.wd) txt(x3, "Sun", SX, SY + Math.max(rpx, 11) + 18 > 450 ? 30 : SY + Math.max(11, rpx) + 18, COL.head, 13);
@@ -483,10 +483,10 @@ function draw4(now){
   if (step4 === 2) { drawCloud(x4, cx, cy, 180);
     P4.forEach((p, i) => { const d0 = 220 * p.d, d1 = 150 * p.d; const d = lerp(d0, d1, k); const x = cx + Math.cos(p.a + k * .4) * d, y = cy + Math.sin(p.a + k * .4) * d * .8; disk(x4, x, y, 7, ECOL[p.e]); txt(x4, p.e, x, y + 4, "#10302A", 9); });
     txt(x4, "new nebula", cx, 420, COL.head, 16); }
-  if (step4 === 3) { const r = lerp(150, 20, k); x4.globalAlpha = lerp(1, 0, Math.max(0, k * 1.6 - .6)); drawCloud(x4, lerp(cx, cx - 120, k), cy, r); x4.globalAlpha = 1; glow(x4, cx - 120, cy, lerp(10, 60, k), COL.sun, lerp(.3, .9, k)); disk(x4, cx - 120, cy, lerp(4, 34, k), COL.sun);
+  if (step4 === 3) { const r = lerp(150, 20, k); x4.globalAlpha = lerp(1, 0, Math.max(0, k * 1.6 - .6)); drawCloud(x4, lerp(cx, cx - 120, k), cy, r); x4.globalAlpha = 1; glow(x4, cx - 120, cy, lerp(6, 16.5, k), COL.sun, .4); disk(x4, cx - 120, cy, lerp(4, 11, k), COL.sun); /* Colin 2026-12-13: same Sun as Tab 3 */
     if (k > .5) { const kk = (k - .5) * 2; [[60, "#B0A898", 4], [105, "#E3C38A", 7], [150, "#4E9BD6", 8], [210, "#C1440E", 6]].forEach(([a, c, pr], i) => { x4.strokeStyle = "rgba(156,192,176,.3)"; x4.lineWidth = 1; x4.beginPath(); x4.arc(cx - 120, cy, a, 0, 7); x4.stroke();
       const ang = now / (1600 + i * 900) + i; x4.globalAlpha = kk; disk(x4, cx - 120 + Math.cos(ang) * a, cy + Math.sin(ang) * a, pr, c); x4.globalAlpha = 1; });
-      txt(x4, "the Sun", cx - 120, cy + 58, COL.head, 14); txt(x4, "Earth is the blue planet", cx + 150, 400, COL.head, 14); } }
+      txt(x4, "the Sun", cx - 120, cy + 29, COL.head, 14); txt(x4, "Earth is the blue planet", cx + 150, 400, COL.head, 14); } }
   if (step4 === 4) { const x = 210, y = 220;
     x4.fillStyle = COL.head; disk(x4, x, y - 110, 28, COL.head); x4.fillRect(x - 30, y - 78, 60, 110); x4.fillRect(x - 58, y - 72, 26, 90); x4.fillRect(x + 32, y - 72, 26, 90); x4.fillRect(x - 28, y + 32, 24, 110); x4.fillRect(x + 4, y + 32, 24, 110);
     [["C", "carbon in your cells", y - 110], ["O", "oxygen you breathe", y - 40], ["Fe", "iron in your blood", y + 40]].forEach(([e, s, yy], i) => { const a = Math.min(1, Math.max(0, k * 3 - i)); x4.globalAlpha = a;
