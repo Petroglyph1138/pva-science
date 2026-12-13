@@ -654,7 +654,7 @@ const cv = $("fc"), cx = cv.getContext("2d");
 function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function wheel(x, y, r){ cx.fillStyle = "#151A20"; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.fillStyle = "#6B7785"; cx.beginPath(); cx.arc(x, y, r * .45, 0, 7); cx.fill(); }
 function vehicle(k, x, y, col){
-  if (k === "drag") { cx.fillStyle = col; rr(x - 70, y - 14, 140, 12, 5); cx.fill(); cx.fillRect(x + 40, y - 34, 26, 6); cx.fillRect(x + 52, y - 34, 4, 22); wheel(x + 48, y, 18); wheel(x - 62, y + 6, 8); return; }
+  if (k === "drag") { cx.save(); cx.translate(2 * x, 0); cx.scale(-1, 1); /* nose points right, the way it drives */ cx.fillStyle = col; rr(x - 70, y - 14, 140, 12, 5); cx.fill(); cx.fillRect(x + 40, y - 34, 26, 6); cx.fillRect(x + 52, y - 34, 4, 22); wheel(x + 48, y, 18); wheel(x - 62, y + 6, 8); cx.restore(); return; }
   const tall = k === "suv";
   cx.fillStyle = col; rr(x - 62, y - (tall ? 34 : 26), 124, tall ? 30 : 24, 8); cx.fill();
   rr(x - (tall ? 46 : 36), y - (tall ? 58 : 44), tall ? 82 : 66, tall ? 28 : 22, 8); cx.fill();
