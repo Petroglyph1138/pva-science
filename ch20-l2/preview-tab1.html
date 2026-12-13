@@ -155,6 +155,7 @@ button.act.ghost:hover{background:#EEF2F4}
      <button aria-pressed="false" data-v="own">7. You control it</button>
     </div>
     <canvas id="fc" width="600" height="300" aria-label="Fuel tanks for the example you picked. Press Play to watch them empty one at a time."></canvas>
+    <div class="when" id="fcap" style="margin-top:6px"></div>
     <div class="row"><button class="act" id="fp">Play</button><span class="clock" id="fclk" aria-live="off"></span></div>
    </div>
    <div>
@@ -177,7 +178,7 @@ button.act.ghost:hover{background:#EEF2F4}
    </div>
   </div>
   <div class="think"><b>Think:</b> The large star has 15 times more fuel than the Sun. Why does it still run out first? Use the words "how much fuel" and "how fast it burns" in your answer.</div>
-  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).</small>
+  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).<br>Photos: sedan by Firzafp, CC BY 4.0; Hummer H2 by Llann Wé², CC BY-SA 4.0; Top Fuel dragster by Mike Kalasnik, CC BY-SA 2.0; Rigel by Haktarfone, CC BY-SA 3.0 (all via Wikimedia Commons); Sun: NASA/SDO and the HMI science team; Pismis 24-1: NASA, ESA and J. Maíz Apellániz (IAA, Spain).</small>
  </div>
  <div class="panel" style="margin-top:20px">
   <div class="think"><b>Think:</b> Both stars start forming at the same time. Which one dies first? Why does a star with more fuel live a shorter life? Which star ends as a white dwarf, and which ends in a supernova? (Key Facts 1 and 4)</div>
@@ -513,6 +514,16 @@ const EX = {
   huge:  {kind: "star", n: 40, L: 125000, name: "Very large star (40 Suns)", col: "#B7D3FF", r: 56, tryFirst: true},
   own:   {kind: "star", n: 15, L: 750000, name: "You control it", col: "#DDE8F5", r: 40}
 };
+const PHOTO = {sedan: "sedan", carown: "sedan", suv: "suv", drag: "drag", sun: "sun", large: "star15", own: "star15", huge: "star40"};
+const CAPTION = {
+  sedan: "A real family sedan (a Honda Accord).", carown: "A real family sedan (a Honda Accord).",
+  suv: "A real red Hummer H2.", drag: "A real Top Fuel drag racer, flames and all.",
+  sun: "The real Sun, photographed by NASA's SDO spacecraft.",
+  large: "A real big blue-white star: Rigel, about 21 Suns. Even through a telescope it's only a glowing point, because it is so far away.",
+  own: "A real big blue-white star: Rigel, about 21 Suns.",
+  huge: "A real very massive star: Pismis 24-1, photographed by Hubble. It's really two stars of about 65 to 75 Suns each."};
+const IMG = {};
+["sedan", "suv", "drag", "sun", "star15", "star40"].forEach(n => { const im = new Image(); im.src = "media/fuel/" + n + ".jpg"; IMG[n] = im; });
 let key = "sedan", cur = Object.assign({}, EX.sedan), shown = 0, steps = [], done = false, tries = 0;
 let playing = false, t0 = 0, prog = 0;
 const fmt = (x) => Math.round(x).toLocaleString("en-US");
@@ -603,6 +614,7 @@ function reset(){
   $("fgl").textContent = cur.tryFirst ? "Your turn: how long will this star's fuel last?" : (cur.kind === "star" ? "Try it first: how many years will the fuel last?" : "Try it first: how many minutes will the tank last?");
   $("fbtns").style.display = ""; $("fsn").textContent = "Show step 1"; $("fst").textContent = "";
   $("fp").textContent = "Play"; $("fclk").textContent = "";
+  $("fcap").textContent = CAPTION[key] || (cur.kind === "star" ? CAPTION.own : CAPTION.sedan);
   labels();
 }
 function reveal(n){
@@ -680,13 +692,12 @@ function draw(now){
   if (!$("t1").classList.contains("on")) { requestAnimationFrame(draw); return; }
   if (playing) { prog = Math.min(1, (now - t0) / 4000); if (prog >= 1) { playing = false; $("fp").textContent = "Play again"; } }
   const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
-  if (cur.kind === "star") {
-    for (let k = 0; k < 60; k++) { cx.fillStyle = "rgba(255,255,255," + (.25 + (k * 37 % 50) / 100) + ")"; cx.fillRect((k * 97) % W, (k * 53) % H, 1.5, 1.5); }
-    star(120, 150, cur.r || 40, cur.col || "#DDE8F5");
-  } else {
-    cx.fillStyle = "#1B2733"; cx.fillRect(0, 210, W, 90);
-    cx.fillStyle = "#C9B458"; for (let k = 0; k < 8; k++) cx.fillRect(k * 80 - ((prog * 400) % 80), 252, 40, 4);
-    vehicle(cur.kind === "drag" ? "drag" : (key === "suv" ? "suv" : "sedan"), 120, 230, cur.col || "#8FA3B8");
+  const im = IMG[PHOTO[key] || (cur.kind === "star" ? "star15" : "sedan")];
+  if (im && im.complete && im.naturalWidth) {
+    const bw = 220, bh = 220, sc = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+    const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+    cx.save(); rr(14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h, 8); cx.clip();
+    cx.drawImage(im, 14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h); cx.restore();
   }
   // tanks grid
   const n = cur.n, cols = n <= 12 ? Math.min(n, 6) : n <= 20 ? 10 : 10, rows = Math.ceil(n / cols);
