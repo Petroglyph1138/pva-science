@@ -177,7 +177,7 @@ button.act.ghost:hover{background:#EEF2F4}
    </div>
   </div>
   <div class="think"><b>Think:</b> The large star has 15 times more fuel than the Sun. Why does it still run out first? Use the words "how much fuel" and "how fast it burns" in your answer.</div>
-  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. Car numbers are typical highway values; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).</small>
+  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).</small>
  </div>
  <div class="panel" style="margin-top:20px">
   <div class="think"><b>Think:</b> Both stars start forming at the same time. Which one dies first? Why does a star with more fuel live a shorter life? Which star ends as a white dwarf, and which ends in a supernova? (Key Facts 1 and 4)</div>
@@ -506,7 +506,7 @@ const CAR_STOPS = [10, 15, 20, 25, 30, 40, 60];                 // minutes one g
 const STAR_STOPS = [125000, 250000, 500000, 750000, 1e6, 1e7, 1e8, 1e9, 1e10]; // years one tank lasts
 const EX = {
   sedan: {kind: "car", n: 12, L: 30, name: "Family sedan", col: "#8FA3B8"},
-  suv:   {kind: "car", n: 12, L: 20, name: "Red SUV", col: "#B3261E"},
+  suv:   {kind: "car", n: 12, L: 10, name: "Red SUV", col: "#B3261E"},
   drag:  {kind: "drag", n: 12, name: "Drag racer", col: "#E8590C"},
   sun:   {kind: "star", n: 1, L: 1e10, name: "The Sun", col: "#FFD27A", r: 26},
   large: {kind: "star", n: 15, L: 750000, name: "Large star (15 Suns)", col: "#CFE2FF", r: 44},
@@ -568,7 +568,7 @@ function buildSteps(c){
 }
 function aha(c){
   if (c.kind === "drag") return "Same 12 gallons as the sedan, but empty in about 8 seconds instead of 6 hours. How fast you burn fuel matters!";
-  if (c.kind === "car") return `${c.name || "This car"}: ${fmt(c.n)} gallons last ${minutesWords(total(c))}.` + (key === "suv" ? " Same tank as the sedan, but it burns faster, so it runs out 2 hours sooner." : "");
+  if (c.kind === "car") return `${c.name || "This car"}: ${fmt(c.n)} gallons last ${minutesWords(total(c))}.` + (key === "suv" ? " Same tank as the sedan, but this big SUV burns fuel 3 times faster, so it runs out 4 hours sooner." : "");
   if (key === "sun") return "1 tank, burned slowly: the Sun shines for about 10 billion years.";
   if (c.L >= 1e10) return `${fmt(c.n)} tanks burned as slowly as the Sun burns: ${yearsWords(total(c))}.`;
   return `${fmt(c.n)} times the Sun's fuel, but it burns each tank about ${about2(1e10 / c.L)} times faster. So it lasts ${yearsWords(total(c))}${total(c) < 1e10 ? ", far less than the Sun's 10 billion" : ""}.`;
