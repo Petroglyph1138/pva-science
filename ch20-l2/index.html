@@ -81,7 +81,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 .fbox{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 4px;background:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
 .ftop{font-size:18px;font-weight:700;line-height:1.35} .ftop span,.flive span{white-space:nowrap}
 .flive{font-size:16px;font-weight:600;color:var(--soft);margin-top:4px}
-.fn{color:var(--accent)} .fl{color:var(--blue)}
+.fn{color:var(--accent)} .fl{color:var(--blue)} .fkey{font-size:13px;margin-top:2px;opacity:.9}
 .sl label{margin:10px 0 2px} .sl b{font-variant-numeric:tabular-nums}
 .steps{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:14px;background:#FBFCFD}
 .tryit label{margin-top:4px}
@@ -159,8 +159,9 @@ button.act.ghost:hover{background:#EEF2F4}
     <div class="row"><button class="act" id="fp">Play</button><span class="clock" id="fclk" aria-live="off"></span></div>
    </div>
    <div>
-    <div class="fbox" aria-label="Rule: how long it lasts equals the number of tanks times how long one tank lasts">
-     <div class="ftop">how long it lasts = <span class="fn" id="fnw">number of tanks</span> × <span class="fl" id="flw">how long one tank lasts</span></div>
+    <div class="fbox" aria-label="Rule: y equals m x plus b. y is how long it lasts, m is how long one tank lasts, x is the number of tanks, and b is 0">
+     <div class="ftop">y = <span class="fl">m</span><span class="fn">x</span> + b</div>
+     <div class="fkey">y = how long it lasts · <span class="fl">m</span> = <span class="fl" id="flw">how long one tank lasts</span> · <span class="fn">x</span> = <span class="fn" id="fnw">number of tanks</span> · b = 0 (no fuel, no time)</div>
      <div class="flive" id="flv" aria-live="polite"></div>
     </div>
     <div id="fsl">
@@ -543,7 +544,6 @@ function minutesWords(m){
   const h = Math.floor(m / 60), mm = Math.round(m - h * 60);
   return h + (h === 1 ? " hour" : " hours") + (mm ? " " + mm + " minutes" : "");
 }
-function zeros(x){ let a = Math.round(x), i = 0; while (a >= 10 && a % 10 === 0) { a /= 10; i++; } return [a, i]; }
 function unitN(c){ return c.kind === "star" ? (c.n === 1 ? "tank" : "tanks") : "gallons"; }
 function unitL(c){ return c.kind === "star" ? "years" : "minutes"; }
 function total(c){ return c.n * c.L; }
@@ -555,23 +555,19 @@ function buildSteps(c){
     "This engine burns about 1.5 gallons every second, so one gallon lasts less than 1 second.<span class='hint'>The sedan's gallon lasts 30 minutes. That's 1,800 seconds!</span>",
     "The whole tank is gone in about 8 seconds.<span class='hint'>Same fuel, but burned thousands of times faster, so it runs out thousands of times sooner.</span>"];
   if (c.kind === "star" && c.n === 1) return [
-    `Write the rule: <span class="fn">1 tank</span> × <span class="fl">${fmt(c.L)} years</span>`,
-    `1 times any number is that same number, so it lasts <b>${fmt(c.L)} years</b>.`,
+    `Fill in y = mx + b: <span class="fl">m = ${fmt(c.L)} years per tank</span>, <span class="fn">x = 1 tank</span>, and b = 0.`,
+    `y = <span class="fl">${fmt(c.L)}</span> × <span class="fn">1</span> + 0. Times 1 keeps the same number, and adding 0 changes nothing, so y = <b>${fmt(c.L)} years</b>.`,
     `In words: <b>${yearsWords(c.L)}</b>.` + (c.L === 1e10 ? `<span class="hint">One tank, burned slowly. That's why the Sun shines so long.</span>` : "")];
-  const [a, i] = zeros(c.n), [b, j] = zeros(c.L), z = i + j, P = a * b, T = total(c);
-  const s = [];
-  s.push(`Write the rule: <span class="fn">${fmt(c.n)} ${unitN(c)}</span> × <span class="fl">${fmt(c.L)} ${unitL(c)}</span>`);
-  if (z > 0) {
-    const parts = [];
-    if (i) parts.push(`${fmt(c.n)} is ${fmt(a)} with ${i} zero${i > 1 ? "s" : ""}`);
-    if (j) parts.push(`${fmt(c.L)} is ${fmt(b)} with ${j} zero${j > 1 ? "s" : ""}`);
-    s.push(`Take the zeros off: ${parts.join(", and ")}.<span class="hint">Count them: ${z} zero${z > 1 ? "s" : ""} to put back at the end.</span>`);
-  } else s.push(`There are no zeros to take off, so just multiply.`);
-  if (a >= 10 && b >= 10 && a % 10) {
-    const t = a - a % 10, o = a % 10;
-    s.push(`Multiply the small numbers: ${fmt(a)} × ${fmt(b)}<span class="hint">Split it: ${t} × ${fmt(b)} = ${fmt(t * b)}, and ${o} × ${fmt(b)} = ${fmt(o * b)}. Add them: ${fmt(t * b)} + ${fmt(o * b)} = ${fmt(P)}.</span>`);
-  } else s.push(`Multiply the small numbers: ${fmt(a)} × ${fmt(b)} = ${fmt(P)}`);
-  s.push(z > 0 ? `Put the ${z} zero${z > 1 ? "s" : ""} back: ${fmt(P)} → <b>${fmt(T)} ${unitL(c)}</b>` : `So it lasts <b>${fmt(T)} ${unitL(c)}</b>`);
+  const T = total(c), x = c.n, m = c.L, s = [];
+  s.push(`Fill in y = mx + b: <span class="fl">m = ${fmt(m)} ${unitL(c)} per ${c.kind === "star" ? "tank" : "gallon"}</span>, <span class="fn">x = ${fmt(x)} ${unitN(c)}</span>, and b = 0.`);
+  if (x >= 10 && x % 10) {
+    const t = x - x % 10, o = x % 10;
+    s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0<span class="hint">Split ${fmt(x)} into ${t} + ${o}: ${fmt(m)} × ${t} = ${fmt(m * t)}, and ${fmt(m)} × ${o} = ${fmt(m * o)}. Add them: ${fmt(m * t)} + ${fmt(m * o)} = ${fmt(T)}.</span>`);
+  } else if (x >= 20 && x % 10 === 0) {
+    const d = x / 10;
+    s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0<span class="hint">${fmt(x)} is ${d} × 10: ${fmt(m)} × ${d} = ${fmt(m * d)}, then ${fmt(m * d)} × 10 = ${fmt(T)}.</span>`);
+  } else s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0 = ${fmt(T)} + 0`);
+  s.push(`Adding 0 changes nothing, so y = <b>${fmt(T)} ${unitL(c)}</b>`);
   if (c.kind === "car") {
     if (T >= 60) s.push(`Change minutes to hours: ${fmt(T)} ÷ 60 = <b>${trim(T / 60)} hours</b>${T % 60 ? " (" + minutesWords(T) + ")" : ""}`);
   } else {
@@ -606,8 +602,8 @@ function labels(){
     $("fs2t").textContent = cur.kind === "star" ? fmt(cur.L) + " years" : cur.L + " minutes";
   }
   const lv = $("flv");
-  if (cur.kind === "drag") lv.innerHTML = `<span class="fn">12 gallons</span> × <span class="fl">less than 1 second each</span>` + (done ? " = about 8 seconds" : " = ?");
-  else lv.innerHTML = `<span class="fn">${fmt(cur.n)} ${unitN(cur)}</span> × <span class="fl">${fmt(cur.L)} ${unitL(cur)}</span> = ` + (done ? `<b style="color:var(--ink)">${answerWords(cur)}</b>` : "?");
+  if (cur.kind === "drag") lv.innerHTML = `y = <span class="fl">less than 1 second each</span> × <span class="fn">12 gallons</span> + 0` + (done ? " = about 8 seconds" : " = ?");
+  else lv.innerHTML = `y = <span class="fl">${fmt(cur.L)} ${unitL(cur)}</span> × <span class="fn">${fmt(cur.n)} ${unitN(cur)}</span> + 0 = ` + (done ? `<b style="color:var(--ink)">${answerWords(cur)}</b>` : "?");
 }
 function reset(){
   steps = buildSteps(cur); shown = 0; done = false; tries = 0; playing = false; prog = 0;
@@ -615,7 +611,7 @@ function reset(){
   $("ftry").hidden = cur.kind === "drag";
   $("fg").value = ""; $("fgf").textContent = "";
   $("fgu").textContent = cur.kind === "star" ? "years" : "minutes";
-  $("fgl").textContent = cur.tryFirst ? "Your turn: how long will this star's fuel last?" : (cur.kind === "star" ? "Try it first: how many years will the fuel last?" : "Try it first: how many minutes will the tank last?");
+  $("fgl").textContent = cur.tryFirst ? "Try it first: how many years will this star's fuel last?" : (cur.kind === "star" ? "Try it first: how many years will the fuel last?" : "Try it first: how many minutes will the tank last?");
   $("fbtns").style.display = ""; $("fsn").textContent = "Show step 1"; $("fst").textContent = "";
   $("fp").textContent = "Play"; $("fclk").textContent = "";
   $("fcap").textContent = CAPTION[key] || (cur.kind === "star" ? CAPTION.own : CAPTION.sedan);
@@ -640,9 +636,9 @@ function check(){
   if (isNaN(g)) { f.textContent = "Type a number first. You can use words like \"million\", too."; return; }
   if (Math.abs(g - T) <= T * 0.03) { f.textContent = "Yes! " + answerWords(cur) + ". Here's how it works:"; reveal(steps.length); return; }
   tries++;
-  const [a, i] = zeros(cur.n), [b, j] = zeros(cur.L), ratio = g / T, lg = Math.log10(ratio);
-  if (Math.abs(lg - Math.round(lg)) < 0.02 && Math.round(lg) !== 0) f.textContent = `Close! The small numbers are right, but check your zeros. You need ${i + j} zero${i + j === 1 ? "" : "s"} at the end.`;
-  else if (tries === 1) f.textContent = `Not yet. Hint: take the zeros off first, then multiply ${fmt(a)} × ${fmt(b)}.`;
+  const lg = Math.log10(g / T);
+  if (Math.abs(lg - Math.round(lg)) < 0.02 && Math.round(lg) !== 0) f.textContent = `Close! The digits are right, but your answer is ${Math.round(lg) > 0 ? "too big" : "too small"}. Count the places in ${fmt(cur.L)} × ${fmt(cur.n)} again.`;
+  else if (tries === 1) f.textContent = `Not yet. Hint: y = mx + b, so multiply ${fmt(cur.L)} × ${fmt(cur.n)}, then add 0.`;
   else { f.textContent = "Not yet. Here are the first steps. Try again, or show the rest."; reveal(Math.max(shown, 3)); }
 }
 // buttons
