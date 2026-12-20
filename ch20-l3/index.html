@@ -54,6 +54,11 @@ button.act:hover{background:#2C3A49}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+.g3d{position:relative;border-radius:12px;overflow:hidden;background:var(--space)}
+.g3d canvas.three{cursor:grab;border-radius:0;display:block}
+.g3d canvas.three:active{cursor:grabbing}
+.g3d .lab{position:absolute;left:0;top:0;font:700 13px "Segoe UI",Inter,Roboto,Arial,sans-serif;color:#D9F2E6;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
+.hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
 </style>
 <style>
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
@@ -548,5 +553,6 @@ function draw5(now){
 function loop(t){ if (active === "t1") draw1(t); else lastT1 = 0; if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); if (active === "t5") draw5(t); else lastT5 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
+<script type="module" src="l3-3d.js?v=1"></script>
 </body>
 </html>
