@@ -93,17 +93,68 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
 button.act.ghost:hover{background:#EEF2F4}
 #fuelbox .seg button{font-size:13px;padding:7px 12px}
 </style>
+<style>
+/* Tab 5: practice y = mx + b (2026-12-20) */
+.q5-prob{font-size:18px;line-height:1.5;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFCFD;margin:4px 0 10px}
+.q5-prob .vm,.q5-prob .vx{border-radius:6px;transition:background .2s}
+.q5-prob .vm.on,.q5-prob .vx.on{padding:0 3px}
+.q5-prob .vm.on{background:#DCEBFA;color:var(--blue);font-weight:700}
+.q5-prob .vx.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.q5-pic{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:84px}
+.q5-pic img{width:120px;height:84px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+.q5-tanks{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 200px;align-content:flex-start}
+.q5-tanks i{display:grid;place-items:center;width:30px;height:38px;border-radius:5px;background:#26384A;border:1px solid #5B7086;color:#fff;font:700 11px/1 inherit;font-style:normal}
+.q5-tanks i.full{background:#F08C3A;border-color:#C2540E}
+.q5-tanks i.one{outline:3px solid var(--blue);outline-offset:1px}
+.q5-tanks .lab{flex-basis:100%;font-size:13px;color:var(--soft);font-weight:600}
+.q5-say{font-size:17px;min-height:4.8em;margin:10px 0 6px}
+.q5-ctl{display:flex;gap:10px;align-items:center}
+.q5-ctl input{flex:1}
+.q5-ctl button{margin-top:0}
+.q5-dorbox{min-height:120px;margin-top:8px}
+.q5-dor{margin:8px auto;display:table;max-width:100%}.q5-dor svg{max-width:100%;height:auto;display:block}
+.q5-practice{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){.q5-practice{grid-template-columns:1fr}}
+.q5-ans{font:600 19px inherit;font-family:inherit;padding:7px 12px;border:2px solid var(--line);border-radius:10px;width:210px;max-width:100%}
+.q5-ans:focus{outline:none;border-color:var(--accent)}
+.q5-fb{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:16px;display:none}
+.q5-fb.ok{display:block;background:#E9F7EC;color:#1E6B2E;border:1px solid #B6E2C0}
+.q5-fb.no{display:block;background:#FFF1E6;color:#8A3A08;border:1px solid #F3C9A6}
+.q5-walk{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.q5-walk h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
+.q5-step{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;margin:8px 0;background:#FFFCFA}
+.q5-step.done{border-left-color:var(--ok);background:#FBFEFB}
+.q5-step .p{font-size:16px;margin-bottom:8px}
+.q5-step .r{font-size:15px;color:#1E6B2E;font-weight:600}
+.q5-step .ht{font-size:14px;color:#8A3A08;margin-top:6px}
+.q5-step .why{font-size:14px;color:var(--soft);margin-top:2px}
+.q5-g2{background:#EAF3FC;color:#174A7C;border-radius:8px;padding:8px 10px;font-size:15px;margin-top:4px}
+.q5-step .q5-ans{font-size:17px;width:180px}
+.q5-step button.act{margin-top:0}
+.q5-streak{display:flex;gap:8px;margin:4px 0}
+.q5-streak i{width:26px;height:26px;border-radius:50%;border:3px solid var(--accent);display:inline-block}
+.q5-streak i.on{background:var(--accent)}
+.q5-ladder{margin:4px 0 8px;padding-left:22px;font-size:15px}
+.q5-ladder li{margin:3px 0;color:var(--soft)}
+.q5-ladder li.on{color:var(--accent);font-weight:700}
+.q5-ladder li.past{color:var(--ink)}
+.q5-done{background:#E9F7EC;border:1px solid #B6E2C0;color:#1E6B2E;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:600;margin-top:8px}
+.q5-boxes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.q5-boxes div{border:2px solid var(--line);border-radius:8px;padding:4px 10px;text-align:center;min-width:64px;font-variant-numeric:tabular-nums}
+.q5-boxes small{display:block;margin:0;font-size:12px}
+</style>
 </head>
 <body>
 <header><div class="inner">
   <div class="eyebrow">Grade 6 Science · Chapter 20 · Lesson 2</div>
   <h1>The Life of a Star</h1>
-  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes.</div>
+  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes. Then practice the fuel math in Tab 5.</div>
   <nav role="tablist">
     <button role="tab" aria-selected="true" data-t="t1"><span class="n">1</span>Life cycle race</button>
     <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>Running out of fuel</button>
     <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Where is the Sun now?</button>
     <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>We are made of starstuff</button>
+    <button role="tab" aria-selected="false" data-t="t5"><span class="n">5</span>Practice: y = mx + b</button>
   </nav>
 </div></header>
 <main><div class="inner">
@@ -237,6 +288,57 @@ button.act.ghost:hover{background:#EEF2F4}
    <div class="status" id="st4"></div>
    <div class="think"><b>Think:</b> Follow the iron. Where was it made? How did it get into space? How did it end up in your blood? What did Carl Sagan mean by “We are made of starstuff”? (Key Fact 6)</div>
   </div>
+ </div>
+</section>
+<!-- 5 -->
+<section id="t5">
+ <div class="panel">
+  <div class="hrow"><h2>Watch one worked out</h2>
+   <div class="seg" id="d5k"><button aria-pressed="true" data-v="car">Car problem</button><button aria-pressed="false" data-v="star">Star problem</button></div></div>
+  <div class="wrap" style="margin-top:8px">
+   <div>
+    <div class="q5-prob" id="d5p"></div>
+    <div class="q5-pic" id="d5pic"></div>
+    <div class="q5-say" id="d5say" aria-live="polite"></div>
+    <div class="q5-ctl">
+     <button class="act ghost" id="d5b">Back</button>
+     <input id="d5s" type="range" min="0" max="7" step="1" value="0" aria-label="Demo step">
+     <button class="act" id="d5n">Next step</button>
+    </div>
+    <div class="when" id="d5c" style="text-align:center"></div>
+   </div>
+   <div>
+    <div class="fbox"><div class="ftop">y = <span class="fl">m</span><span class="fn">x</span> + b</div>
+     <div class="fkey" id="d5key"></div></div>
+    <div id="d5dor" class="q5-dorbox"></div>
+   </div>
+  </div>
+ </div>
+ <div class="q5-practice" style="margin-top:20px">
+  <div class="panel">
+   <div class="hrow"><h2>Your turn</h2><span class="when" id="q5lvl"></span></div>
+   <div class="q5-prob" id="q5q"></div>
+   <div class="row" id="q5in"><input class="q5-ans" id="q5a" autocomplete="off" inputmode="decimal" aria-label="Your answer"> <span id="q5u"></span>
+    <button class="act" id="q5c">Check</button><button class="act ghost" id="q5h">Walk me through it</button></div>
+   <div class="q5-fb" id="q5fb" aria-live="polite"></div>
+   <div class="q5-walk" id="q5w"><h3 id="q5wh">Let's work through it together</h3><div id="q5steps"></div></div>
+   <div class="row" style="margin-top:14px"><button class="act" id="q5next" style="display:none">Next problem</button></div>
+  </div>
+  <div class="panel">
+   <h2>Get 5 in a row</h2>
+   <div class="q5-streak" id="q5dots" aria-live="polite"></div>
+   <p class="when" style="margin:6px 0 10px">Only answers you get on your own count. If you use "Walk me through it" or miss one, the count starts over.</p>
+   <div class="when" style="font-weight:700;color:var(--ink)">The climb</div>
+   <ol class="q5-ladder" id="q5lad">
+    <li>Cars: a few gallons</li><li>Cars: a full tank</li><li>Sun-like stars</li><li>Giant stars</li>
+   </ol>
+   <div class="q5-done" id="q5done" hidden></div>
+   <small>Type numbers only. Commas are okay, and so are words like "million" or "billion". For cars, answer in minutes.</small>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <div class="think"><b>Think:</b> In every problem, b was 0. Why? What does 0 tanks of fuel give you? A giant star has many more tanks than the Sun. Use m to explain why it still runs out first.</div>
+  <small>Model: rounded numbers, the same model as Tab 1. A "tank" is all the fuel the Sun will burn in its core, so a star with 15 times the Sun's mass has 15 tanks. Car times are for highway driving at 60 miles per hour, so one gallon lasts as many minutes as the car gets miles per gallon.</small>
  </div>
 </section>
 </div></main>
@@ -715,6 +817,275 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 setSliders(); reset(); requestAnimationFrame(draw);
+})();
+</script>
+<script>
+/* Tab 5: practice y = mx + b with fuel (Colin 2026-12-20). Guided like the PVA algebra tutor:
+   try it, or "Walk me through it" one question at a time (hint, then a smaller question, then the answer).
+   Done after 5 in a row with no help. Practice climbs from cars to stars. Math cards use Colin's Dorito method. */
+(function(){
+const $ = (id) => document.getElementById(id);
+const BLUE = "#1C7ED6", ORANGE = "#E8590C", INK = "#1C2733", V = "#C2540E";
+const fmt = (x) => Math.round(x).toLocaleString("en-US");
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const near = (a, b) => Math.abs(a - b) <= Math.max(1e-9, Math.abs(b) * 1e-6);
+function parse(s){
+  s = String(s).toLowerCase().replace(/,/g, "").trim(); if (!s) return NaN;
+  let m = 1;
+  if (/billion/.test(s)) m = 1e9; else if (/million/.test(s)) m = 1e6; else if (/thousand/.test(s)) m = 1e3;
+  if (/hour|hr/.test(s)) m = 60;
+  const t = s.replace(/[^0-9.]/g, ""); if (!/^\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t) * m;
+}
+function yearsWords(y){
+  const u = y >= 1e9 ? [1e9, "billion"] : y >= 1e6 ? [1e6, "million"] : null;
+  if (!u) return fmt(y) + " years";
+  const v = y / u[0], r = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+  return fmt(y) + " years" + " (" + (Math.abs(r - v) > 1e-9 ? "about " : "") + r + " " + u[1] + " years)";
+}
+function minutesWords(m){
+  if (m < 60) return fmt(m) + " minutes";
+  const h = Math.floor(m / 60), mm = m - h * 60;
+  return fmt(m) + " minutes (" + h + (h === 1 ? " hour" : " hours") + (mm ? " " + mm + " minutes" : "") + ")";
+}
+
+// ---------- Dorito card: one step per line, centered, a V from the part being worked down to its result ----------
+// lines: arrays of tokens; a token is a string or [string, color]
+function dorito(lines, opts){
+  opts = opts || {};
+  const cw = 12, lh = 42, top = 30;
+  const L = lines.map(l => l.map(t => Array.isArray(t) ? {t:t[0], c:t[1]} : {t, c:null}));
+  const str = (l) => l.map(t => t.t).join(" ");
+  const n = L.length, maxL = Math.max(...L.map(l => str(l).length));
+  const yOf = (i) => top + i * lh, half = (i) => str(L[i]).length * cw / 2 + 10, bot = (i) => yOf(i) + 8;
+  // triangle wide enough that every line sits inside it: size it from the upper lines, then drop the point low enough for the answer line
+  let apex = yOf(n - 1) + 34, hw = 0;
+  for (let i = 0; i < n - 1; i++) hw = Math.max(hw, half(i) * (apex - 4) / (apex - bot(i)));
+  hw = Math.max(hw, half(n - 1) * 1.6);
+  apex = Math.max(apex, (hw * bot(n - 1) - 4 * half(n - 1)) / (hw - half(n - 1)));
+  for (let i = 0; i < n - 1; i++) hw = Math.max(hw, half(i) * (apex - 4) / (apex - bot(i)));
+  const H = apex + 4;
+  const W = Math.ceil(Math.max(maxL * cw + 40, 2 * hw + 8)), x0 = (l) => (W - str(l).length * cw) / 2;
+  let g = `<polygon points="${W / 2 - hw},4 ${W / 2 + hw},4 ${W / 2},${apex}" fill="none" stroke="#F5C9A8" stroke-width="2" stroke-linejoin="round"/>`;
+  const pos = (l) => { let s = 0; return l.map(t => { const o = {t:t.t, c:t.c, s, e:s + t.t.length}; s += t.t.length + 1; return o; }); };
+  L.forEach((l, i) => { const fin = i === n - 1 && n > 1 && l.length === 1 && opts.final !== false;
+    pos(l).forEach(t => { g += `<text x="${x0(l) + t.s * cw}" y="${yOf(i)}" textLength="${t.t.length * cw}" lengthAdjust="spacing" font-family="Consolas,'Courier New',monospace" font-size="20" font-weight="${fin || t.c ? 700 : 400}" fill="${t.c || (fin ? ORANGE : INK)}">${esc(t.t)}</text>`; }); });
+  for (let i = 0; i + 1 < n; i++) { const A = pos(L[i]), B = pos(L[i + 1]);
+    let p = 0; while (p < A.length - 1 && p < B.length - 1 && A[p].t === B[p].t) p++;
+    let q = 0; while (q < A.length - p - 1 && q < B.length - p - 1 && A[A.length - 1 - q].t === B[B.length - 1 - q].t) q++;
+    const a1 = p, a2 = A.length - q - 1, b1 = p, b2 = B.length - q - 1;
+    const ya = yOf(i) + 7, yb = yOf(i + 1) - 18, xa1 = x0(L[i]) + A[a1].s * cw, xa2 = x0(L[i]) + A[a2].e * cw, xb = x0(L[i + 1]) + (B[b1].s + B[b2].e) / 2 * cw;
+    g += `<line x1="${xa1}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${V}" stroke-width="2"/><line x1="${xa2}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${V}" stroke-width="2"/>`; }
+  return `<div class="q5-dor"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(L.map(str).join(", then "))}">${g}</svg></div>`;
+}
+// the Dorito lines for y = mx + b, up to k lines
+function lines(m, x, k){
+  const all = [["y", "=", "mx", "+", "b"], [[fmt(m), BLUE], "×", [fmt(x), ORANGE], "+", "0"], [fmt(m * x), "+", "0"], [fmt(m * x)]];
+  return all.slice(0, k);
+}
+
+// ---------- problems ----------
+// Cars: highway at 60 mph, so one gallon lasts as many minutes as the car's miles per gallon.
+const CARS = [
+  {name:"family sedan", m:30, tank:12}, {name:"red SUV", m:10, tank:32}, {name:"pickup truck", m:15, tank:24},
+  {name:"minivan", m:20, tank:20}, {name:"compact car", m:40, tank:10}, {name:"motorcycle", m:50, tank:4}, {name:"school bus", m:6, tank:60}];
+// Stars: same model as Tab 1. x = tanks (the star's mass in Suns), m = years one tank lasts.
+const SUNLIKE = [{x:1, m:1e10}, {x:2, m:1e9}, {x:3, m:2e8}, {x:4, m:8e7}, {x:5, m:4e7}];
+const GIANT = [{x:10, m:3e6}, {x:15, m:750000}, {x:20, m:400000}, {x:40, m:125000}];
+const RUNGS = ["Cars: a few gallons", "Cars: a full tank", "Sun-like stars", "Giant stars"];
+let lastKey = "";
+function makeCar(full){
+  let c, x, key;
+  do { c = pick(CARS); x = full ? c.tank : ri(2, Math.min(6, c.tank - 1)); key = c.name + x; } while (key === lastKey);
+  lastKey = key;
+  const text = full
+    ? `The ${c.name}'s full tank holds <span class="vx">${x} gallons</span>. On the highway, <span class="vm">one gallon lasts ${c.m} minutes</span>. How long will a full tank last?`
+    : `You pump <span class="vx">${x} gallons</span> of gas into a ${c.name}. On the highway, <span class="vm">one gallon lasts ${c.m} minutes</span>. How long will ${x} gallons last?`;
+  return {kind:"car", m:c.m, x, text, unit:"minutes", per:"gallon", xs:"gallons"};
+}
+function makeStar(list){
+  let s; do { s = pick(list); } while ("s" + s.x === lastKey); lastKey = "s" + s.x;
+  const text = s.x === 1
+    ? `The Sun has <span class="vx">1 tank</span> of fuel. <span class="vm">One tank lasts ${fmt(s.m)} years</span>. How long will the Sun's fuel last?`
+    : `A star with ${s.x} times the Sun's mass has <span class="vx">${s.x} tanks</span> of fuel. <span class="vm">Each tank lasts ${fmt(s.m)} years</span>. How long will all its fuel last?`;
+  return {kind:"star", m:s.m, x:s.x, text, unit:"years", per:"tank", xs:s.x === 1 ? "tank" : "tanks"};
+}
+function make(rung){
+  const r = rung < 4 ? rung : (Math.random() < .5 ? 2 : 3);   // after the climb: a mix of stars
+  const P = r === 0 ? makeCar(false) : r === 1 ? makeCar(true) : r === 2 ? makeStar(SUNLIKE) : makeStar(GIANT);
+  P.lad = r; return P;
+}
+const answerText = (P) => P.kind === "car" ? minutesWords(P.m * P.x) : yearsWords(P.m * P.x);
+
+// a smaller multiplication question (straight math, no tricks)
+function multHelp(m, x){
+  if (x === 1) return `Any number times 1 stays the same. What is ${fmt(m)} × 1?`;
+  if (x < 10) { const seq = []; for (let k = 1; k <= Math.min(x, 3); k++) seq.push(fmt(m * k)); return `Count by ${fmt(m)}, ${x} times: ${seq.join(", ")}${x > 3 ? ", … " : ". "}What is number ${x} in the count?`; }
+  if (x % 10) { const t = x - x % 10, o = x % 10; return `Split ${x} into ${t} + ${o}. ${fmt(m)} × ${t} = ${fmt(m * t)}, and ${fmt(m)} × ${o} = ${fmt(m * o)}. Now add: ${fmt(m * t)} + ${fmt(m * o)} = ?`; }
+  const d = x / 10; return `${x} is ${d} × 10. First ${fmt(m)} × ${d} = ${fmt(m * d)}. Then ${fmt(m * d)} × 10 = ?`;
+}
+function multWhy(m, x){
+  if (x === 1) return `${fmt(m)} × 1 = ${fmt(m)}.`;
+  if (x < 10) return `${x} groups of ${fmt(m)} make ${fmt(m * x)}.`;
+  if (x % 10) { const t = x - x % 10, o = x % 10; return `${fmt(m)} × ${t} = ${fmt(m * t)}, ${fmt(m)} × ${o} = ${fmt(m * o)}, and ${fmt(m * t)} + ${fmt(m * o)} = ${fmt(m * x)}.`; }
+  const d = x / 10; return `${fmt(m)} × ${d} = ${fmt(m * d)}, and ${fmt(m * d)} × 10 = ${fmt(m * x)}.`;
+}
+function steps(P){
+  const car = P.kind === "car", T = P.m * P.x;
+  const keyBoxes = (mv, xv, bv) => `<div class="q5-boxes"><div><b>y</b><small>${P.unit}: ?</small></div><div><b style="color:${BLUE}">m</b><small>${mv}</small></div><div><b style="color:${ORANGE}">x</b><small>${xv}</small></div><div><b>b</b><small>${bv}</small></div></div>`;
+  return [
+    {p:`What is <b style="color:${BLUE}">m</b>, how long <b>one ${P.per}</b> lasts? (in ${P.unit})`, ans:P.m,
+     hint:`Look for "${car ? "one gallon lasts" : (P.x === 1 ? "one tank lasts" : "each tank lasts")}" in the problem.`,
+     g2:`The problem says one ${P.per} lasts ___ ${P.unit}. What number goes in the blank?`, show:keyBoxes(fmt(P.m) + " " + P.unit, "?", "?")},
+    {p:`What is <b style="color:${ORANGE}">x</b>, the number of ${P.per}s?`, ans:P.x,
+     hint:car ? `How many gallons go in the ${"tank"}?` : `How many tanks of fuel does the star have?`,
+     g2:car ? `Find the number right before the word "gallons" in the problem. What is it?` : `The star has as many tanks as its mass in Suns. What number comes before "${P.xs}"?`, show:keyBoxes(fmt(P.m) + " " + P.unit, fmt(P.x) + " " + P.xs, "?")},
+    {p:`What is <b>b</b>? With 0 ${P.per}s of fuel, how many ${P.unit} would it last?`, ans:0,
+     hint:`No fuel, no time.`, g2:`If the ${car ? "gas tank is empty" : "star has no fuel"}, how long can it keep ${car ? "driving" : "shining by fusion"}? Type the number.`,
+     show:keyBoxes(fmt(P.m) + " " + P.unit, fmt(P.x) + " " + P.xs, "0") + dorito(lines(P.m, P.x, 2), {final:false})},
+    {p:`Multiply m × x: ${fmt(P.m)} × ${fmt(P.x)} = ?`, ans:T, hint:multWhy(P.m, P.x), g2:multHelp(P.m, P.x), show:dorito(lines(P.m, P.x, 3), {final:false})},
+    {p:`Now add b: ${fmt(T)} + 0 = ?`, ans:T, hint:`Adding 0 changes nothing.`, g2:`You have ${fmt(T)} and you add nothing to it. What do you still have?`, show:dorito(lines(P.m, P.x, 4))}];
+}
+function diag(P, g){
+  const T = P.m * P.x;
+  if (near(g, P.m + P.x)) return "It looks like you added m and x. In y = mx + b, mx means m times x.";
+  if (near(g, P.m) || near(g, P.x)) return "That is one of the numbers from the problem. y = mx + b: multiply them.";
+  const lg = Math.log10(g / T);
+  if (g > 0 && Math.abs(lg - Math.round(lg)) < 1e-6 && Math.round(lg) !== 0) return `The digits are right, but your answer is ${lg > 0 ? "too big" : "too small"}. Count the places in ${fmt(P.m)} × ${fmt(P.x)} again.`;
+  if (P.kind === "car" && near(g * 60, T)) return "That looks like hours. Answer in minutes.";
+  return "";
+}
+
+// ---------- demo ----------
+const IMG = {car:"media/fuel/sedan.jpg", star:"media/fuel/star15.jpg"};
+const DEMO = {
+  car:{kind:"car", m:30, x:12, per:"gallon", unit:"minutes",
+    text:`The family sedan holds <span class="vx">12 gallons</span> of gas. On the highway, <span class="vm">one gallon lasts 30 minutes</span>. How long will a full tank last?`,
+    say:["Read the problem. We want to find y: how long the fuel will last.",
+      "Write the rule first: y = mx + b. Every fuel problem in this tab uses it.",
+      "m is how long ONE gallon lasts. The problem says one gallon lasts 30 minutes, so m = 30.",
+      "x is how many gallons there are. The tank holds 12 gallons, so x = 12.",
+      "b is how long it lasts with no fuel at all. No gas, no driving, so b = 0.",
+      "Put the numbers in. The blue 30 takes the place of m, the orange 12 takes the place of x, and 0 takes the place of b.",
+      "Multiply first: 30 × 12. Split 12 into 10 + 2. 30 × 10 = 300, and 30 × 2 = 60. Add them: 300 + 60 = 360.",
+      "Add b. Adding 0 changes nothing, so y = 360 minutes. 360 ÷ 60 = 6, so the tank lasts 6 hours."]},
+  star:{kind:"star", m:750000, x:15, per:"tank", unit:"years",
+    text:`A large star has 15 times the Sun's mass, so it has <span class="vx">15 tanks</span> of fuel. <span class="vm">Each tank lasts 750,000 years</span>. How long will all its fuel last?`,
+    say:["Read the problem. We want to find y: how long the star's fuel will last.",
+      "Same rule as the car: y = mx + b.",
+      "m is how long ONE tank lasts. Each tank lasts 750,000 years, so m = 750,000.",
+      "x is how many tanks there are. The star has 15 tanks, so x = 15.",
+      "b is how long it lasts with no fuel. No fuel, no fusion, so b = 0.",
+      "Put the numbers in: blue 750,000 for m, orange 15 for x, and 0 for b.",
+      "Multiply first: 750,000 × 15. Split 15 into 10 + 5. 750,000 × 10 = 7,500,000, and 750,000 × 5 = 3,750,000. Add them: 11,250,000.",
+      "Add b. Adding 0 changes nothing, so y = 11,250,000 years, about 11 million. The Sun has only 1 tank, but it lasts 10,000,000,000 years. This star has 15 times the fuel and still runs out far sooner, because it burns each tank so fast."]}
+};
+let dk = "car", ds = 0;
+function tanksHtml(D, s){
+  const n = D.x, lab = s >= 7 ? `${D.x} ${D.per}s × ${fmt(D.m)} ${D.unit} each = ${fmt(D.m * D.x)} ${D.unit}`
+    : s >= 3 ? `${D.x} ${D.per}s` + (s >= 2 ? `, each lasts ${fmt(D.m)} ${D.unit}` : "") : s >= 2 ? `one ${D.per} lasts ${fmt(D.m)} ${D.unit}` : `${D.per}s of fuel`;
+  let h = "";
+  for (let k = 0; k < n; k++) h += `<i class="full${s === 2 && k === 0 ? " one" : ""}">${s >= 3 ? k + 1 : ""}</i>`;
+  return `<div class="q5-tanks" aria-hidden="true">${h}<span class="lab">${lab}</span></div>`;
+}
+function drawDemo(){
+  const D = DEMO[dk];
+  $("d5p").innerHTML = D.text;
+  $("d5p").querySelector(".vm").classList.toggle("on", ds >= 2);
+  $("d5p").querySelector(".vx").classList.toggle("on", ds >= 3);
+  $("d5pic").innerHTML = `<img src="${IMG[dk]}" alt="">` + tanksHtml(D, ds);
+  $("d5say").textContent = D.say[ds];
+  $("d5key").innerHTML = `y = how long it lasts · <span class="fl">m = ${ds >= 2 ? fmt(D.m) + " " + D.unit : "how long one " + D.per + " lasts"}</span> · <span class="fn">x = ${ds >= 3 ? D.x + " " + D.per + "s" : "number of " + D.per + "s"}</span> · b = ${ds >= 4 ? "0" : "what no fuel gives you"}`;
+  const k = ds < 1 ? 0 : ds < 5 ? 1 : ds - 3;
+  $("d5dor").innerHTML = k ? dorito(lines(D.m, D.x, k)) : "";
+  $("d5s").value = ds; $("d5c").textContent = `Step ${ds + 1} of 8`;
+  $("d5b").disabled = ds === 0; $("d5n").textContent = ds === 7 ? "Start over" : "Next step";
+}
+document.querySelectorAll("#d5k button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#d5k button").forEach(x => x.setAttribute("aria-pressed", x === b)); dk = b.dataset.v; ds = 0; drawDemo(); }));
+$("d5s").addEventListener("input", () => { ds = +$("d5s").value; drawDemo(); });
+$("d5n").addEventListener("click", () => { ds = ds === 7 ? 0 : ds + 1; drawDemo(); });
+$("d5b").addEventListener("click", () => { ds = Math.max(0, ds - 1); drawDemo(); });
+drawDemo();
+
+// ---------- practice (like the algebra tutor) ----------
+const NEED = 5, KEY = "pva_ch20l2_t5";
+let st = {rung:0, streak:0, done:false};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+let P = null, walked = false, step = 0, over = false;
+function side(){
+  $("q5dots").innerHTML = Array.from({length:NEED}, (_, k) => `<i class="${Math.min(st.streak, NEED) > k ? "on" : ""}"></i>`).join("") + `<span class="when" style="align-self:center">${Math.min(st.streak, NEED)} of ${NEED}</span>`;
+  const r = P ? P.lad : Math.min(st.rung, 3);
+  [...$("q5lad").children].forEach((li, k) => { li.className = k === r ? "on" : k < r ? "past" : ""; });
+  $("q5lvl").textContent = RUNGS[r];
+  $("q5done").hidden = !st.done;
+  $("q5done").textContent = `You got ${NEED} in a row! You're done with the practice. Keep going if you want more.`;
+}
+function newProblem(){
+  P = make(st.rung); walked = false; step = 0; over = false;
+  $("q5q").innerHTML = P.text; $("q5u").textContent = P.unit;
+  $("q5a").value = ""; $("q5a").disabled = false; $("q5c").disabled = false; $("q5h").disabled = false;
+  $("q5fb").className = "q5-fb"; $("q5fb").textContent = "";
+  $("q5w").style.display = "none"; $("q5steps").innerHTML = ""; $("q5next").style.display = "none";
+  side();
+}
+function fb(kind, msg){ $("q5fb").className = "q5-fb " + kind; $("q5fb").textContent = msg; }
+function lock(){ $("q5a").disabled = true; $("q5c").disabled = true; $("q5h").disabled = true; }
+function check(){
+  if (over) return;
+  const g = parse($("q5a").value);
+  if (isNaN(g)) { fb("no", "Type a number first. Commas are okay, and so are words like \"million\"."); return; }
+  lock();
+  if (near(g, P.m * P.x)) {
+    st.streak++; st.rung++; const fin = st.streak >= NEED && !st.done; if (fin) st.done = true;
+    fb("ok", (fin ? `Correct! That's ${NEED} in a row. You did it!` : pick(["Correct!", "Yes, that's right!", "Nice work!", "Exactly right!"]) + (st.streak >= 2 ? ` That's ${st.streak} in a row.` : "")) + " " + capFirst(answerText(P)) + ".");
+    $("q5w").style.display = "block"; $("q5wh").textContent = "How it works";
+    $("q5steps").innerHTML = dorito(lines(P.m, P.x, 4));
+    finish();
+  } else {
+    const d = diag(P, g); fb("no", `Not quite. ${d ? d + " " : ""}Let's work through it one step at a time.`); walk();
+  }
+}
+const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+function walk(){
+  lock(); if (!$("q5fb").textContent) fb("no", "Okay! Let's work through it one step at a time.");
+  walked = true; st.streak = 0; save(); side();
+  $("q5w").style.display = "block"; $("q5wh").textContent = "Let's work through it together"; step = 0; renderStep();
+}
+function renderStep(){
+  const S = steps(P), box = $("q5steps");
+  if (step >= S.length) {
+    box.insertAdjacentHTML("beforeend", `<div class="q5-fb ok" style="display:block">You worked it out: <b>${esc(answerText(P))}</b>. Now try a new one on your own.</div>`);
+    finish(); return; }
+  const s = S[step], id = "q5s" + step; let tries = 0;
+  box.insertAdjacentHTML("beforeend", `<div class="q5-step" id="${id}"><div class="p">${s.p}</div><div class="row"><input class="q5-ans" id="${id}in" autocomplete="off" inputmode="decimal" aria-label="Answer for this step"><button class="act" id="${id}ok">Check</button></div><div class="ht" id="${id}h" aria-live="polite"></div></div>`);
+  const el = $(id), inp = $(id + "in"), h = $(id + "h");
+  const right = (revealed) => { el.classList.add("done"); inp.disabled = true; $(id + "ok").disabled = true;
+    h.innerHTML = `<span class="r">✓ ${fmt(s.ans)}</span>` + (revealed ? `<div class="why">Why: ${esc(s.hint)}</div>` : "") + (s.show || "");
+    step++; setTimeout(renderStep, 250); };
+  const go = () => { const v = parse(inp.value);
+    if (isNaN(v)) { h.textContent = "Type a number."; return; }
+    if (near(v, s.ans)) { right(false); return; }
+    tries++;
+    if (tries === 1) h.textContent = "Try again. " + s.hint;
+    else if (tries === 2) { h.innerHTML = `<div class="q5-g2"><b>Let's make it smaller:</b> ${esc(s.g2)}</div>`; inp.value = ""; inp.focus(); }
+    else { inp.disabled = true; $(id + "ok").disabled = true; h.innerHTML = `The answer is <b>${fmt(s.ans)}</b>. ${esc(s.hint)}`; setTimeout(() => right(true), 1800); } };
+  $(id + "ok").addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  inp.focus({preventScroll:true}); el.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function finish(){
+  over = true;   // a walked problem keeps the same step of the climb, and the count starts over
+  save(); side();
+  $("q5next").style.display = "inline-block"; $("q5next").focus({preventScroll:true});
+}
+$("q5c").addEventListener("click", check);
+$("q5a").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+$("q5h").addEventListener("click", () => walk());
+$("q5next").addEventListener("click", newProblem);
+newProblem();
 })();
 </script>
 </body>
