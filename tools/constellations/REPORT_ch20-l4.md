@@ -1,6 +1,6 @@
 # Star data check
 
-Page: ch20-l4/preview-tab1-3d.html
+Page: ch20-l4/index.html
 
 ## PASSED: every star, line and ring position matches the catalogs
 
