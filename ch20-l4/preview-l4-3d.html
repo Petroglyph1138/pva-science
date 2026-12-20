@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PREVIEW (3D Tabs 2-4) · Constellations and the Moving Night Sky Explore</title>
+<title>PREVIEW (3D Tab 4) · Constellations and the Moving Night Sky Explore</title>
 <style>
 :root{--page:#F5F7FA;--card:#FFFFFF;--ink:#1C2733;--soft:#5B6B7B;--line:#E3E8EE;--accent:#E8590C;--accent-soft:#FFF1E8;--blue:#1C7ED6;--space:#0B1B2B;--ok:#2F9E44}
 *{box-sizing:border-box}
@@ -111,8 +111,8 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
   </nav>
 </div></header>
 <main><div class="inner">
-<div class="preview-flag"><b>Preview:</b> Tabs 2, 3 and 4 are in 3D. Drag to look around. Tab 1 is the same as the live page.</div>
 <!-- 1 -->
+<div class="preview-flag"><b>Preview:</b> Tab 4 (Around the Sun) is in 3D. Drag to turn it. Tabs 1, 2 and 3 are the same as the live page.</div>
 <section id="t1" class="on">
  <div class="wrap">
   <div class="panel"><div id="g1" class="g3d"><canvas id="c1" width="600" height="440" aria-label="A constellation seen from Earth that can be turned to see from the side how far away each star is"></canvas></div><p class="hint" id="h1" hidden>Drag the picture to walk around the stars, or use the slider. Tap a star to show its name.</p><p class="myth" id="y1" hidden></p></div>
@@ -461,17 +461,8 @@ function slerpPt(a, b, t){ const va = vec(...a), vb = vec(...b), om = Math.acos(
   const ra = Math.atan2(v[1], v[0]) / D2R / 15, dec = Math.asin(v[2]) / D2R; return [(ra + 24) % 24, dec]; }
 const GAP = (() => { const a = vec(S.Merak[0], S.Merak[1]), b = vec(S.Dubhe[0], S.Dubhe[1]), p = vec(S.Polaris[0], S.Polaris[1]);
   const ab = Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]), bp = Math.acos(b[0] * p[0] + b[1] * p[1] + b[2] * p[2]); return [ab / D2R, bp / D2R]; })();
-let look2 = {az: 0, alt: 0, azT: 0, altT: 0};
-(() => { let d = null; const cv = c2;
-  cv.addEventListener("pointerdown", e => { d = {x: e.clientX, y: e.clientY}; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener("pointermove", e => { if (!d) return; const k = 600 / Math.max(300, cv.clientWidth);
-    look2.azT = Math.max(-80, Math.min(80, look2.azT - (e.clientX - d.x) * k * .18)); look2.altT = Math.max(-25, Math.min(35, look2.altT + (e.clientY - d.y) * k * .18)); d = {x: e.clientX, y: e.clientY}; });
-  const end = () => { d = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-  const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Drag the sky to look around. "; const b = document.createElement("button"); b.className = "act"; b.textContent = "Face north again"; b.style.marginLeft = "6px";
-  b.addEventListener("click", () => { look2.azT = 0; look2.altT = 0; }); hint.appendChild(b); cv.after(hint); })();
 function draw2(){
-  look2.az += (look2.azT - look2.az) * .2; look2.alt += (look2.altT - look2.alt) * .2;
-  VIEW = {cx: 300, cy: 262, K: 250, az0: look2.az * D2R, alt0: LAT + look2.alt * D2R};
+  VIEW = {cx: 300, cy: 262, K: 250, az0: 0, alt0: LAT};
   const u = +$("s2").value / 100, gaps = u * (GAP[1] / GAP[0]);
   x2.fillStyle = COL.bg; x2.fillRect(0, 0, 600, 480);
   BGN.forEach(([ra, dec, m]) => { const p = altaz(ra, dec, LST2); if (p[0] < 0) return; const q = proj(p[0], p[1]); x2.fillStyle = "rgba(230,240,255,.4)"; x2.beginPath(); x2.arc(q[0], q[1], .9, 0, 7); x2.fill(); });
