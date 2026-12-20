@@ -54,6 +54,11 @@ button.act:hover{background:#2C3A49}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
+.g3d{position:relative;border-radius:12px;overflow:hidden;background:var(--space,#0B1B2B)}
+.g3d canvas.three{cursor:grab;border-radius:0;display:block}
+.g3d canvas.three:active{cursor:grabbing}
+.g3d .lab{position:absolute;left:0;top:0;font:700 13px "Segoe UI",Inter,Roboto,Arial,sans-serif;color:#D9F2E6;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
+.hint{font-size:13px;color:var(--soft,#5b6b66);margin:8px 2px 0}
 </style>
 <style>
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
@@ -1088,5 +1093,6 @@ $("q5next").addEventListener("click", newProblem);
 newProblem();
 })();
 </script>
+<script type="module" src="l2-3d.js?v=2"></script>
 </body>
 </html>
