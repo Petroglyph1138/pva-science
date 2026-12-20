@@ -28,7 +28,7 @@ function makeView(flat, hintText, keep){
 }
 function label(view, text, color, size, weight){ const el = document.createElement("div"); el.className = "lab"; el.textContent = text; if (color) el.style.color = color; if (size) el.style.fontSize = size + "px"; if (weight) el.style.fontWeight = weight; view.labels.appendChild(el); return el; }
 function place(view, el, p, dx, dy){ v3.copy(p).project(view.cam); const ok = v3.z > -1 && v3.z < 1; el.style.display = ok ? "" : "none"; if (!ok) return;
-  el.style.transform = "translate(" + ((v3.x + 1) / 2 * view.W + (dx || 0)).toFixed(1) + "px," + ((1 - v3.y) / 2 * view.H + (dy || 0)).toFixed(1) + "px) translate(-50%,-50%)"; }
+  const k = Math.max(.62, Math.min(1, view.W / 520)); el.style.transform = "translate(" + ((v3.x + 1) / 2 * view.W + (dx || 0) * k).toFixed(1) + "px," + ((1 - v3.y) / 2 * view.H + (dy || 0) * k).toFixed(1) + "px) translate(-50%,-50%) scale(" + k.toFixed(3) + ")"; }
 const hide = (el) => { el.style.display = "none"; };
 // one shared turn for all the views of a tab
 function orbitState(yaw, pitch){ const o = {yaw, pitch, yawT: yaw, pitchT: pitch};

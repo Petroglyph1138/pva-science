@@ -13,7 +13,7 @@ function tab3(){
   host.appendChild(cv); flat.remove();   // the page keeps drawing on the detached flat canvas, so its text stays the same
   const mkLab = (css) => { const d = document.createElement("div"); d.className = "lab"; d.setAttribute("aria-hidden", "true"); if (css) d.style.cssText = css; host.appendChild(d); return d; };
   const note = mkLab("left:50%;top:auto;bottom:8px;transform:translateX(-50%);font-weight:400;font-size:12px;color:#9CC0B0");
-  note.textContent = "Orbits to scale · Sun drawn larger than scale while it is small";
+  note.textContent = "Orbits to scale · Sun drawn larger than scale while it is small"; note.style.whiteSpace = "normal"; note.style.width = "92%"; note.style.textAlign = "center";
   const hint = document.createElement("p"); hint.className = "hint"; hint.innerHTML = 'Drag the picture to turn it. <button class="act" id="v3top" type="button" style="margin-left:6px;padding:4px 10px;font-size:13px">Top view</button>'; host.after(hint);
 
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0B1B2B");
@@ -67,7 +67,7 @@ function tab3(){
   const v = new THREE.Vector3();
   const place = (el, p, dy, text, show) => { if (!show) { el.style.display = "none"; return; } v.copy(p).project(camera);
     if (v.z > 1) { el.style.display = "none"; return; } el.style.display = ""; if (el.textContent !== text) el.textContent = text;
-    el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H + dy).toFixed(1)}px) translate(-50%,-100%)`; };
+    const k = Math.max(.62, Math.min(1, W / 520)); el.style.transformOrigin = "center bottom"; el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H + dy * k).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`; };
 
   const smooth = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   function frame(){

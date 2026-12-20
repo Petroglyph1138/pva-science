@@ -22,7 +22,8 @@ function makeView(flat, hintText){
 }
 function label(view, text, color, size, weight){ const el = document.createElement("div"); el.className = "lab"; el.textContent = text; if (color) el.style.color = color; if (size) el.style.fontSize = size + "px"; if (weight) el.style.fontWeight = weight; view.labels.appendChild(el); return el; }
 function place(view, cam, el, p, dx, dy, align){ v3.copy(p).project(cam); const ok = v3.z > -1 && v3.z < 1; el.style.display = ok ? "" : "none"; if (!ok) return;
-  el.style.transform = "translate(" + ((v3.x + 1) / 2 * view.W + (dx || 0)).toFixed(1) + "px," + ((1 - v3.y) / 2 * view.H + (dy || 0)).toFixed(1) + "px) translate(" + (align === "left" ? "0" : align === "right" ? "-100%" : "-50%") + ",-50%)"; }
+  const k = Math.max(.6, Math.min(1, view.W / 560)); el.style.transformOrigin = align === "left" ? "left center" : align === "right" ? "right center" : "center";
+  el.style.transform = "translate(" + ((v3.x + 1) / 2 * view.W + (dx || 0) * k).toFixed(1) + "px," + ((1 - v3.y) / 2 * view.H + (dy || 0) * k).toFixed(1) + "px) translate(" + (align === "left" ? "0" : align === "right" ? "-100%" : "-50%") + ",-50%) scale(" + k.toFixed(3) + ")"; }
 function dragger(cv, onMove, onTap){ let d = null, moved = 0;
   cv.addEventListener("pointerdown", e => { d = {x: e.clientX, y: e.clientY}; moved = 0; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener("pointermove", e => { if (!d) return; moved += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); onMove(e.clientX - d.x, e.clientY - d.y); d = {x: e.clientX, y: e.clientY}; });
@@ -116,8 +117,8 @@ function tab2(){
     if (isOn("t2")) { ease(o); orbit(cam, o, 700, new THREE.Vector3(-10, 0, 0));
       const w = +$("s2").value; selBox.position.copy(P(SCR.x + 30, yOf(w), 0));
       renderer.render(scene, cam);
-      NAMES.forEach(nm => { const on = nm.n === wlName(w); nm.el.style.color = on ? "#FFFFFF" : "#9CC0B0"; nm.el.style.fontWeight = on ? 700 : 400; place(view, cam, nm.el, P(SCR.x + 72, yOf(nm.w)), 0, 0, "left"); });
-      place(view, cam, Lw, P(140, 160)); place(view, cam, Lp, P(380, 305)); place(view, cam, Ls, P(SCR.x + 30, 26)); place(view, cam, Ln, P(985, 316), 0, 0, "right");
+      NAMES.forEach(nm => { const on = nm.n === wlName(w); nm.el.style.color = on ? "#FFFFFF" : "#9CC0B0"; nm.el.style.fontWeight = on ? 700 : 400; place(view, cam, nm.el, P(SCR.x + 72, yOf(nm.w)), 0, 0, "left"); if (view.W < 480 && !on && nm.n !== "violet" && nm.n !== "red") nm.el.style.display = "none"; });
+      place(view, cam, Lw, P(140, 160)); place(view, cam, Lp, P(380, 305)); place(view, cam, Ls, P(SCR.x + 30, 26)); place(view, cam, Ln, P(985, 316), 0, 0, "right"); Ln.style.display = view.W < 480 ? "none" : "";
     }
     requestAnimationFrame(frame);
   }
@@ -175,7 +176,7 @@ function tab3(){
         detTex.needsUpdate = true; }
       smat.uniforms.tint.value.copy(c); sg.material.color.copy(c); dashMat.color.copy(c).lerp(new THREE.Color("#FFFFFF"), .3);
       const sh = (now / 30) % 20; dashes.forEach((d, i) => { const x = 90 + ((i * 20 + sh) % 140); d.position.copy(P(x, 115)); d.visible = x < 222; });
-      renderer.render(scene, cam); L.forEach(l => place(view, cam, l.el, l.p)); }
+      renderer.render(scene, cam); L.forEach(l => place(view, cam, l.el, l.p)); note.style.display = view.W < 480 ? "none" : ""; }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

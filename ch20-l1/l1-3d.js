@@ -106,7 +106,9 @@ function stage(flat, opts){
   const v = new THREE.Vector3();
   st.place = (el, p, cam, text, dx, dy, align) => { if (text === null) { el.style.display = "none"; return; } v.copy(p).project(cam); if (v.z > 1) { el.style.display = "none"; return; }
     el.style.display = ""; if (el.textContent !== text) el.textContent = text;
-    el.style.transform = `translate(${((v.x + 1) / 2 * st.W + (dx || 0)).toFixed(1)}px,${((1 - v.y) / 2 * st.H + (dy || 0)).toFixed(1)}px) translate(${align === "left" ? "0" : align === "right" ? "-100%" : "-50%"},-50%)`; };
+    // on small screens the labels shrink with the picture so they do not pile up
+    const k = Math.max(.62, Math.min(1, st.W / 520)); el.style.transformOrigin = align === "left" ? "left center" : align === "right" ? "right center" : "center";
+    el.style.transform = `translate(${((v.x + 1) / 2 * st.W + (dx || 0) * k).toFixed(1)}px,${((1 - v.y) / 2 * st.H + (dy || 0) * k).toFixed(1)}px) translate(${align === "left" ? "0" : align === "right" ? "-100%" : "-50%"},-50%) scale(${k.toFixed(3)})`; };
   return st;
 }
 // drag to turn: yaw/pitch with easing; limits optional
@@ -288,7 +290,7 @@ function tab5(){
       const pb = 1 - (lvl >= 9 ? .05 * (1 + wob(T, 2.7)) : 0); pdisk.material.opacity = pb; pg.material.opacity = .45 * pb;
       bmat.opacity = lvl ? .35 + .1 * Math.sin(T / 160) : .45;
       const y = o.yaw * RAD, p = o.pitch * RAD; cam.position.set(0, 6, 0); cam.lookAt(Math.sin(y) * Math.cos(p) * 10, 6 + Math.sin(p) * 10, -Math.cos(y) * Math.cos(p) * 10);
-      st.place(L.s, SPOS.clone().add(new THREE.Vector3(0, -48, 0)), cam, "star (a tiny point)"); st.place(L.p, PPOS.clone().add(new THREE.Vector3(0, -48, 0)), cam, "planet (a tiny disk)");
+      st.place(L.s, SPOS.clone().add(new THREE.Vector3(0, -48, 0)), cam, st.W < 430 ? "star" : "star (a tiny point)"); st.place(L.p, PPOS.clone().add(new THREE.Vector3(0, -48, 0)), cam, st.W < 430 ? "planet" : "planet (a tiny disk)");
       st.place(L.s2, SPOS.clone().add(new THREE.Vector3(0, -78, 0)), cam, lvl ? "twinkles" : "steady"); st.place(L.p2, PPOS.clone().add(new THREE.Vector3(0, -78, 0)), cam, lvl >= 9 ? "mostly steady" : "steady");
       renderer.render(scene, cam);
     }
@@ -325,7 +327,7 @@ function tab6(){
   const o = {yaw: 0, pitch: 12, yawT: 0, pitchT: 12}; orbitDrag(cv, o, {y0: -70, y1: 70, p0: -10, p1: 75}); st.resize();
   function frame(){
     if (onTab("t6")) { o.ease();
-      const dc = d5cur, gx = X(Math.max(1, dc)); giant.position.x = gx; sunL.position.x = gx;
+      const dc = d5cur, gx = X(Math.max(1, dc)); L.title.textContent = st.W < 430 ? "HOW FAR AWAY? (not to scale)" : "HOW FAR AWAY? (distances not to scale) · drag to turn"; L.title.style.fontSize = st.W < 430 ? "10px" : "13px"; giant.position.x = gx; sunL.position.x = gx;
       setArrow(arrow, new THREE.Vector3(52 - 300, 34, 0), new THREE.Vector3(gx - 20, 34, 0), 2.6);
       const y = o.yaw * RAD, p = o.pitch * RAD, D = 440; cam.position.set(D * Math.cos(p) * Math.sin(y), D * Math.sin(p), D * Math.cos(p) * Math.cos(y)); cam.lookAt(0, 6, 0);
       const V = (x, yy) => new THREE.Vector3(x, yy, 0);
