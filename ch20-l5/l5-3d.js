@@ -177,4 +177,55 @@ function tab4(){
   window.__l5t4 = {set(a, b){ yaw = yawT = a; pitch = pitchT = b; view.dirty = true; }};
 }
 
-if (webglOK()) { tab3(); tab4(); }
+
+// ---------- Tab 2: a star on its own. Three small 3D windows side by side; drag any of them to turn all three. ----------
+function tab2(){
+  const view = makeView($("c2"), 440 / 600, "Drag to turn the three views. The slider zooms out from the binary star.");
+  const {renderer, cv} = view; renderer.setScissorTest(true); renderer.autoClear = false;
+  const ball = (scene, r, col, glowK) => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({color: col}));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); g.add(sp, m); g.userData = {m, sp, k: glowK || 4.5}; g.setR = (rr) => { m.scale.setScalar(rr); sp.scale.setScalar(rr * g.userData.k); }; g.setR(r); scene.add(g); return g; };
+  const mk = () => { const sc = new THREE.Scene(); const st = starfield(1500, 300, 7 + Math.floor(Math.random() * 1000)); st.material.opacity = .45; sc.add(st); return sc; };
+  // 1: the Sun on its own; its nearest neighbor is far away
+  const s1 = mk(), sun = ball(s1, 8, "#FFE48A");
+  const dpts = [new THREE.Vector3(0, -14, 0), new THREE.Vector3(0, -120, 0)];
+  const dline = new THREE.Line(new THREE.BufferGeometry().setFromPoints(dpts), new THREE.LineDashedMaterial({color: "#9CC0B0", dashSize: 4, gapSize: 5, transparent: true, opacity: .6})); dline.computeLineDistances(); s1.add(dline);
+  const next = ball(s1, 1.6, "#FFF4C8", 5); next.position.set(0, -126, 0);
+  // 2: a cluster: many stars close together, born from the same cloud
+  const s2 = mk(); let sd = 31; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const COLS = ["#6EC1E4", "#FFF4C8", "#FFD9A0"];
+  for (let i = 0; i < 70; i++) { const u = R() * 2 - 1, a = R() * 6.28, k = Math.sqrt(1 - u * u), d = Math.pow(R(), .7) * 70; const c = R() < .2 ? COLS[0] : R() < .5 ? COLS[1] : COLS[2];
+    ball(s2, .7 + R() * 1.9, c, 4).position.set(Math.cos(a) * k * d, u * d * .85, Math.sin(a) * k * d); }
+  // 3: a binary star: two stars orbiting each other around their shared center
+  const s3 = mk(), A = ball(s3, 9, "#FFF4C8"), B = ball(s3, 6.75, "#E8553A", 4);
+  const ringGeo = () => { const pts = []; for (let i = 0; i <= 96; i++) { const t = i / 96 * 6.2832; pts.push(new THREE.Vector3(Math.cos(t), 0, Math.sin(t))); } return new THREE.BufferGeometry().setFromPoints(pts); };
+  const rA = new THREE.Line(ringGeo(), new THREE.LineDashedMaterial({color: "#9CC0B0", dashSize: .08, gapSize: .1, transparent: true})), rB = rA.clone(); rB.material = rA.material.clone(); [rA, rB].forEach(r => { r.computeLineDistances(); s3.add(r); });
+  const tilt = new THREE.Euler(.35, 0, .2);
+  const scenes = [s1, s2, s3], cams = scenes.map(() => new THREE.PerspectiveCamera(38, 1, 1, 5000));
+  const L = {t: ["The Sun: on its own", "A cluster", "A binary star"].map(t => label(view, t, "#D9F2E6", 14)), c: [0, 1, 2].map(() => { const e = label(view, "", "#9CC0B0", 12); e.style.fontWeight = 400; e.style.whiteSpace = "normal"; e.style.width = "150px"; e.style.textAlign = "center"; return e; }),
+    sun: label(view, "Sun", "#FFD66B", 13)};
+  L.c[0].textContent = "next star: more than 4 light-years away"; L.c[1].textContent = "many stars close together, born from the same cloud";
+  let yaw = 0, pitch = 12, yawT = 0, pitchT = 12; dragger(cv, (dx, dy) => { yawT -= dx * .4; pitchT = Math.max(-80, Math.min(80, pitchT + dy * .3)); });
+  let W = 600, H = 440; view.onResize = (w, h) => { W = w; H = h; };
+  function frame(t){
+    if (isOn("t2")) {
+      yaw += (yawT - yaw) * .18; pitch += (pitchT - pitch) * .18;
+      const u = +$("s2").value / 100, sep = 46 * (1 - u) + 1.2 * u, a = t / 1600, rs = 9 * (1 - u) + 1.6 * u;
+      const pa = new THREE.Vector3(Math.cos(a) * sep * .38, 0, Math.sin(a) * sep * .38).applyEuler(tilt), pb = new THREE.Vector3(-Math.cos(a) * sep * .62, 0, -Math.sin(a) * sep * .62).applyEuler(tilt);
+      A.position.copy(pa); B.position.copy(pb); A.setR(rs); B.setR(rs * .75);
+      rA.scale.setScalar(sep * .38); rB.scale.setScalar(sep * .62); rA.rotation.copy(tilt); rB.rotation.copy(tilt); rA.material.opacity = rB.material.opacity = u < .7 ? .6 * (1 - u / .7) : 0;
+      L.c[2].textContent = u > .85 ? "looks like one star from far away" : "two stars orbiting each other";
+      renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.setClearColor("#0B1B2B"); renderer.clear();
+      const pw = (W - 4 * 8 * W / 600) / 3, gap = 8 * W / 600, top = 52 * H / 440, bot = 86 * H / 440, ph = H - top - bot;
+      scenes.forEach((sc, i) => { const x0 = gap + i * (pw + gap), cam = cams[i];
+        renderer.setScissor(x0, bot, pw, ph); renderer.setViewport(x0, bot, pw, ph); renderer.setClearColor("#112436"); renderer.clear();
+        cam.aspect = pw / ph; cam.updateProjectionMatrix(); const D = i === 0 ? 330 : 300;
+        orbitCamera(cam, yaw, pitch, D, new THREE.Vector3(0, i === 0 ? -55 : 0, 0)); renderer.render(sc, cam);
+        put(L.t[i], x0 + pw / 2, 28 * H / 440); put(L.c[i], x0 + pw / 2, H - bot / 2); });
+      // the Sun's label, under the Sun in the first window
+      v3.copy(sun.position).project(cams[0]); const x0 = gap; put(L.sun, x0 + (v3.x + 1) / 2 * pw, H - bot - (v3.y + 1) / 2 * ph + 26 * H / 440);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+if (webglOK()) { tab2(); tab3(); tab4(); }
