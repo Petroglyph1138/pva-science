@@ -33,7 +33,8 @@ function tab1(){
   scene.add(cloud);
   // the hot center: grows from a dull red glow to a bright star
   const glowMat = new THREE.SpriteMaterial({map: dot, color: "#FF6B3D", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}), glow = new THREE.Sprite(glowMat); scene.add(glow);
-  const star = new THREE.Mesh(new THREE.SphereGeometry(16, 48, 32), new THREE.MeshBasicMaterial({color: "#FFE9A0"})); scene.add(star);
+  const star = new THREE.Mesh(new THREE.SphereGeometry(16, 48, 32), new THREE.ShaderMaterial({vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "varying vec3 vN; varying vec3 vV; void main(){ float mu = clamp(dot(vN, vV), 0.0, 1.0); vec3 c = mix(vec3(1.0, 0.62, 0.25), vec3(1.0, 0.95, 0.72), pow(mu, 0.6)); gl_FragColor = vec4(c * (0.7 + 0.35 * mu), 1.0); }"})); scene.add(star);
   // gravity arrows pointing in from all around
   const arrows = Array.from({length: 14}, (_, i) => { const u = (i % 7) / 3 - 1, a = i * 2.4, k = Math.sqrt(Math.max(0, 1 - u * u * .6)); const d = new THREE.Vector3(k * Math.cos(a), u * .6, k * Math.sin(a)).normalize();
     // a thick arrow: a short tube and a cone, pointing at the center
@@ -62,8 +63,11 @@ function tab1(){
           pos.set([Math.cos(a) * r * pull, y * pull * flat, Math.sin(a) * r * pull], i * 3); }
         geo.attributes.position.needsUpdate = true;
         cloud.material.size = 9 - 4 * p;
-        glow.visible = p > .1; glowMat.color.set(fusion ? "#FFD66B" : "#FF6B3D"); glowMat.opacity = .25 + .7 * heat; glow.scale.setScalar(40 + 260 * heat);
-        star.visible = fusion; star.scale.setScalar(1 + .15 * (p - .9) / .1);
+        // once fusion starts, most of the gas has fallen into the star: the rest thins to a faint disk
+        const done = Math.max(0, Math.min(1, (p - .85) / .15)), dk = done * done * (3 - 2 * done);
+        cloud.material.opacity = .9 - .78 * dk;
+        glow.visible = p > .1; glowMat.color.set(fusion ? "#FFD66B" : "#FF6B3D"); glowMat.opacity = (.25 + .7 * heat) * (1 - .45 * dk); glow.scale.setScalar(40 + 260 * heat);
+        star.visible = fusion; star.scale.setScalar(1 + 1.4 * dk); star.renderOrder = 2;
         arrows.forEach(({ar, d, shaft, head}) => { ar.visible = p < .9; const r = 250 * shrink + 40, L = Math.max(20, 62 * shrink); ar.position.copy(d).multiplyScalar(r);
           shaft.scale.y = L; shaft.position.y = L / 2; head.position.y = L + 9; });
         lab.style.display = p < .9 ? "" : "none";
