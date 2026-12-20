@@ -76,7 +76,7 @@ function tab1(){
 // Tab 2: a glass prism splitting white light. Tap the screen to pick a color.
 // ======================================================================
 function tab2(){
-  const view = makeView($("c2"), "Drag to turn the prism."), {renderer, cv} = view;
+  const view = makeView($("c2"), ""), {renderer, cv} = view; cv.style.cursor = "pointer"; cv.setAttribute("aria-label", cv.getAttribute("aria-label").replace(". Drag to turn it.", ""));   // Colin 2026-12-20: fixed view, no grab and spin
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0B1B2B");
   const cam = new THREE.PerspectiveCamera(30, 1000 / 330, 1, 10000); view.cams.push(cam);
   scene.add(new THREE.AmbientLight("#FFFFFF", 1.2)); const dl = new THREE.DirectionalLight("#FFFFFF", 1.5); dl.position.set(-.4, .8, 1); scene.add(dl);
@@ -105,15 +105,15 @@ function tab2(){
   const selBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(66, 14, 10)), new THREE.LineBasicMaterial({color: "#FFFFFF"})); scene.add(selBox);
   const NAMES = [[400, "violet"], [440, "indigo"], [470, "blue"], [530, "green"], [580, "yellow"], [605, "orange"], [665, "red"]].map(([w, n]) => ({w, n, el: label(view, n, "#9CC0B0", 14)}));
   const Lw = label(view, "white light", "#D9F2E6", 16), Lp = label(view, "prism", "#D9F2E6", 16), Ls = label(view, "spectrum", "#FF8C42", 16), Ln = label(view, "Violet bends the most; red bends the least.", "#9CC0B0", 12, 400);
-  const o = {yaw: 0, pitch: 4, yawT: 0, pitchT: 4};
+  const o = {yaw: -10, pitch: 9, yawT: -10, pitchT: 9};
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  dragger(cv, (dx, dy) => { o.yawT = Math.max(-70, Math.min(70, o.yawT - dx * .3)); o.pitchT = Math.max(-40, Math.min(60, o.pitchT + dy * .25)); }, e => {
+  dragger(cv, () => {}, e => {
     const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)); ray.setFromCamera(ndc, cam);
     const hit = ray.intersectObject(screenM)[0]; if (!hit) return; const y = 165 - hit.point.y, w = 380 + (y - SCR.y0 - 20) / (SCR.y1 - SCR.y0 - 40) * 320;
     $("s2").value = Math.max(380, Math.min(700, Math.round(w))); $("s2").dispatchEvent(new Event("input")); });
   view.resize();
   function frame(){
-    if (isOn("t2")) { ease(o); orbit(cam, o, 640, new THREE.Vector3(0, 0, 0));
+    if (isOn("t2")) { ease(o); orbit(cam, o, 700, new THREE.Vector3(-10, 0, 0));
       const w = +$("s2").value; selBox.position.copy(P(SCR.x + 30, yOf(w), 0));
       renderer.render(scene, cam);
       NAMES.forEach(nm => { const on = nm.n === wlName(w); nm.el.style.color = on ? "#FFFFFF" : "#9CC0B0"; nm.el.style.fontWeight = on ? 700 : 400; place(view, cam, nm.el, P(SCR.x + 72, yOf(nm.w)), 0, 0, "left"); });
@@ -128,7 +128,7 @@ function tab2(){
 // Tab 3: the spectrometer: star, telescope, slit, prism, detector
 // ======================================================================
 function tab3(){
-  const view = makeView($("c3"), "Drag to turn the spectrometer."), {renderer, cv} = view;
+  const view = makeView($("c3"), ""), {renderer, cv} = view; cv.style.cursor = "default"; cv.setAttribute("aria-label", cv.getAttribute("aria-label").replace(". Drag to turn it.", ""));   // Colin 2026-12-20: fixed view, no grab and spin
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0B1B2B");
   const cam = new THREE.PerspectiveCamera(26, 1000 / 230, 1, 10000); view.cams.push(cam);
   scene.add(new THREE.AmbientLight("#FFFFFF", 1.1)); const dl = new THREE.DirectionalLight("#FFFFFF", 1.6); dl.position.set(-.3, .9, 1); scene.add(dl);
@@ -165,10 +165,10 @@ function tab3(){
   const face = new THREE.Mesh(new THREE.PlaneGeometry(40, 150), new THREE.MeshBasicMaterial({map: detTex})); face.rotation.y = -Math.PI / 2; face.position.copy(P(831, 115)); scene.add(face);
   let lastSrc = "";
   const L = [["star", 60, 170], ["telescope", 300, 170], ["slit", 424, 185], ["prism", 570, 190], ["detector", 845, 220]].map(([t, x, y]) => ({el: label(view, t, "#D9F2E6", 14), p: P(x, y)}));
-  const note = label(view, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see.", "#9CC0B0", 12, 400); note.style.cssText += ";left:auto;right:10px;top:8px;transform:none;white-space:normal;max-width:55%;text-align:right";
-  const o = {yaw: 0, pitch: 6, yawT: 0, pitchT: 6}; dragger(cv, (dx, dy) => { o.yawT = Math.max(-75, Math.min(75, o.yawT - dx * .3)); o.pitchT = Math.max(-40, Math.min(70, o.pitchT + dy * .25)); }); view.resize();
+  const note = label(view, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see.", "#9CC0B0", 12, 400); note.style.cssText += ";left:12px;top:8px;transform:none;white-space:normal;max-width:48%;text-align:left";
+  const o = {yaw: -6, pitch: 10, yawT: -6, pitchT: 10}; view.resize();
   function frame(now){
-    if (isOn("t3")) { ease(o); orbit(cam, o, 520, new THREE.Vector3(0, -8, 0));
+    if (isOn("t3")) { ease(o); orbit(cam, o, 585, new THREE.Vector3(-25, -14, 0));
       const key = src3.get(), s = SRC[key], c = col3(starRGB(s.T));
       if (key !== lastSrc) { lastSrc = key; const g = detC.getContext("2d");
         for (let i = 0; i < 320; i++) { const w = 380 + i, k = wlRGB(w), dk = s.el.some(e => LINES[e].some(l => Math.abs(l - w) < .8)); g.fillStyle = dk ? "#000" : `rgb(${k[0]},${k[1]},${k[2]})`; g.fillRect(0, i, 8, 1); }
