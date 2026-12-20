@@ -45,7 +45,7 @@ function tab3(){
   // the planetary nebula: three glowing shells moving out
   const shells = ["#6EC1E4", "#FF6B3D", "#E8553A"].map((c, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({uniforms: {col: {value: new THREE.Color(c)}, op: {value: 1}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "uniform vec3 col; uniform float op; varying vec3 vN; varying vec3 vV; void main(){ float e = 1.0 - abs(dot(vN, vV)); gl_FragColor = vec4(col * (0.04 + 0.55 * pow(e, 3.0)) * op, 1.0); }"}));
+      fragmentShader: "uniform vec3 col; uniform float op; varying vec3 vN; varying vec3 vV; void main(){ float e = 1.0 - abs(dot(vN, vV)); gl_FragColor = vec4(col * (0.012 + 0.75 * pow(e, 5.0)) * op, 1.0); }"}));
     m.scale.set(1, .9 - i * .05, 1); scene.add(m); return m; });
 
   // orbits and planets (they appear as the disk clumps into planets)
@@ -94,7 +94,8 @@ function tab3(){
       glow.visible = sun.visible;
       light.color.set(sc);
       // the planetary nebula shells
-      shells.forEach((m, i) => { m.visible = s.pn !== undefined; if (m.visible) { const r = 70 + s.pn * 200 + i * 20; m.scale.set(r, r * (.9 - i * .05), r); m.material.uniforms.op.value = 1 - .6 * s.pn; } });
+      shells.forEach((m, i) => { m.visible = s.pn !== undefined; if (m.visible) { // Colin 2026-12-20: thin round shells that start where the red giant's surface was, drift out and fade away (no solid blob, no sudden pop)
+        const r = 160 + s.pn * 85 + i * 16; m.scale.setScalar(r); m.material.uniforms.op.value = Math.pow(1 - s.pn, 1.3) * Math.min(1, s.pn * 8 + .35); } });
       // orbits and planets
       const pAlpha = F < 1.4 ? 0 : Math.min(1, (F - 1.4) / 1.2);
       planets.forEach((p, i) => {
