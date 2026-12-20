@@ -53,6 +53,11 @@ button.act:hover{background:#2C3A49}
 .toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+.g3d{position:relative;border-radius:12px;overflow:hidden;background:var(--space)}
+.g3d canvas.three{cursor:grab;border-radius:0}
+.g3d canvas.three:active{cursor:grabbing}
+.g3d .lab{position:absolute;left:0;top:0;font:700 13px "Segoe UI",Inter,Roboto,Arial,sans-serif;color:#D9F2E6;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
+.hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
 /* lesson videos: "Watch the video" button + pop-up player */
 .watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
@@ -105,9 +110,10 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
   <div class="panel"><canvas id="c1" width="600" height="460" aria-label="The Sun moving farther away until it looks like a tiny star, and a size lineup of a red dwarf, the Sun and a giant star"></canvas></div>
   <div class="panel">
    <h2>An ordinary star</h2>
-   <label for="s1">Move the Sun farther away</label>
+   <div class="seg" id="k1" style="margin-bottom:10px"><button aria-pressed="true" data-v="sun">The Sun</button><button aria-pressed="false" data-v="prox">The next closest star</button></div>
+   <label for="s1" id="l1">Move the Sun farther away</label>
    <input id="s1" type="range" min="0" max="100" value="0">
-   <div class="scale"><span>where it really is</span><span>as far as the next star</span></div>
+   <div class="scale"><span>where it really is</span><span id="e1">as far as the next star</span></div>
    <div class="readout" id="r1"></div>
    <div class="status" id="st1"></div>
    <div class="think"><b>Think:</b> Why does the Sun look so much bigger and brighter than the stars at night? Is the Sun a very unusual star, or a lot like other stars? (Key Fact 1)</div>
@@ -186,15 +192,25 @@ function sky(ctx, w, h, seed, n){ ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, w, 
 // ---------- 1. An ordinary star ----------
 const c1 = $("c1"), x1 = c1.getContext("2d");
 const AU_LY = 1 / 63241;           // 1 astronomical unit in light-years
+// Colin 2026-12-20: also look at the next closest star, Proxima Centauri (a red dwarf 4.24 light-years away).
+// Proxima: about 0.154 times the Sun's width; it gives off well under 1% of the Sun's light (NASA).
+const pick1 = seg("k1", v => { $("s1").value = 0;
+  $("l1").textContent = v === "prox" ? "Fly closer to Proxima Centauri" : "Move the Sun farther away";
+  $("e1").textContent = v === "prox" ? "as close as the Sun" : "as far as the next star"; });
 function draw1(){
-  const u = +$("s1").value / 100, distLY = Math.pow(10, Math.log10(AU_LY) + u * (Math.log10(4.24) - Math.log10(AU_LY)));   // 1 AU to 4.24 ly, log scale
+  const prox = pick1() === "prox", u = +$("s1").value / 100;
+  // Sun: 1 AU out to 4.24 ly. Proxima: 4.24 ly in to 1 AU. Both on a log scale.
+  const distLY = prox ? Math.pow(10, Math.log10(4.24) + u * (Math.log10(AU_LY) - Math.log10(4.24)))
+                      : Math.pow(10, Math.log10(AU_LY) + u * (Math.log10(4.24) - Math.log10(AU_LY)));
   const au = distLY / AU_LY;
   sky(x1, 600, 460, 9, 150);
-  // top: the Sun as you would see it
-  const cy = 150, r = Math.max(1.4, 70 / au), b = Math.min(1, 1 / Math.sqrt(au)) * .9 + .1;
-  glow(x1, 300, cy, r * 2.6 + 10, COL.sun, .35 + .4 * b); x1.fillStyle = "#FFF4C8"; x1.beginPath(); x1.arc(300, cy, r, 0, 7); x1.fill();
-  if (r < 4) { x1.strokeStyle = "rgba(255,246,218,.7)"; x1.lineWidth = 1.2; x1.beginPath(); x1.moveTo(288, cy); x1.lineTo(312, cy); x1.moveTo(300, cy - 12); x1.lineTo(300, cy + 12); x1.stroke(); }
-  tag(x1, "the Sun", 300, cy + Math.max(r, 12) + 26, COL.sun, 15);
+  // top: the star as you would see it
+  const cy = 150, size = prox ? .154 : 1, r = Math.max(prox ? 1 : 1.4, 70 * size / au), b = Math.min(1, 1 / Math.sqrt(au)) * .9 + .1;
+  const core = prox ? "#FF8A5C" : "#FFF4C8", halo = prox ? COL.red : COL.sun;
+  glow(x1, 300, cy, r * 2.6 + 10, halo, prox ? (.12 + .3 * b) : (.35 + .4 * b)); x1.fillStyle = core; x1.beginPath(); x1.arc(300, cy, r, 0, 7); x1.fill();
+  if (r < 4 && !(prox && u < .02)) { x1.strokeStyle = prox ? "rgba(255,170,140,.55)" : "rgba(255,246,218,.7)"; x1.lineWidth = 1.2; x1.beginPath(); x1.moveTo(288, cy); x1.lineTo(312, cy); x1.moveTo(300, cy - 12); x1.lineTo(300, cy + 12); x1.stroke(); }
+  if (prox && u < .02) { x1.strokeStyle = "rgba(156,192,176,.6)"; x1.setLineDash([4, 4]); x1.beginPath(); x1.arc(300, cy, 16, 0, 7); x1.stroke(); x1.setLineDash([]); tag(x1, "too dim to see without a telescope", 300, cy - 26, COL.muted, 12); }
+  tag(x1, prox ? "Proxima Centauri" : "the Sun", 300, cy + Math.max(r, 12) + 26, prox ? "#FF9A7A" : COL.sun, 15);
   // light travel time
   const mins = distLY * 525960;   // minutes in a year
   const t = mins < 120 ? Math.round(mins) + " minutes" : mins < 2880 ? (mins / 60).toFixed(0) + " hours" : mins < 525960 ? (mins / 1440).toFixed(0) + " days" : (distLY).toFixed(1) + " years";
@@ -202,12 +218,16 @@ function draw1(){
   x1.strokeStyle = "rgba(156,192,176,.3)"; x1.beginPath(); x1.moveTo(20, 292); x1.lineTo(580, 292); x1.stroke();
   tag(x1, "SIZE LINEUP", 24, 314, COL.muted, 12, "left");
   const base = 372;
-  glow(x1, 110, base, 26, COL.red, .5); x1.fillStyle = COL.red; x1.beginPath(); x1.arc(110, base, 9, 0, 7); x1.fill(); tag(x1, "red dwarf", 110, base + 38, COL.head, 13); tag(x1, "smaller, cooler", 110, base + 54, COL.muted, 12);
+  glow(x1, 110, base, 26, COL.red, .5); x1.fillStyle = COL.red; x1.beginPath(); x1.arc(110, base, 9, 0, 7); x1.fill(); tag(x1, "red dwarf", 110, base + 38, COL.head, 13); tag(x1, prox ? "like Proxima Centauri" : "smaller, cooler", 110, base + 54, prox ? "#FF9A7A" : COL.muted, 12);
+  if (prox) { x1.strokeStyle = "rgba(255,154,122,.8)"; x1.lineWidth = 1.5; x1.beginPath(); x1.arc(110, base, 17, 0, 7); x1.stroke(); }
   glow(x1, 245, base, 60, COL.sun, .45); x1.fillStyle = "#FFE48A"; x1.beginPath(); x1.arc(245, base, 30, 0, 7); x1.fill(); tag(x1, "the Sun", 245, base + 50, COL.sun, 13); tag(x1, "medium: a yellow dwarf", 245, base + 66, COL.muted, 12);
   x1.save(); x1.beginPath(); x1.rect(330, 300, 270, 160); x1.clip(); glow(x1, 620, base + 30, 280, "#FFB46B", .35); x1.fillStyle = "#FFB46B"; x1.beginPath(); x1.arc(640, base + 40, 200, 0, 7); x1.fill(); x1.restore();
   tag(x1, "a giant", 520, 372, "#3A2200", 15); tag(x1, "many times bigger", 520, 392, "#3A2200", 12);
-  $("r1").textContent = "Light from the Sun takes " + t + " to reach you";
-  const st = u < .02 ? "This is the Sun from Earth. It looks huge and bright because it is close: its light reaches us in about 8 minutes. About 109 Earths could line up across its face."
+  $("r1").textContent = "Light from " + (prox ? "Proxima Centauri" : "the Sun") + " takes " + t + " to reach you";
+  const st = prox ? (u < .02 ? "This is Proxima Centauri, the closest star to the Sun, 4.24 light-years away. It is a red dwarf, so small and dim that you need a telescope to see it. Its neighbors Alpha Centauri A and B are a little farther, 4.37 light-years, and from Earth they look like one bright star."
+      : u > .97 ? "Now Proxima Centauri is as close to us as the Sun. Even this close, it looks much smaller and dimmer than the Sun: it is less than one-sixth as wide and gives off less than 1% of the Sun's light. The Sun is a medium star. Proxima is a small one."
+      : "As you fly closer, Proxima Centauri grows from a faint point into a small red ball. It has not changed. It only looks bigger and brighter because you are closer.")
+    : u < .02 ? "This is the Sun from Earth. It looks huge and bright because it is close: its light reaches us in about 8 minutes. About 109 Earths could line up across its face."
     : u > .97 ? "Now the Sun is as far away as the next closest star, more than 4 light-years. It shrinks to a tiny point, just like the stars you see at night. The Sun is a star; it is just much closer to us."
     : "The farther away it is, the smaller and dimmer it looks, like a streetlight a mile away compared with one across the street. The Sun itself has not changed.";
   if ($("st1").textContent !== st) $("st1").textContent = st;
@@ -316,5 +336,6 @@ function draw4(t){
 function loop(t){ if (active === "t1") draw1(); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); else last4 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
+<script type="module" src="l5-3d.js"></script>
 </body>
 </html>
