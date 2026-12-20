@@ -12,7 +12,7 @@ if (webglOK()) start();
 function start(){
   window.T1_3D = true;
   $("h1").hidden = false;
-  $("m1").textContent = "Model: star positions, brightness and distances come from the HYG star catalog (from the Hipparcos and Gaia space telescopes), rounded; the lines are the standard figures used by Stellarium. Orion's far distances are scientists' estimates, and sources differ. Distances are shown to scale. Stars are drawn much bigger than real so you can see them.";
+  $("m1").textContent = "Figure drawings: Stellarium (Free Art License). Model: star positions, brightness and distances come from the HYG star catalog (from the Hipparcos and Gaia space telescopes), rounded; the lines are the standard figures used by Stellarium. Orion's far distances are scientists' estimates, and sources differ. Distances are shown to scale. Stars are drawn much bigger than real so you can see them.";
 
   // ---------- renderer, scene, camera ----------
   const renderer = new THREE.WebGLRenderer({antialias: true});
@@ -84,6 +84,12 @@ function start(){
   const nm = n => (typeof NAMES !== "undefined" && NAMES[n]) || n;   // display names come with the star data
   const COLS = {head:"#D9F2E6", muted:"#9CC0B0", near:"#FF8C42", far:"#FFD66B"};
 
+  // ---------- figure drawings ----------
+  const ARTD = typeof ART !== "undefined" ? ART : {}, texCache = {}, loader = new THREE.TextureLoader();
+  function artTex(file){ if (!texCache[file]) { texCache[file] = loader.load(file, () => { dirty = true; }); texCache[file].colorSpace = THREE.SRGBColorSpace; } return texCache[file]; }
+  const artBox = $("art1"), artOn = () => !artBox || artBox.checked;
+  if (artBox) { artBox.closest("label").hidden = false; artBox.addEventListener("change", () => { dirty = true; }); }
+
   // ---------- one pattern ----------
   let P = null;
   const pat = new THREE.Group(); scene.add(pat);
@@ -117,6 +123,21 @@ function start(){
       wide.scale.setScalar(.09 * k); g.add(wide, core); pat.add(g);
       const el = document.createElement("div"); el.className = "lab"; labels.appendChild(el); s.el = el; });
 
+    // the figure drawing (Stellarium, Free Art License), pinned to three real stars the way Stellarium does it:
+    // a linear map from image pixels (x, y, 1) to sky directions, solved from the three anchors
+    const art = ARTD[key]; let artMesh = null;
+    if (art) { const dirOf = (ra, dec) => { const v = vec(ra, dec); return new THREE.Vector3(-dot(v, east), dot(v, north), -dot(v, cc)); };
+      const X = new THREE.Matrix3(), A = new THREE.Matrix3(), [a1, a2, a3] = art.anchors, d1 = dirOf(a1[2], a1[3]), d2 = dirOf(a2[2], a2[3]), d3 = dirOf(a3[2], a3[3]);
+      X.set(d1.x, d2.x, d3.x, d1.y, d2.y, d3.y, d1.z, d2.z, d3.z); A.set(a1[0], a2[0], a3[0], a1[1], a2[1], a3[1], 1, 1, 1);
+      const M = X.multiply(A.invert()), N = 16, [iw, ih] = art.size, pos = [], uv = [], idx = [], D0 = dc;
+      for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const q = new THREE.Vector3(i / N * iw, j / N * ih, 1).applyMatrix3(M).normalize().multiplyScalar(D0);
+        pos.push(q.x, q.y, q.z); uv.push(i / N, 1 - j / N); }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c2 = a + N + 1, d = c2 + 1; idx.push(a, c2, b, b, c2, d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      const tex = artTex(art.file);
+      artMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tex, color: "#A9CCEA", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide}));
+      artMesh.renderOrder = -1; pat.add(artMesh); }
+
     // pattern lines
     const lp = []; f.lines.forEach(([a, b]) => { const A = stars.find(s => s.n === a).p, B = stars.find(s => s.n === b).p; lp.push(A.x, A.y, A.z, B.x, B.y, B.z); });
     const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
@@ -139,7 +160,7 @@ function start(){
 
     earth.scale.setScalar(dmax * .012);
     pinned.clear();
-    P = {f, key, stars, dmin, dmax, dc, ang, lat, near, far, sight, ruler, ticks, rulerLab, rulerY: ry, earthLab, step, lines};
+    P = {artMesh, f, key, stars, dmin, dmax, dc, ang, lat, near, far, sight, ruler, ticks, rulerLab, rulerY: ry, earthLab, step, lines};
     resize(); dirty = true;
   }
 
@@ -168,6 +189,7 @@ function start(){
     if (!P) return;
     const w = place();
     earth.visible = w > .04; P.earthLab.style.display = w > .25 ? "" : "none";
+    if (P.artMesh) { P.artMesh.material.opacity = artOn() ? .7 * (1 - smooth(w * 3.2)) : 0; P.artMesh.visible = P.artMesh.material.opacity > .003; }
     P.sight.material.opacity = .45 * Math.min(1, w * 2); P.ruler.material.opacity = .7 * smooth((w - .3) / .5);
     globe.rotation.y += .002;
     sunLight.position.copy(camera.position).add(new THREE.Vector3(P.dmax * .2, P.dmax * .3, 0));

@@ -14,6 +14,17 @@ Page: ch20-l4/preview-tab1-3d.html
 - Orion: simple lesson figure, 8 lines, all of them in the standard figure
 - Big Dipper: simple lesson figure, 7 lines, all of them in the standard figure
 - Sagittarius: Polis distance 3000 ly vs catalog none ly
+- Orion: drawing art/orion.png pinned to HIP 27913, 27366, 22449
+- Big Dipper: drawing art/ursa-major.png pinned to HIP 67301, 41704, 50372
+- Little Dipper: drawing art/ursa-minor.png pinned to HIP 11767, 59504, 79822
+- Cassiopeia: drawing art/cassiopeia.png pinned to HIP 8886, 3179, 746
+- Leo: drawing art/leo.png pinned to HIP 57632, 49669, 47908
+- Virgo: drawing art/virgo.png pinned to HIP 72220, 57380, 65474
+- Scorpius: drawing art/scorpius.png pinned to HIP 78820, 85927, 82729
+- Sagittarius: drawing art/sagittarius.png pinned to HIP 95168, 95294, 87072
+- Pegasus: drawing art/pegasus.png pinned to HIP 107315, 109410, 1067
+- Pisces: drawing art/pisces.png pinned to HIP 4889, 9487, 114971
+- Gemini: drawing art/gemini.png pinned to HIP 37740, 32362, 28734
 - Tab 4: Pisces placed at RA 0.8 h, real center 0.6 h (off 0.2 h)
 - Tab 4: Orion placed at RA 5.6 h, real center 5.6 h (off 0.0 h)
 - Tab 4: Gemini placed at RA 7.1 h, real center 7.0 h (off 0.1 h)

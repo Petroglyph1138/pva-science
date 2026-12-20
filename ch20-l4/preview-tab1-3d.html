@@ -117,6 +117,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
    <div class="hrow"><h2>Patterns, not neighbors</h2><button class="watch" data-video="patterns">Watch the video</button></div>
    <label>Pick a star pattern</label>
    <div class="seg" id="k1"><button aria-pressed="true" data-v="ori">Orion</button><button aria-pressed="false" data-v="dip">Big Dipper</button><button aria-pressed="false" data-v="ldip">Little Dipper</button><button aria-pressed="false" data-v="cas">Cassiopeia</button><button aria-pressed="false" data-v="leo">Leo</button><button aria-pressed="false" data-v="vir">Virgo</button><button aria-pressed="false" data-v="sco">Scorpius</button><button aria-pressed="false" data-v="sgr">Sagittarius</button><button aria-pressed="false" data-v="peg">Pegasus</button><button aria-pressed="false" data-v="psc">Pisces</button><button aria-pressed="false" data-v="gem">Gemini</button></div>
+   <label class="toggle" hidden><input type="checkbox" id="art1" checked> Show the figure drawing</label>
    <label for="s1">Walk around to the side</label>
    <input id="s1" type="range" min="0" max="90" value="0">
    <div class="scale"><span>seen from Earth</span><span>seen from the side</span></div>
@@ -368,6 +369,18 @@ const FIG = {
   peg:{"name": "Pegasus", "stars": ["Algenib", "Markab", "Scheat", "Matar", "Pi1Peg", "Sadalbari", "LamPeg", "IotPeg", "KapPeg", "XiPeg", "Homam", "Biham", "Enif", "Alpheratz"], "lines": [["Algenib", "Markab"], ["Scheat", "Matar"], ["Matar", "Pi1Peg"], ["Scheat", "Sadalbari"], ["Sadalbari", "LamPeg"], ["LamPeg", "IotPeg"], ["IotPeg", "KapPeg"], ["Markab", "XiPeg"], ["XiPeg", "Homam"], ["Homam", "Biham"], ["Biham", "Enif"], ["Alpheratz", "Scheat"], ["Alpheratz", "Algenib"], ["Scheat", "Markab"]]},
   psc:{"name": "Pisces", "stars": ["SigPsc", "PhiPsc", "UpsPsc", "Alpherg", "OmiPsc", "Alrescha", "XiPsc", "NuPsc", "MuPsc", "EpsPsc", "F62Psc", "F41Psc", "OmePsc", "IotPsc", "F19Psc", "LamPsc", "KapPsc", "GamPsc", "F7Psc", "ThePsc"], "lines": [["SigPsc", "PhiPsc"], ["SigPsc", "UpsPsc"], ["UpsPsc", "PhiPsc"], ["PhiPsc", "Alpherg"], ["Alpherg", "OmiPsc"], ["OmiPsc", "Alrescha"], ["Alrescha", "XiPsc"], ["XiPsc", "NuPsc"], ["NuPsc", "MuPsc"], ["MuPsc", "EpsPsc"], ["EpsPsc", "F62Psc"], ["F62Psc", "F41Psc"], ["F41Psc", "OmePsc"], ["OmePsc", "IotPsc"], ["IotPsc", "F19Psc"], ["F19Psc", "LamPsc"], ["LamPsc", "KapPsc"], ["KapPsc", "GamPsc"], ["GamPsc", "F7Psc"], ["F7Psc", "ThePsc"], ["ThePsc", "IotPsc"]]},
   gem:{"name": "Gemini", "stars": ["Alhena", "Mekbuda", "Wasat", "LamGem", "Alzirr", "UpsGem", "KapGem", "Pollux", "IotGem", "TauGem", "Castor", "TheGem", "Mebsuta", "NuGem", "Tejat", "Propus", "F1Gem"], "lines": [["Alhena", "Mekbuda"], ["Mekbuda", "Wasat"], ["Wasat", "LamGem"], ["LamGem", "Alzirr"], ["Wasat", "UpsGem"], ["UpsGem", "KapGem"], ["UpsGem", "Pollux"], ["UpsGem", "IotGem"], ["IotGem", "TauGem"], ["TauGem", "Castor"], ["TauGem", "TheGem"], ["TauGem", "Mebsuta"], ["Mebsuta", "NuGem"], ["Mebsuta", "Tejat"], ["Tejat", "Propus"], ["Propus", "F1Gem"]]}};
+const ART = {
+  ori:{"file": "art/orion.png", "size": [512, 512], "anchors": [[59, 11, 5.90639, 20.2762], [329, 477, 5.79594, -9.6696], [421, 91, 4.83067, 6.9613]]},
+  dip:{"file": "art/ursa-major.png", "size": [512, 512], "anchors": [[26, 75, 13.79235, 49.3133], [452, 272, 8.50443, 60.7182], [258, 394, 10.28495, 42.9144]]},
+  ldip:{"file": "art/ursa-minor.png", "size": [256, 256], "anchors": [[15, 20, 2.52975, 89.2641], [193, 51, 12.20331, 77.6162], [93, 209, 16.29179, 75.7553]]},
+  cas:{"file": "art/cassiopeia.png", "size": [512, 512], "anchors": [[390, 336, 1.90658, 63.6701], [163, 156, 0.67512, 56.5373], [73, 243, 0.15289, 59.1498]]},
+  leo:{"file": "art/leo.png", "size": [512, 512], "anchors": [[69, 411, 11.81766, 14.5721], [383, 186, 10.13953, 11.9672], [321, 32, 9.76419, 23.7743]]},
+  vir:{"file": "art/virgo.png", "size": [512, 512], "anchors": [[65, 389, 14.77081, 1.8929], [454, 57, 11.76432, 6.5294], [338, 382, 13.41988, -11.1613]]},
+  sco:{"file": "art/scorpius.png", "size": [512, 512], "anchors": [[447, 29, 16.09062, -19.8055], [62, 365, 17.56014, -37.1038], [217, 462, 16.90973, -42.3613]]},
+  sgr:{"file": "art/sagittarius.png", "size": [512, 512], "anchors": [[96, 82, 19.36121, -17.8472], [307, 492, 19.38698, -44.7998], [506, 100, 17.79267, -27.8308]]},
+  peg:{"file": "art/pegasus.png", "size": [512, 512], "anchors": [[164, 41, 21.73643, 9.875], [47, 283, 22.16646, 33.1782], [409, 349, 0.2206, 15.1836]]},
+  psc:{"file": "art/pisces.png", "size": [512, 512], "anchors": [[24, 104, 1.04697, 31.8043], [111, 489, 2.03412, 2.7638], [481, 155, 23.28609, 3.2823]]},
+  gem:{"file": "art/gemini.png", "size": [256, 256], "anchors": [[14, 81, 7.74079, 24.398], [117, 252, 6.75482, 12.8956], [249, 165, 6.06867, 23.2633]]}};
 // @@STARDATA-END
 function vec(ra, dec){ const a = ra * 15 * D2R, d = dec * D2R; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; }
 

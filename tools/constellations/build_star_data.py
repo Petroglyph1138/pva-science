@@ -35,7 +35,10 @@ KEEP_HIP = {"Meissa":26207,"Betelgeuse":27989,"Bellatrix":25336,"Mintaka":25930,
             "Dubhe":54061,"Merak":53910,"Phecda":58001,"Megrez":59774,"Alioth":62956,"Mizar":65378,"Alkaid":67301}
 
 stel = {c["id"].split()[-1]: c for c in json.load(open(stel_path))["constellations"]}
+ARTCON = {"ori":"Ori", "dip":"UMa", "ldip":"UMi", "cas":"Cas", "leo":"Leo", "vir":"Vir", "sco":"Sco", "sgr":"Sgr", "peg":"Peg", "psc":"Psc", "gem":"Gem"}
+ARTCON = {"ori":"Ori", "dip":"UMa", "ldip":"UMi", "cas":"Cas", "leo":"Leo", "vir":"Vir", "sco":"Sco", "sgr":"Sgr", "peg":"Peg", "psc":"Psc", "gem":"Gem"}
 need = set(KEEP_HIP.values())
+for ab in ARTCON.values(): need |= set(a["hip"] for a in stel[ab]["image"]["anchors"])
 for k, ab in STEL.items():
     for l in stel[ab]["lines"]: need |= set(l)
 hyg = {}
@@ -102,11 +105,18 @@ for k, (ra, de) in oldS.items():
     if k not in S:
         m = re.search(r"\b" + k + r":\[([^\]]*)\]", old.group(0)); vals = [float(x) for x in m.group(1).split(",")]
         S[k] = vals; NAMES[k] = k
+# figure drawings (Stellarium, Free Art License): each pinned to three real stars [pixel x, pixel y, RA h, Dec deg]
+ART = {}
+for k, ab in ARTCON.items():
+    im = stel[ab]["image"]
+    ART[k] = {"file": "art/" + im["file"].split("/")[-1], "size": im["size"],
+              "anchors": [[a["pos"][0], a["pos"][1], round(float(hyg[a["hip"]]["ra"]), 5), round(float(hyg[a["hip"]]["dec"]), 4)] for a in im["anchors"]]}
 js = ["// @@STARDATA-BEGIN (made by tools/constellations/build_star_data.py from the HYG v4.1 catalog and Stellarium's modern figures; check with verify_star_data.js)",
       "// RA (hours), Dec (degrees), magnitude, distance (light-years, rounded)",
       "const S = {" + ",\n  ".join("%s:%s" % (k, json.dumps(v)) for k, v in S.items()) + "};",
       "const NAMES = " + json.dumps(NAMES, ensure_ascii=False) + ";",
       "const FIG = {\n  " + ",\n  ".join("%s:%s" % (k, json.dumps(v)) for k, v in FIG.items()) + "};",
+      "const ART = {\n  " + ",\n  ".join("%s:%s" % (k, json.dumps(v)) for k, v in ART.items()) + "};",
       "// @@STARDATA-END"]
 page = page[:old.start()] + "\n".join(js) + page[old.end():]
 open(page_path, "w").write(page)

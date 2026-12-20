@@ -40,6 +40,16 @@ for (const [k, f] of Object.entries(FIG)) {
   if (!SIMPLE.has(k)) stel[ABBR[k]].forEach(p => { for (let i = 1; i < p.length; i++) { const e = p[i - 1] + "-" + p[i], e2 = p[i] + "-" + p[i - 1]; if (!ours.has(e) && !ours.has(e2)) fails.push(`${f.name}: standard line HIP ${p[i - 1]} to HIP ${p[i]} is missing`); } });
   else notes.push(`${f.name}: simple lesson figure, ${f.lines.length} lines, all of them in the standard figure`);
 }
+// figure drawings: each anchor must be the real star, and the image file must exist
+const path = require("path"), ART = ctx.ART || {}, hipStel = {}; JSON.parse(fs.readFileSync(stelPath, "utf8")).constellations.forEach(c => hipStel[c.id.split(" ").pop()] = c.image);
+for (const [k, a] of Object.entries(ART)) { const im = hipStel[ABBR[k]];
+  if (!fs.existsSync(path.join(path.dirname(page), a.file))) fails.push(`${FIG[k].name}: drawing file ${a.file} is missing`);
+  if (JSON.stringify(a.size) !== JSON.stringify(im.size)) fails.push(`${FIG[k].name}: drawing size does not match Stellarium`);
+  a.anchors.forEach((an, i) => { const want = im.anchors[i], c = cat.find(q => q.hip === want.hip);
+    if (an[0] !== want.pos[0] || an[1] !== want.pos[1]) fails.push(`${FIG[k].name}: drawing anchor ${i + 1} pixel does not match Stellarium`);
+    const off = sep(an[2], an[3], c.ra, c.dec); if (off > .05) fails.push(`${FIG[k].name}: drawing anchor ${i + 1} is ${off.toFixed(2)}° from HIP ${want.hip}`); });
+  notes.push(`${FIG[k].name}: drawing ${a.file} pinned to HIP ${im.anchors.map(q => q.hip).join(", ")}`); }
+Object.keys(FIG).forEach(k => { if (!ART[k]) notes.push(`${FIG[k].name}: no drawing`); });
 // Tab 4 ring positions
 CON.forEach(([n, ra]) => { const f = FIG[CONKEY[n]]; let x = 0, y = 0; f.stars.forEach(s => { x += Math.cos(S[s][0] * 15 * D); y += Math.sin(S[s][0] * 15 * D); });
   const c = ((Math.atan2(y, x) / D / 15) + 24) % 24, off = Math.abs(((ra - c) % 24 + 36) % 24 - 12);
