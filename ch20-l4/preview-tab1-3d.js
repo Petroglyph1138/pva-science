@@ -12,7 +12,7 @@ if (webglOK()) start();
 function start(){
   window.T1_3D = true;
   $("h1").hidden = false;
-  $("m1").textContent = "Model: star positions are real; distances are scientists' estimates, rounded (sources differ, especially for Orion). Distances are shown to scale. Stars are drawn much bigger than real so you can see them.";
+  $("m1").textContent = "Model: star positions, brightness and distances come from the HYG star catalog (from the Hipparcos and Gaia space telescopes), rounded; the lines are the standard figures used by Stellarium. Orion's far distances are scientists' estimates, and sources differ. Distances are shown to scale. Stars are drawn much bigger than real so you can see them.";
 
   // ---------- renderer, scene, camera ----------
   const renderer = new THREE.WebGLRenderer({antialias: true});
@@ -81,12 +81,7 @@ function start(){
     Sargas:"#FFF1D0", EpsSco:"#FFCF95", Zet2Sco:"#FFCF95", KapSco:"#C6D8FF", Mu1Sco:"#C6D8FF", Iot1Sco:"#FFF6E0", KausAustralis:"#C6D8FF", Nunki:"#C2D4FF", KausMedia:"#FFC98A",
     KausBorealis:"#FFCF95", Alnasl:"#FFCF95", Tejat:"#FFA878", Propus:"#FFA878", Mebsuta:"#FFE2A8", Mekbuda:"#FFE8B8", Minelauva:"#FFA878", Vindemiatrix:"#FFE2A8",
     Alpherg:"#FFE2A8", GamPsc:"#FFE2A8", Alrescha:"#EEF3FF"};
-  // friendly names for stars that are known by a Greek letter
-  const NAME = {EtaLeo:"Eta Leo", PiSco:"Pi Sco", TauSco:"Tau Sco", EpsSco:"Larawag", Mu1Sco:"Mu Sco", Zet2Sco:"Zeta Sco", EtaSco:"Eta Sco", Iot1Sco:"Iota Sco", KapSco:"Girtab",
-    epsUMi:"Epsilon UMi", zetUMi:"Zeta UMi", etaUMi:"Eta UMi", GamCas:"Gamma Cas", IotGem:"Iota Gem", TauGem:"Tau Gem", IotVir:"Syrma",
-    KausAustralis:"Kaus Australis", KausMedia:"Kaus Media", KausBorealis:"Kaus Borealis", PhiSgr:"Phi Sgr", TauSgr:"Tau Sgr",
-    GamPsc:"Gamma Psc", OmePsc:"Omega Psc", IotPsc:"Iota Psc", ThePsc:"Theta Psc", KapPsc:"Kappa Psc", LamPsc:"Lambda Psc", EpsPsc:"Epsilon Psc", DelPsc:"Delta Psc", NuPsc:"Nu Psc", OmiPsc:"Omicron Psc"};
-  const nm = n => NAME[n] || n;
+  const nm = n => (typeof NAMES !== "undefined" && NAMES[n]) || n;   // display names come with the star data
   const COLS = {head:"#D9F2E6", muted:"#9CC0B0", near:"#FF8C42", far:"#FFD66B"};
 
   // ---------- one pattern ----------

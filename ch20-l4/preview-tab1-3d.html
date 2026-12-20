@@ -215,42 +215,160 @@ function glow(ctx, x, y, r, color, a){ const g = ctx.createRadialGradient(x, y, 
 function star(ctx, x, y, mag, col, al){ al = al === undefined ? 1 : al; const r = Math.max(1.2, 4.2 - mag * 1.05); glow(ctx, x, y, r * 4, col || "#FFF6DA", .55 * al); ctx.globalAlpha = al; ctx.fillStyle = col || "#FFFFFF"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
 function tag(ctx, txt, x, y, col, size, align){ ctx.font = "bold " + (size || 14) + "px " + F; ctx.textAlign = align || "center"; ctx.fillStyle = col || COL.head; ctx.fillText(txt, x, y); }
 const D2R = Math.PI / 180;
-// ---- real star data: RA (hours), Dec (degrees), magnitude, distance (light-years, rounded estimates)
-const S = {
-  Betelgeuse:[5.919, 7.407, .5, 550], Bellatrix:[5.419, 6.350, 1.6, 250], Rigel:[5.242, -8.202, .1, 860], Saiph:[5.796, -9.670, 2.1, 650],
-  Alnitak:[5.679, -1.943, 1.8, 1260], Alnilam:[5.603, -1.202, 1.7, 1340], Mintaka:[5.533, -.299, 2.2, 1200], Meissa:[5.585, 9.934, 3.3, 1320],
-  Dubhe:[11.062, 61.751, 1.8, 124], Merak:[11.031, 56.383, 2.4, 79], Phecda:[11.897, 53.695, 2.4, 84], Megrez:[12.257, 57.033, 3.3, 81],
-  Alioth:[12.900, 55.960, 1.8, 81], Mizar:[13.399, 54.925, 2.1, 78], Alkaid:[13.792, 49.313, 1.9, 104],
-  Polaris:[2.530, 89.264, 2.0, 430], Yildun:[17.537, 86.586, 4.4, 170], epsUMi:[16.766, 82.037, 4.2, 350], zetUMi:[15.734, 77.795, 4.3, 370], etaUMi:[16.292, 75.755, 5.0, 97],
-  Pherkad:[15.345, 71.834, 3.0, 490], Kochab:[14.845, 74.156, 2.1, 130],
-  Regulus:[10.139, 11.967, 1.4, 79], EtaLeo:[10.122, 16.763, 3.5, 1270], Algieba:[10.333, 19.842, 2.0, 130], Adhafera:[10.278, 23.417, 3.4, 270], Rasalas:[9.879, 26.007, 3.9, 120],
-  Zosma:[11.235, 20.524, 2.6, 58], Denebola:[11.818, 14.572, 2.1, 36], Chertan:[11.237, 15.430, 3.3, 165],
-  Acrab:[16.091, -19.806, 2.6, 400], Dschubba:[16.006, -22.622, 2.3, 490], PiSco:[15.981, -26.114, 2.9, 590], Antares:[16.490, -26.432, 1.0, 550], TauSco:[16.598, -28.216, 2.8, 470],
-  EpsSco:[16.836, -34.293, 2.3, 64], Mu1Sco:[16.864, -38.048, 3.0, 500], Zet2Sco:[16.910, -42.362, 3.6, 130], EtaSco:[17.203, -43.239, 3.3, 73], Sargas:[17.622, -42.998, 1.9, 300],
-  Iot1Sco:[17.793, -40.127, 3.0, 1800], KapSco:[17.708, -39.030, 2.4, 480], Shaula:[17.560, -37.104, 1.6, 570], Lesath:[17.512, -37.296, 2.7, 580],
-  Markab:[23.079, 15.205, 2.5, 130], Scheat:[23.063, 28.083, 2.4, 200], Algenib:[.220, 15.184, 2.8, 390], Alpheratz:[.140, 29.091, 2.1, 97], Enif:[21.736, 9.875, 2.4, 690], Homam:[22.691, 10.831, 3.4, 200], Biham:[22.170, 6.198, 3.5, 92],
-  Caph:[.153, 59.150, 2.3, 55], Schedar:[.675, 56.537, 2.2, 230], GamCas:[.945, 60.717, 2.2, 550], Ruchbah:[1.430, 60.235, 2.7, 99], Segin:[1.907, 63.670, 3.4, 410],
-  Castor:[7.577, 31.888, 1.6, 51], Pollux:[7.755, 28.026, 1.1, 34], Alhena:[6.629, 16.399, 1.9, 109], Mebsuta:[6.732, 25.131, 3.0, 840], Tejat:[6.383, 22.514, 2.9, 230],
-  Propus:[6.248, 22.507, 3.3, 700], Wasat:[7.335, 21.982, 3.5, 60], Mekbuda:[7.068, 20.570, 3.9, 1200], IotGem:[7.429, 27.798, 3.8, 120], TauGem:[7.186, 30.245, 4.4, 300],
-  Spica:[13.420, -11.161, 1.0, 250], Porrima:[12.694, -1.449, 2.7, 38], Vindemiatrix:[13.036, 10.959, 2.8, 110], Minelauva:[12.927, 3.397, 3.4, 200], Zavijava:[11.845, 1.765, 3.6, 36],
-  Zaniah:[12.332, -.667, 3.9, 260], Heze:[13.578, -.596, 3.4, 74], IotVir:[14.267, -6.000, 4.1, 70],
-  KausAustralis:[18.403, -34.385, 1.8, 140], Nunki:[18.921, -26.297, 2.0, 230], Ascella:[19.044, -29.880, 2.6, 88], KausMedia:[18.350, -29.828, 2.7, 350], KausBorealis:[18.466, -25.422, 2.8, 78],
-  Alnasl:[18.097, -30.424, 3.0, 97], PhiSgr:[18.761, -26.991, 3.2, 230], TauSgr:[19.116, -27.671, 3.3, 120],
-  Alrescha:[2.034, 2.764, 3.8, 150], Alpherg:[1.525, 15.346, 3.6, 350], GamPsc:[23.286, 3.282, 3.7, 135], OmePsc:[23.989, 6.863, 4.0, 106], IotPsc:[23.666, 5.626, 4.1, 45],
-  ThePsc:[23.466, 6.379, 4.3, 160], KapPsc:[23.449, 1.256, 4.9, 160], LamPsc:[23.700, 1.780, 4.5, 105], EpsPsc:[1.049, 7.890, 4.3, 190], DelPsc:[.811, 7.585, 4.4, 300],
-  NuPsc:[1.691, 5.488, 4.4, 360], OmiPsc:[1.757, 9.158, 4.3, 280]};
+// @@STARDATA-BEGIN (made by tools/constellations/build_star_data.py from the HYG v4.1 catalog and Stellarium's modern figures; check with verify_star_data.js)
+// RA (hours), Dec (degrees), magnitude, distance (light-years, rounded)
+const S = {Meissa:[5.5856, 9.934, 3.39, 1320],
+  Betelgeuse:[5.9195, 7.407, 0.45, 550],
+  Bellatrix:[5.4189, 6.35, 1.64, 250],
+  Mintaka:[5.5334, -0.299, 2.25, 1200],
+  Alnilam:[5.6036, -1.202, 1.69, 1340],
+  Alnitak:[5.6793, -1.943, 1.74, 1260],
+  Saiph:[5.7959, -9.67, 2.07, 650],
+  Rigel:[5.2423, -8.202, 0.18, 860],
+  Dubhe:[11.0622, 61.751, 1.81, 124],
+  Merak:[11.0307, 56.382, 2.34, 79],
+  Phecda:[11.8972, 53.695, 2.41, 84],
+  Megrez:[12.2571, 57.033, 3.32, 81],
+  Alioth:[12.9005, 55.96, 1.76, 81],
+  Mizar:[13.3987, 54.925, 2.23, 78],
+  Alkaid:[13.7924, 49.313, 1.85, 104],
+  Polaris:[2.5297, 89.264, 1.97, 430],
+  Yildun:[17.5369, 86.586, 4.35, 170],
+  epsUMi:[16.7662, 82.037, 4.21, 300],
+  zetUMi:[15.7343, 77.794, 4.29, 370],
+  etaUMi:[16.2918, 75.755, 4.95, 97],
+  Pherkad:[15.3455, 71.834, 3.0, 490],
+  Kochab:[14.8451, 74.156, 2.07, 130],
+  Segin:[1.9066, 63.67, 3.35, 410],
+  Ruchbah:[1.4302, 60.235, 2.66, 99],
+  GamCas:[0.9451, 60.717, 2.15, 550],
+  Schedar:[0.6751, 56.537, 2.24, 230],
+  Caph:[0.1529, 59.15, 2.28, 55],
+  Denebola:[11.8177, 14.572, 2.14, 36],
+  Chertan:[11.2373, 15.43, 3.33, 170],
+  Regulus:[10.1395, 11.967, 1.36, 79],
+  EtaLeo:[10.1222, 16.763, 3.48, 1300],
+  Algieba:[10.3329, 19.841, 2.01, 130],
+  Zosma:[11.2351, 20.524, 2.56, 58],
+  Adhafera:[10.2782, 23.417, 3.43, 270],
+  Rasalas:[9.8794, 26.007, 3.88, 120],
+  RasElasedAustralis:[9.7642, 23.774, 2.97, 250],
+  NuVir:[11.7643, 6.529, 4.04, 290],
+  Zaniah:[12.3318, -0.667, 3.89, 270],
+  Porrima:[12.6943, -1.449, 2.74, 38],
+  Spica:[13.4199, -11.161, 0.98, 250],
+  Kang:[14.2149, -10.274, 4.18, 250],
+  IotVir:[14.2669, -6.001, 4.07, 73],
+  MuVir:[14.7177, -5.658, 3.87, 60],
+  Heze:[13.5782, -0.596, 3.38, 74],
+  TauVir:[14.0274, 1.545, 4.23, 220],
+  F109Vir:[14.7708, 1.893, 3.73, 130],
+  Minelauva:[12.9267, 3.397, 3.39, 200],
+  Vindemiatrix:[13.0363, 10.959, 2.85, 110],
+  Shaula:[17.5601, -37.104, 1.62, 570],
+  KapSco:[17.7081, -39.03, 2.39, 480],
+  Iot1Sco:[17.7931, -40.127, 2.99, 1900],
+  Sargas:[17.622, -42.998, 1.86, 300],
+  EtaSco:[17.2026, -43.239, 3.32, 73],
+  Zet1Sco:[16.8999, -42.362, 4.7, 2600],
+  Mu1Sco:[16.8645, -38.047, 3.0, 500],
+  EpsSco:[16.8361, -34.293, 2.29, 64],
+  TauSco:[16.598, -28.216, 2.82, 470],
+  Antares:[16.4901, -26.432, 1.06, 550],
+  Dschubba:[16.0056, -22.622, 2.29, 490],
+  PiSco:[15.9809, -26.114, 2.89, 590],
+  Acrab:[16.0906, -19.805, 2.56, 400],
+  KausMedia:[18.3499, -29.828, 2.72, 350],
+  KausBorealis:[18.4662, -25.422, 2.82, 78],
+  EtaSgr:[18.2938, -36.762, 3.1, 150],
+  KausAustralis:[18.4029, -34.385, 1.79, 140],
+  Alnasl:[18.0968, -30.424, 2.98, 97],
+  F3Sgr:[17.7927, -27.831, 4.53, 990],
+  Ascella:[19.0435, -29.88, 2.6, 88],
+  PhiSgr:[18.7609, -26.991, 3.17, 240],
+  Polis:[18.2294, -21.059, 3.84, 3000],
+  TauSgr:[19.1157, -27.67, 3.32, 120],
+  Nunki:[18.9211, -26.297, 2.05, 230],
+  Xi2Sgr:[18.9622, -21.107, 3.52, 370],
+  OmiSgr:[19.0781, -21.741, 3.76, 140],
+  Albaldah:[19.1627, -21.024, 2.88, 510],
+  F43Sgr:[19.2939, -18.953, 4.88, 480],
+  Rho1Sgr:[19.3612, -17.847, 3.92, 130],
+  F51Sgr:[19.6005, -24.719, 5.64, 290],
+  F62Sgr:[20.0443, -27.71, 4.43, 450],
+  The1Sgr:[19.9956, -35.276, 4.37, 520],
+  IotSgr:[19.921, -41.868, 4.12, 180],
+  Rukbat:[19.3981, -40.616, 3.96, 180],
+  ArkabPosterior:[19.387, -44.8, 4.27, 130],
+  Algenib:[0.2206, 15.184, 2.83, 390],
+  Markab:[23.0793, 15.205, 2.49, 130],
+  Scheat:[23.0629, 28.083, 2.44, 200],
+  Matar:[22.7167, 30.221, 2.93, 210],
+  Pi1Peg:[22.1538, 33.172, 5.58, 290],
+  Sadalbari:[22.8334, 24.602, 3.51, 110],
+  LamPeg:[22.7755, 23.566, 3.97, 370],
+  IotPeg:[22.1168, 25.345, 3.77, 38],
+  KapPeg:[21.7441, 25.645, 4.14, 110],
+  XiPeg:[22.7782, 12.173, 4.2, 53],
+  Homam:[22.691, 10.831, 3.41, 200],
+  Biham:[22.17, 6.198, 3.52, 92],
+  Enif:[21.7364, 9.875, 2.38, 690],
+  Alpheratz:[0.1398, 29.09, 2.07, 97],
+  SigPsc:[1.047, 31.804, 5.5, 430],
+  PhiPsc:[1.2292, 24.584, 4.67, 450],
+  UpsPsc:[1.3244, 27.264, 4.74, 310],
+  Alpherg:[1.5247, 15.346, 3.62, 350],
+  OmiPsc:[1.7566, 9.158, 4.26, 280],
+  Alrescha:[2.0341, 2.764, 3.82, 150],
+  XiPsc:[1.8926, 3.188, 4.61, 180],
+  NuPsc:[1.6905, 5.488, 4.45, 360],
+  MuPsc:[1.5031, 6.144, 4.84, 300],
+  EpsPsc:[1.0491, 7.89, 4.27, 180],
+  F62Psc:[0.8048, 7.3, 5.92, 580],
+  F41Psc:[0.3433, 8.19, 5.38, 410],
+  OmePsc:[23.9885, 6.863, 4.03, 100],
+  IotPsc:[23.6658, 5.626, 4.13, 45],
+  F19Psc:[23.7732, 3.487, 4.95, 900],
+  LamPsc:[23.7008, 1.78, 4.49, 110],
+  KapPsc:[23.4489, 1.256, 4.95, 150],
+  GamPsc:[23.2861, 3.282, 3.7, 140],
+  F7Psc:[23.3391, 5.381, 5.05, 430],
+  ThePsc:[23.4661, 6.379, 4.27, 150],
+  Alhena:[6.6285, 16.399, 1.93, 110],
+  Mekbuda:[7.0685, 20.57, 4.01, 1400],
+  Wasat:[7.3354, 21.982, 3.5, 60],
+  LamGem:[7.3015, 16.54, 3.58, 100],
+  Alzirr:[6.7548, 12.896, 3.35, 59],
+  UpsGem:[7.5987, 26.896, 4.06, 270],
+  KapGem:[7.7408, 24.398, 3.57, 140],
+  Pollux:[7.7553, 28.026, 1.16, 34],
+  IotGem:[7.4288, 27.798, 3.78, 120],
+  TauGem:[7.1857, 30.245, 4.41, 320],
+  Castor:[7.5766, 31.888, 1.58, 51],
+  TheGem:[6.8798, 33.961, 3.6, 190],
+  Mebsuta:[6.7322, 25.131, 3.06, 840],
+  NuGem:[6.4827, 20.212, 4.13, 540],
+  Tejat:[6.3827, 22.514, 2.87, 230],
+  Propus:[6.248, 22.507, 3.31, 380],
+  F1Gem:[6.0687, 23.263, 4.16, 160],
+  Zet2Sco:[16.91, -42.362, 3.6, 130.0],
+  Lesath:[17.512, -37.296, 2.7, 580.0],
+  Zavijava:[11.845, 1.765, 3.6, 36.0],
+  DelPsc:[0.811, 7.585, 4.4, 300.0]};
+const NAMES = {"Meissa": "Meissa", "Betelgeuse": "Betelgeuse", "Bellatrix": "Bellatrix", "Mintaka": "Mintaka", "Alnilam": "Alnilam", "Alnitak": "Alnitak", "Saiph": "Saiph", "Rigel": "Rigel", "Dubhe": "Dubhe", "Merak": "Merak", "Phecda": "Phecda", "Megrez": "Megrez", "Alioth": "Alioth", "Mizar": "Mizar", "Alkaid": "Alkaid", "Polaris": "Polaris", "Yildun": "Yildun", "epsUMi": "Epsilon UMi", "zetUMi": "Zeta UMi", "etaUMi": "Eta UMi", "Pherkad": "Pherkad", "Kochab": "Kochab", "Segin": "Segin", "Ruchbah": "Ruchbah", "GamCas": "Cih", "Schedar": "Schedar", "Caph": "Caph", "Denebola": "Denebola", "Chertan": "Chertan", "Regulus": "Regulus", "EtaLeo": "Eta Leo", "Algieba": "Algieba", "Zosma": "Zosma", "Adhafera": "Adhafera", "Rasalas": "Rasalas", "RasElasedAustralis": "Ras Elased Australis", "NuVir": "Nu Vir", "Zaniah": "Zaniah", "Porrima": "Porrima", "Spica": "Spica", "Kang": "Kang", "IotVir": "Syrma", "MuVir": "Mu Vir", "Heze": "Heze", "TauVir": "Tau Vir", "F109Vir": "109 Vir", "Minelauva": "Minelauva", "Vindemiatrix": "Vindemiatrix", "Shaula": "Shaula", "KapSco": "Kappa Sco", "Iot1Sco": "Iota Sco", "Sargas": "Sargas", "EtaSco": "Eta Sco", "Zet1Sco": "Zeta Sco", "Mu1Sco": "Xamidimura", "EpsSco": "Larawag", "TauSco": "Paikauhale", "Antares": "Antares", "Dschubba": "Dschubba", "PiSco": "Fang", "Acrab": "Acrab", "KausMedia": "Kaus Media", "KausBorealis": "Kaus Borealis", "EtaSgr": "Eta Sgr", "KausAustralis": "Kaus Australis", "Alnasl": "Alnasl", "F3Sgr": "3 Sgr", "Ascella": "Ascella", "PhiSgr": "Phi Sgr", "Polis": "Polis", "TauSgr": "Tau Sgr", "Nunki": "Nunki", "Xi2Sgr": "Xi Sgr", "OmiSgr": "Omicron Sgr", "Albaldah": "Albaldah", "F43Sgr": "43 Sgr", "Rho1Sgr": "Rho Sgr", "F51Sgr": "51 Sgr", "F62Sgr": "62 Sgr", "The1Sgr": "Theta Sgr", "IotSgr": "Iota Sgr", "Rukbat": "Rukbat", "ArkabPosterior": "Arkab Posterior", "Algenib": "Algenib", "Markab": "Markab", "Scheat": "Scheat", "Matar": "Matar", "Pi1Peg": "Pi Peg", "Sadalbari": "Sadalbari", "LamPeg": "Lambda Peg", "IotPeg": "Iota Peg", "KapPeg": "Kappa Peg", "XiPeg": "Xi Peg", "Homam": "Homam", "Biham": "Biham", "Enif": "Enif", "Alpheratz": "Alpheratz", "SigPsc": "Sigma Psc", "PhiPsc": "Phi Psc", "UpsPsc": "Upsilon Psc", "Alpherg": "Alpherg", "OmiPsc": "Torcular", "Alrescha": "Alrescha", "XiPsc": "Xi Psc", "NuPsc": "Nu Psc", "MuPsc": "Mu Psc", "EpsPsc": "Epsilon Psc", "F62Psc": "62 Psc", "F41Psc": "41 Psc", "OmePsc": "Omega Psc", "IotPsc": "Iota Psc", "F19Psc": "19 Psc", "LamPsc": "Lambda Psc", "KapPsc": "Kappa Psc", "GamPsc": "Gamma Psc", "F7Psc": "7 Psc", "ThePsc": "Theta Psc", "Alhena": "Alhena", "Mekbuda": "Mekbuda", "Wasat": "Wasat", "LamGem": "Lambda Gem", "Alzirr": "Alzirr", "UpsGem": "Upsilon Gem", "KapGem": "Kappa Gem", "Pollux": "Pollux", "IotGem": "Iota Gem", "TauGem": "Tau Gem", "Castor": "Castor", "TheGem": "Theta Gem", "Mebsuta": "Mebsuta", "NuGem": "Nu Gem", "Tejat": "Tejat", "Propus": "Propus", "F1Gem": "1 Gem", "Zet2Sco": "Zet2Sco", "Lesath": "Lesath", "Zavijava": "Zavijava", "DelPsc": "DelPsc"};
 const FIG = {
-  ori:{name:"Orion", stars:["Meissa","Betelgeuse","Bellatrix","Mintaka","Alnilam","Alnitak","Saiph","Rigel"], lines:[["Meissa","Betelgeuse"],["Meissa","Bellatrix"],["Betelgeuse","Alnitak"],["Bellatrix","Mintaka"],["Mintaka","Alnilam"],["Alnilam","Alnitak"],["Alnitak","Saiph"],["Mintaka","Rigel"]]},
-  dip:{name:"Big Dipper", stars:["Dubhe","Merak","Phecda","Megrez","Alioth","Mizar","Alkaid"], lines:[["Alkaid","Mizar"],["Mizar","Alioth"],["Alioth","Megrez"],["Megrez","Dubhe"],["Dubhe","Merak"],["Merak","Phecda"],["Phecda","Megrez"]]},
-  ldip:{name:"Little Dipper", stars:["Polaris","Yildun","epsUMi","zetUMi","etaUMi","Pherkad","Kochab"], lines:[["Polaris","Yildun"],["Yildun","epsUMi"],["epsUMi","zetUMi"],["zetUMi","Kochab"],["Kochab","Pherkad"],["Pherkad","etaUMi"],["etaUMi","zetUMi"]]},
-  leo:{name:"Leo", stars:["Regulus","EtaLeo","Algieba","Adhafera","Rasalas","Zosma","Denebola","Chertan"], lines:[["Regulus","EtaLeo"],["EtaLeo","Algieba"],["Algieba","Adhafera"],["Adhafera","Rasalas"],["Algieba","Zosma"],["Zosma","Denebola"],["Denebola","Chertan"],["Chertan","Regulus"]]},
-  sco:{name:"Scorpius", stars:["Acrab","Dschubba","PiSco","Antares","TauSco","EpsSco","Mu1Sco","Zet2Sco","EtaSco","Sargas","Iot1Sco","KapSco","Shaula","Lesath"], lines:[["Acrab","Dschubba"],["Dschubba","PiSco"],["Dschubba","Antares"],["Antares","TauSco"],["TauSco","EpsSco"],["EpsSco","Mu1Sco"],["Mu1Sco","Zet2Sco"],["Zet2Sco","EtaSco"],["EtaSco","Sargas"],["Sargas","Iot1Sco"],["Iot1Sco","KapSco"],["KapSco","Shaula"],["Shaula","Lesath"]]},
-  peg:{name:"Pegasus", stars:["Markab","Scheat","Alpheratz","Algenib","Homam","Biham","Enif"], lines:[["Markab","Scheat"],["Scheat","Alpheratz"],["Alpheratz","Algenib"],["Algenib","Markab"],["Markab","Homam"],["Homam","Biham"],["Biham","Enif"]]},
-  cas:{name:"Cassiopeia", stars:["Caph","Schedar","GamCas","Ruchbah","Segin"], lines:[["Caph","Schedar"],["Schedar","GamCas"],["GamCas","Ruchbah"],["Ruchbah","Segin"]]},
-  gem:{name:"Gemini", stars:["Castor","Pollux","TauGem","IotGem","Mebsuta","Tejat","Propus","Wasat","Mekbuda","Alhena"], lines:[["Castor","TauGem"],["TauGem","IotGem"],["IotGem","Pollux"],["TauGem","Mebsuta"],["Mebsuta","Tejat"],["Tejat","Propus"],["Pollux","Wasat"],["Wasat","Mekbuda"],["Mekbuda","Alhena"]]},
-  vir:{name:"Virgo", stars:["Spica","Porrima","Vindemiatrix","Minelauva","Zavijava","Zaniah","Heze","IotVir"], lines:[["Zavijava","Zaniah"],["Zaniah","Porrima"],["Porrima","Minelauva"],["Minelauva","Vindemiatrix"],["Porrima","Spica"],["Minelauva","Heze"],["Heze","Spica"],["Heze","IotVir"]]},
-  sgr:{name:"Sagittarius", stars:["KausAustralis","Nunki","Ascella","KausMedia","KausBorealis","Alnasl","PhiSgr","TauSgr"], lines:[["Alnasl","KausMedia"],["Alnasl","KausAustralis"],["KausMedia","KausAustralis"],["KausMedia","KausBorealis"],["KausBorealis","PhiSgr"],["KausMedia","PhiSgr"],["PhiSgr","Ascella"],["Ascella","KausAustralis"],["PhiSgr","Nunki"],["Nunki","TauSgr"],["TauSgr","Ascella"]]},
-  psc:{name:"Pisces", stars:["Alrescha","Alpherg","GamPsc","KapPsc","LamPsc","IotPsc","ThePsc","OmePsc","DelPsc","EpsPsc","NuPsc","OmiPsc"], lines:[["GamPsc","KapPsc"],["KapPsc","LamPsc"],["LamPsc","IotPsc"],["IotPsc","ThePsc"],["ThePsc","GamPsc"],["IotPsc","OmePsc"],["OmePsc","DelPsc"],["DelPsc","EpsPsc"],["EpsPsc","NuPsc"],["NuPsc","Alrescha"],["Alrescha","OmiPsc"],["OmiPsc","Alpherg"]]}};
+  ori:{"name": "Orion", "stars": ["Meissa", "Betelgeuse", "Bellatrix", "Mintaka", "Alnilam", "Alnitak", "Saiph", "Rigel"], "lines": [["Meissa", "Betelgeuse"], ["Meissa", "Bellatrix"], ["Betelgeuse", "Alnitak"], ["Bellatrix", "Mintaka"], ["Mintaka", "Alnilam"], ["Alnilam", "Alnitak"], ["Alnitak", "Saiph"], ["Mintaka", "Rigel"]]},
+  dip:{"name": "Big Dipper", "stars": ["Dubhe", "Merak", "Phecda", "Megrez", "Alioth", "Mizar", "Alkaid"], "lines": [["Alkaid", "Mizar"], ["Mizar", "Alioth"], ["Alioth", "Megrez"], ["Megrez", "Dubhe"], ["Dubhe", "Merak"], ["Merak", "Phecda"], ["Phecda", "Megrez"]]},
+  ldip:{"name": "Little Dipper", "stars": ["Polaris", "Yildun", "epsUMi", "zetUMi", "etaUMi", "Pherkad", "Kochab"], "lines": [["Polaris", "Yildun"], ["Yildun", "epsUMi"], ["epsUMi", "zetUMi"], ["zetUMi", "etaUMi"], ["etaUMi", "Pherkad"], ["Pherkad", "Kochab"], ["Kochab", "zetUMi"]]},
+  cas:{"name": "Cassiopeia", "stars": ["Segin", "Ruchbah", "GamCas", "Schedar", "Caph"], "lines": [["Segin", "Ruchbah"], ["Ruchbah", "GamCas"], ["GamCas", "Schedar"], ["Schedar", "Caph"]]},
+  leo:{"name": "Leo", "stars": ["Denebola", "Chertan", "Regulus", "EtaLeo", "Algieba", "Zosma", "Adhafera", "Rasalas", "RasElasedAustralis"], "lines": [["Denebola", "Chertan"], ["Chertan", "Regulus"], ["Regulus", "EtaLeo"], ["EtaLeo", "Algieba"], ["Algieba", "Zosma"], ["Zosma", "Denebola"], ["Algieba", "Adhafera"], ["Adhafera", "Rasalas"], ["Rasalas", "RasElasedAustralis"], ["Zosma", "Chertan"]]},
+  vir:{"name": "Virgo", "stars": ["NuVir", "Zaniah", "Porrima", "Spica", "Kang", "IotVir", "MuVir", "Heze", "TauVir", "F109Vir", "Minelauva", "Vindemiatrix"], "lines": [["NuVir", "Zaniah"], ["Zaniah", "Porrima"], ["Porrima", "Spica"], ["Spica", "Kang"], ["Kang", "IotVir"], ["IotVir", "MuVir"], ["Spica", "Heze"], ["Heze", "TauVir"], ["TauVir", "F109Vir"], ["Heze", "Minelauva"], ["Minelauva", "Vindemiatrix"], ["Minelauva", "Porrima"]]},
+  sco:{"name": "Scorpius", "stars": ["Shaula", "KapSco", "Iot1Sco", "Sargas", "EtaSco", "Zet1Sco", "Mu1Sco", "EpsSco", "TauSco", "Antares", "Dschubba", "PiSco", "Acrab"], "lines": [["Shaula", "KapSco"], ["KapSco", "Iot1Sco"], ["Iot1Sco", "Sargas"], ["Sargas", "EtaSco"], ["EtaSco", "Zet1Sco"], ["Zet1Sco", "Mu1Sco"], ["Mu1Sco", "EpsSco"], ["EpsSco", "TauSco"], ["TauSco", "Antares"], ["Antares", "Dschubba"], ["Antares", "PiSco"], ["Antares", "Acrab"]]},
+  sgr:{"name": "Sagittarius", "stars": ["KausMedia", "KausBorealis", "EtaSgr", "KausAustralis", "Alnasl", "F3Sgr", "Ascella", "PhiSgr", "Polis", "TauSgr", "Nunki", "Xi2Sgr", "OmiSgr", "Albaldah", "F43Sgr", "Rho1Sgr", "F51Sgr", "F62Sgr", "The1Sgr", "IotSgr", "Rukbat", "ArkabPosterior"], "lines": [["KausMedia", "KausBorealis"], ["EtaSgr", "KausAustralis"], ["KausAustralis", "Alnasl"], ["Alnasl", "F3Sgr"], ["Alnasl", "KausMedia"], ["KausMedia", "KausAustralis"], ["KausAustralis", "Ascella"], ["Ascella", "PhiSgr"], ["PhiSgr", "KausMedia"], ["PhiSgr", "KausBorealis"], ["KausBorealis", "Polis"], ["Ascella", "TauSgr"], ["TauSgr", "Nunki"], ["Nunki", "PhiSgr"], ["Nunki", "Xi2Sgr"], ["Xi2Sgr", "OmiSgr"], ["OmiSgr", "Albaldah"], ["Albaldah", "F43Sgr"], ["F43Sgr", "Rho1Sgr"], ["TauSgr", "F51Sgr"], ["F51Sgr", "F62Sgr"], ["F62Sgr", "The1Sgr"], ["The1Sgr", "IotSgr"], ["IotSgr", "Rukbat"], ["IotSgr", "ArkabPosterior"]]},
+  peg:{"name": "Pegasus", "stars": ["Algenib", "Markab", "Scheat", "Matar", "Pi1Peg", "Sadalbari", "LamPeg", "IotPeg", "KapPeg", "XiPeg", "Homam", "Biham", "Enif", "Alpheratz"], "lines": [["Algenib", "Markab"], ["Scheat", "Matar"], ["Matar", "Pi1Peg"], ["Scheat", "Sadalbari"], ["Sadalbari", "LamPeg"], ["LamPeg", "IotPeg"], ["IotPeg", "KapPeg"], ["Markab", "XiPeg"], ["XiPeg", "Homam"], ["Homam", "Biham"], ["Biham", "Enif"], ["Alpheratz", "Scheat"], ["Alpheratz", "Algenib"], ["Scheat", "Markab"]]},
+  psc:{"name": "Pisces", "stars": ["SigPsc", "PhiPsc", "UpsPsc", "Alpherg", "OmiPsc", "Alrescha", "XiPsc", "NuPsc", "MuPsc", "EpsPsc", "F62Psc", "F41Psc", "OmePsc", "IotPsc", "F19Psc", "LamPsc", "KapPsc", "GamPsc", "F7Psc", "ThePsc"], "lines": [["SigPsc", "PhiPsc"], ["SigPsc", "UpsPsc"], ["UpsPsc", "PhiPsc"], ["PhiPsc", "Alpherg"], ["Alpherg", "OmiPsc"], ["OmiPsc", "Alrescha"], ["Alrescha", "XiPsc"], ["XiPsc", "NuPsc"], ["NuPsc", "MuPsc"], ["MuPsc", "EpsPsc"], ["EpsPsc", "F62Psc"], ["F62Psc", "F41Psc"], ["F41Psc", "OmePsc"], ["OmePsc", "IotPsc"], ["IotPsc", "F19Psc"], ["F19Psc", "LamPsc"], ["LamPsc", "KapPsc"], ["KapPsc", "GamPsc"], ["GamPsc", "F7Psc"], ["F7Psc", "ThePsc"], ["ThePsc", "IotPsc"]]},
+  gem:{"name": "Gemini", "stars": ["Alhena", "Mekbuda", "Wasat", "LamGem", "Alzirr", "UpsGem", "KapGem", "Pollux", "IotGem", "TauGem", "Castor", "TheGem", "Mebsuta", "NuGem", "Tejat", "Propus", "F1Gem"], "lines": [["Alhena", "Mekbuda"], ["Mekbuda", "Wasat"], ["Wasat", "LamGem"], ["LamGem", "Alzirr"], ["Wasat", "UpsGem"], ["UpsGem", "KapGem"], ["UpsGem", "Pollux"], ["UpsGem", "IotGem"], ["IotGem", "TauGem"], ["TauGem", "Castor"], ["TauGem", "TheGem"], ["TauGem", "Mebsuta"], ["Mebsuta", "NuGem"], ["Mebsuta", "Tejat"], ["Tejat", "Propus"], ["Propus", "F1Gem"]]}};
+// @@STARDATA-END
 function vec(ra, dec){ const a = ra * 15 * D2R, d = dec * D2R; return [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]; }
 
 // ---------- 1. Patterns, not neighbors ----------
@@ -282,13 +400,13 @@ function draw1(){
   x1.strokeStyle = COL.line; x1.lineWidth = 2; f.lines.forEach(([a, b]) => { const pa = P(pts.find(p => p.n === a)), pb = P(pts.find(p => p.n === b)); x1.beginPath(); x1.moveTo(...pa); x1.lineTo(...pb); x1.stroke(); });
   pts.forEach(p => { const [px, py] = P(p); star(x1, px, py, p.mag); });
   const near = pts.reduce((a, b) => a.d < b.d ? a : b), far = pts.reduce((a, b) => a.d > b.d ? a : b);
-  pts.forEach(p => { const [px, py] = P(p); const lab = s > .35 ? p.n + " · " + p.d.toLocaleString() + " ly" : p.n; x1.globalAlpha = s > .35 || f === FIG.dip || p.mag < 1.9 ? 1 : .8;
+  pts.forEach(p => { const [px, py] = P(p); const lab = s > .35 ? NAMES[p.n] + " · " + p.d.toLocaleString() + " ly" : NAMES[p.n]; x1.globalAlpha = s > .35 || f === FIG.dip || p.mag < 1.9 ? 1 : .8;
     const off = {Alnilam:[12, 14], Alnitak:[-12, 6], Mintaka:[10, -9], Bellatrix:[-12, 16]}[p.n] || [10, -9]; tag(x1, lab, px + off[0], py + off[1], p === near && s > .35 ? COL.accent : p === far && s > .35 ? COL.sun : COL.head, 12, off[0] < 0 ? "right" : "left"); x1.globalAlpha = 1; });
   tag(x1, f.name + (s < .1 ? ": seen from Earth" : s > .95 ? ": seen from the side" : ""), 300, 28, COL.head, 17);
   $("r1").textContent = deg < 5 ? "Seen from Earth" : deg > 85 ? "Seen from the side" : "Turning: " + deg + "°";
   const st = deg < 5 ? "From Earth, the stars of " + f.name + " look like neighbors in one flat picture. Turn the view to see how far away each one really is."
-    : f === FIG.ori ? "Orion's stars are not neighbors at all. " + near.n + " is about " + near.d + " light-years away, but " + far.n + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
-    : (f === FIG.dip ? "The Big Dipper" : f.name) + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + near.n + ") to about " + far.d.toLocaleString() + " (" + far.n + "). They look side by side only because they are in the same direction from Earth.";
+    : f === FIG.ori ? "Orion's stars are not neighbors at all. " + NAMES[near.n] + " is about " + near.d + " light-years away, but " + NAMES[far.n] + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
+    : (f === FIG.dip ? "The Big Dipper" : f.name) + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + NAMES[near.n] + ") to about " + far.d.toLocaleString() + " (" + NAMES[far.n] + "). They look side by side only because they are in the same direction from Earth.";
   if ($("st1").textContent !== st) $("st1").textContent = st;
 }
 
@@ -435,21 +553,21 @@ function draw4(){
   const day = +$("s4").value, date = new Date(2025, 0, 1 + day), m = date.getMonth();
   $("l4").textContent = "Date: " + MON[m] + " " + date.getDate();
   const sunRA = ((day - 79) * 24 / 365.25 % 24 + 24) % 24, nightRA = (sunRA + 12) % 24;
-  const cx = 300, cy = 250, R = 125, RC = 222, A = (ra) => -ra * 15 * D2R;   // screen angle (counterclockwise on screen)
+  const cx = 300, cy = 250, R = 125, RC = 205, A = (ra) => -ra * 15 * D2R;   // screen angle (counterclockwise on screen)
   x4.fillStyle = COL.bg; x4.fillRect(0, 0, 600, 500);
   const R4 = rng(3); for (let i = 0; i < 140; i++) { x4.fillStyle = "rgba(230,240,255,.3)"; x4.beginPath(); x4.arc(R4() * 600, R4() * 500, R4() * .9 + .3, 0, 7); x4.fill(); }
   x4.strokeStyle = "rgba(156,192,176,.35)"; x4.lineWidth = 1.5; x4.setLineDash([5, 6]); x4.beginPath(); x4.arc(cx, cy, R, 0, 7); x4.stroke(); x4.setLineDash([]);
   glow(x4, cx, cy, 60, COL.sun, .6); x4.fillStyle = COL.sun; x4.beginPath(); x4.arc(cx, cy, 26, 0, 7); x4.fill(); tag(x4, "Sun", cx, cy + 5, "#5A3E00", 14);
   const ex = cx + R * Math.cos(A(nightRA)), ey = cy + R * Math.sin(A(nightRA));
   // night-side arrow out into space, and the line toward the Sun's side (daytime sky)
-  const nx = cx + (RC - 48) * Math.cos(A(nightRA)), ny = cy + (RC - 48) * Math.sin(A(nightRA));
+  const nx = cx + (RC - 38) * Math.cos(A(nightRA)), ny = cy + (RC - 38) * Math.sin(A(nightRA));
   x4.strokeStyle = COL.blue; x4.lineWidth = 3; x4.beginPath(); x4.moveTo(ex, ey); x4.lineTo(nx, ny); x4.stroke();
   const ang = Math.atan2(ny - ey, nx - ex); x4.fillStyle = COL.blue; x4.beginPath(); x4.moveTo(nx, ny); x4.lineTo(nx - 14 * Math.cos(ang - .4), ny - 14 * Math.sin(ang - .4)); x4.lineTo(nx - 14 * Math.cos(ang + .4), ny - 14 * Math.sin(ang + .4)); x4.fill();
   // constellations on the far ring
   let nightOne = null, dayOne = null;
   CON.forEach(([n, ra]) => { const a = A(ra), px = cx + RC * Math.cos(a), py = cy + RC * Math.sin(a), dn = hdiff(ra, nightRA), dd = hdiff(ra, sunRA);
     const lit = dn < 2.2, hid = dd < 2.4; if (lit && n !== "Orion" && (!nightOne || dn < hdiff(nightOne[1], nightRA))) nightOne = [n, ra]; if (hid && n !== "Orion" && (!dayOne || dd < hdiff(dayOne[1], sunRA))) dayOne = [n, ra];
-    const rr = n === "Orion" ? RC - 70 : RC, qx = cx + rr * Math.cos(a), qy = cy + rr * Math.sin(a); x4.font = "bold 13px " + F; const bw = Math.max(64, x4.measureText(n).width + 16);
+    const rr = RC, qx = cx + rr * Math.cos(a), qy = cy + rr * Math.sin(a); x4.font = "bold 13px " + F; const bw = Math.max(64, x4.measureText(n).width + 16);
     x4.fillStyle = lit ? "rgba(110,193,228,.22)" : hid ? "rgba(255,214,107,.14)" : "rgba(255,255,255,.06)"; x4.beginPath(); x4.roundRect(qx - bw / 2, qy - 30, bw, 58, 10); x4.fill();
     miniFig(x4, CONKEY[n], qx, qy - 7, 38, lit ? 1 : hid ? .55 : .6, lit ? "rgba(110,193,228,.95)" : hid ? "rgba(255,214,107,.6)" : "rgba(156,192,176,.6)");
     tag(x4, n, qx, qy + 22, lit ? "#FFFFFF" : hid ? "rgba(255,214,107,.75)" : COL.muted, 13); });
