@@ -53,6 +53,11 @@ button.act:hover{background:#2C3A49}
 .toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:14px}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
 small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
+.g3d{position:relative;border-radius:12px;overflow:hidden;background:var(--space)}
+.g3d canvas.three{cursor:grab;border-radius:0}
+.g3d canvas.three:active{cursor:grabbing}
+.g3d .lab{position:absolute;left:0;top:0;font:700 13px "Segoe UI",Inter,Roboto,Arial,sans-serif;color:#D9F2E6;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}
+.hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
 /* lesson videos: "Watch the video" button + pop-up player */
 .watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:8px 16px 8px 12px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin:0 0 10px;box-shadow:0 2px 8px rgba(232,89,12,.3)}
@@ -456,5 +461,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
+<script type="module" src="l1-3d.js"></script>
 </body>
 </html>
