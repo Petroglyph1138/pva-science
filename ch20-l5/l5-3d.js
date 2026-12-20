@@ -228,4 +228,69 @@ function tab2(){
   }
   requestAnimationFrame(frame);
 }
-if (webglOK()) { tab2(); tab3(); tab4(); }
+
+// ---------- Tab 1: an ordinary star. The star you are looking at, and the size lineup, as globes you can turn. ----------
+// Same numbers as the flat picture: how big the star looks (in pixels on a 600-wide picture) comes from its distance.
+function tab1(){
+  const view = makeView($("c1"), 460 / 600, "Drag to spin the stars. Move the slider to change how far away the star is.");
+  const {renderer, cv} = view; renderer.autoClear = false; renderer.setScissorTest(true);
+  const cam = new THREE.OrthographicCamera(-300, 300, 230, -230, -3000, 3000); cam.position.z = 1000;
+  const P = (x, y, z) => new THREE.Vector3(x - 300, 230 - y, z || 0);
+  // a star's surface: grainy, darker toward the edge; tint sets its color
+  const starMat = (tint) => new THREE.ShaderMaterial({uniforms: {map: {value: surfaceTex}, tint: {value: new THREE.Color(tint)}},
+    vertexShader: "varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform sampler2D map; uniform vec3 tint; varying vec2 vUv; varying vec3 vN; void main(){ float mu = clamp(vN.z, 0.0, 1.0); vec3 c = texture2D(map, vUv).rgb; float l = dot(c, vec3(.3, .55, .15)); c = tint * (0.55 + 0.9 * l); c *= 0.5 + 0.55 * pow(mu, 0.45); gl_FragColor = vec4(c, 1.0); }"});
+  const globe = (sc, tint, glowCol) => { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), starMat(tint));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: glowCol, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); sp.position.z = -400; g.add(sp, m); g.userData = {m, sp}; sc.add(g); return g; };
+  const bgStars = (seed, n, y0, y1) => { const pos = new Float32Array(n * 3); let sd = seed; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) pos.set(P(R() * 600, y0 + R() * (y1 - y0), -800).toArray(), i * 3);
+    return new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({size: 1.5, sizeAttenuation: false, color: "#E6F0FF", transparent: true, opacity: .5})); };
+  // top: the star as you would see it
+  const top = new THREE.Scene(); top.add(bgStars(9, 120, 0, 292));
+  const sunG = globe(top, "#FFE9A8", "#FFD66B"), proxG = globe(top, "#FF7A4A", "#E8553A"); [sunG, proxG].forEach(g => g.position.copy(P(300, 150)));
+  const spike = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+    [[0, 62, 128, 4, 0, 64, 128, 64], [62, 0, 4, 128, 64, 0, 64, 128]].forEach(([x, y, w, h, a, b, cc, d]) => { const gr = g.createLinearGradient(a, b, cc, d); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.5, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x, y, w, h); });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false})); sp.position.copy(P(300, 150, 200)); sp.scale.setScalar(26); top.add(sp); return sp; })();
+  const dimRing = (() => { const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * 6.2832; pts.push(new THREE.Vector3(Math.cos(a) * 16, Math.sin(a) * 16, 0)); }
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({color: "#9CC0B0", dashSize: 4, gapSize: 4, transparent: true, opacity: .7})); l.computeLineDistances(); l.position.copy(P(300, 150, 200)); top.add(l); return l; })();
+  // bottom: the size lineup (not to scale with the top)
+  const bot = new THREE.Scene(); bot.add(bgStars(17, 60, 292, 460));
+  const dwarf = globe(bot, "#FF7A4A", "#E8553A"), sunL = globe(bot, "#FFE9A8", "#FFD66B"), giant = globe(bot, "#FFC08A", "#FFB46B");
+  dwarf.position.copy(P(110, 372)); dwarf.userData.m.scale.setScalar(9); dwarf.userData.sp.scale.setScalar(52);
+  sunL.position.copy(P(245, 372)); sunL.userData.m.scale.setScalar(30); sunL.userData.sp.scale.setScalar(120);
+  giant.position.copy(P(640, 412)); giant.userData.m.scale.setScalar(200); giant.userData.sp.scale.setScalar(560); giant.userData.sp.material.opacity = .35;
+  const pring = (() => { const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * 6.2832; pts.push(new THREE.Vector3(Math.cos(a) * 17, Math.sin(a) * 17, 0)); }
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: "#FF9A7A"})); l.position.copy(P(110, 372, 300)); bot.add(l); return l; })();
+  const lab = (txt, x, y, col, size, w400) => { const e = label(view, txt, col, size); if (w400) e.style.fontWeight = 400; e.dataset.x = x; e.dataset.y = y; return e; };
+  const L = {name: lab("", 300, 0, "#FFD66B", 15), dim: lab("too dim to see without a telescope", 300, 124, "#9CC0B0", 12),
+    title: lab("SIZE LINEUP", 24, 312, "#9CC0B0", 12), rd: lab("red dwarf", 110, 406, "#D9F2E6", 13), rd2: lab("", 110, 422, "#9CC0B0", 12, true),
+    sn: lab("the Sun", 245, 418, "#FFD66B", 13), sn2: lab("medium: a yellow dwarf", 245, 434, "#9CC0B0", 12, true), gt: lab("a giant", 520, 368, "#3A2200", 15), gt2: lab("many times bigger", 520, 388, "#3A2200", 12, true)};
+  const divider = document.createElement("div"); divider.style.cssText = "position:absolute;left:3%;right:3%;height:1px;background:rgba(156,192,176,.3);pointer-events:none"; view.host.appendChild(divider);
+  let spin = 0, tiltX = .25, spinT = 0, tiltT = .25; dragger(cv, (dx, dy) => { spinT += dx * .012; tiltT = Math.max(-1.2, Math.min(1.2, tiltT + dy * .008)); });
+  let W = 600, H = 460; view.onResize = (w, h) => { W = w; H = h; };
+  const AU = 1 / 63241;
+  function frame(){
+    if (isOn("t1")) {
+      spin += (spinT - spin) * .18; tiltX += (tiltT - tiltX) * .18;
+      const prox = typeof pick1 === "function" && pick1() === "prox", u = +$("s1").value / 100;
+      const distLY = prox ? Math.pow(10, Math.log10(4.24) + u * (Math.log10(AU) - Math.log10(4.24))) : Math.pow(10, Math.log10(AU) + u * (Math.log10(4.24) - Math.log10(AU)));
+      const au = distLY / AU, size = prox ? .154 : 1, r = Math.max(prox ? 1 : 1.4, 70 * size / au), b = Math.min(1, 1 / Math.sqrt(au)) * .9 + .1;
+      const G = prox ? proxG : sunG, O = prox ? sunG : proxG; O.visible = false; G.visible = true;
+      G.userData.m.scale.setScalar(r); G.userData.sp.scale.setScalar(2 * (r * 2.6 + 10)); G.userData.sp.material.opacity = prox ? (.12 + .3 * b) : (.35 + .4 * b);
+      [sunG, proxG, dwarf, sunL, giant].forEach(g => g.userData.m.rotation.set(tiltX, spin, 0));
+      const tiny = prox && u < .02; spike.visible = r < 4 && !tiny; spike.material.color.set(prox ? "#FFAA8C" : "#FFF6DA"); spike.material.opacity = prox ? .55 : .7; dimRing.visible = tiny;
+      pring.visible = prox;
+      renderer.setScissor(0, 0, W, H); renderer.setViewport(0, 0, W, H); renderer.setClearColor("#0B1B2B"); renderer.clear();
+      const k = H / 460, split = (460 - 292) * k;
+      renderer.setScissor(0, H - 292 * k, W, 292 * k); renderer.render(top, cam);
+      renderer.setScissor(0, 0, W, split); renderer.render(bot, cam);
+      L.name.textContent = prox ? "Proxima Centauri" : "the Sun"; L.name.style.color = prox ? "#FF9A7A" : "#FFD66B"; L.name.dataset.y = 150 + Math.max(r, 12) + 30;
+      L.dim.style.display = tiny ? "" : "none"; L.rd2.textContent = prox ? "like Proxima Centauri" : "smaller, cooler"; L.rd2.style.color = prox ? "#FF9A7A" : "#9CC0B0";
+      Object.values(L).forEach(e => put(e, +e.dataset.x * W / 600, +e.dataset.y * k, e === L.title ? "left" : undefined));
+      divider.style.top = (292 * k) + "px";
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+if (webglOK()) { tab1(); tab2(); tab3(); tab4(); }
