@@ -74,7 +74,19 @@ function start(){
 
   // real star colors (approximate, from each star's spectral type)
   const TINT = {Betelgeuse:"#FFB27A", Rigel:"#CFE0FF", Bellatrix:"#C3D6FF", Saiph:"#C8DAFF", Alnitak:"#C2D4FF", Alnilam:"#C4D6FF", Mintaka:"#C6D8FF", Meissa:"#C4D6FF",
-    Dubhe:"#FFD9A8", Merak:"#E6EEFF", Phecda:"#E8F0FF", Megrez:"#EDF2FF", Alioth:"#EDF2FF", Mizar:"#EAF0FF", Alkaid:"#D2E1FF"};
+    Dubhe:"#FFD9A8", Merak:"#E6EEFF", Phecda:"#E8F0FF", Megrez:"#EDF2FF", Alioth:"#EDF2FF", Mizar:"#EAF0FF", Alkaid:"#D2E1FF",
+    Polaris:"#FFF6E0", Kochab:"#FFC98A", Pherkad:"#EEF3FF", Antares:"#FF9A6A", Pollux:"#FFCF95", Castor:"#EEF3FF", Spica:"#C6D8FF", Regulus:"#D6E4FF",
+    Algieba:"#FFCF95", Rasalas:"#FFCF95", Adhafera:"#FFF6E0", EtaLeo:"#E6EEFF", Enif:"#FFC07A", Scheat:"#FFB27A", Markab:"#D6E4FF", Algenib:"#C6D8FF", Alpheratz:"#D6E4FF",
+    Schedar:"#FFCF95", Caph:"#FFF6E0", GamCas:"#C6D8FF", Segin:"#C6D8FF", Acrab:"#C6D8FF", Dschubba:"#C6D8FF", PiSco:"#C6D8FF", TauSco:"#C2D4FF", Shaula:"#C6D8FF", Lesath:"#C6D8FF",
+    Sargas:"#FFF1D0", EpsSco:"#FFCF95", Zet2Sco:"#FFCF95", KapSco:"#C6D8FF", Mu1Sco:"#C6D8FF", Iot1Sco:"#FFF6E0", KausAustralis:"#C6D8FF", Nunki:"#C2D4FF", KausMedia:"#FFC98A",
+    KausBorealis:"#FFCF95", Alnasl:"#FFCF95", Tejat:"#FFA878", Propus:"#FFA878", Mebsuta:"#FFE2A8", Mekbuda:"#FFE8B8", Minelauva:"#FFA878", Vindemiatrix:"#FFE2A8",
+    Alpherg:"#FFE2A8", GamPsc:"#FFE2A8", Alrescha:"#EEF3FF"};
+  // friendly names for stars that are known by a Greek letter
+  const NAME = {EtaLeo:"Eta Leo", PiSco:"Pi Sco", TauSco:"Tau Sco", EpsSco:"Larawag", Mu1Sco:"Mu Sco", Zet2Sco:"Zeta Sco", EtaSco:"Eta Sco", Iot1Sco:"Iota Sco", KapSco:"Girtab",
+    epsUMi:"Epsilon UMi", zetUMi:"Zeta UMi", etaUMi:"Eta UMi", GamCas:"Gamma Cas", IotGem:"Iota Gem", TauGem:"Tau Gem", IotVir:"Syrma",
+    KausAustralis:"Kaus Australis", KausMedia:"Kaus Media", KausBorealis:"Kaus Borealis", PhiSgr:"Phi Sgr", TauSgr:"Tau Sgr",
+    GamPsc:"Gamma Psc", OmePsc:"Omega Psc", IotPsc:"Iota Psc", ThePsc:"Theta Psc", KapPsc:"Kappa Psc", LamPsc:"Lambda Psc", EpsPsc:"Epsilon Psc", DelPsc:"Delta Psc", NuPsc:"Nu Psc", OmiPsc:"Omicron Psc"};
+  const nm = n => NAME[n] || n;
   const COLS = {head:"#D9F2E6", muted:"#9CC0B0", near:"#FF8C42", far:"#FFD66B"};
 
   // ---------- one pattern ----------
@@ -95,9 +107,11 @@ function start(){
     const dc = stars.reduce((a, s) => a + -s.p.z, 0) / stars.length;
     // angular size of the pattern decides the zoom
     const ang = Math.max(...stars.map(s => Math.max(Math.abs(Math.atan2(s.p.x, -s.p.z)), Math.abs(Math.atan2(s.p.y, -s.p.z)))));
-    const ymin = Math.min(...stars.map(s => s.p.y)), ymax = Math.max(...stars.map(s => s.p.y));
+    const ymin = Math.min(...stars.map(s => s.p.y)), ymax = Math.max(...stars.map(s => s.p.y)), lat = Math.max(...stars.map(s => Math.max(Math.abs(s.p.x), Math.abs(s.p.y))));
+    // crowded patterns: only the brightest stars (and the nearest and farthest) get a label; tap any star to show its own
+    const byMag = stars.slice().sort((a, b) => a.mag - b.mag); stars.forEach(s => { s.rank = byMag.indexOf(s); });
     const near = stars.reduce((a, b) => a.d < b.d ? a : b), far = stars.reduce((a, b) => a.d > b.d ? a : b);
-    const step = dmax > 600 ? 200 : 20;   // ruler tick, light-years
+    const step = [10, 20, 25, 50, 100, 200, 250, 500].find(q => dmax / q <= 10) || 500;   // ruler tick, light-years
 
     // stars: a bright core plus a wide soft glow, sized on screen by how bright they look from Earth
     stars.forEach(s => { const g = new THREE.Group(); g.position.copy(s.p);
@@ -129,19 +143,20 @@ function start(){
     const earthLab = document.createElement("div"); earthLab.className = "lab"; earthLab.style.color = "#6EC1E4"; earthLab.style.fontSize = "14px"; earthLab.textContent = "Earth"; labels.appendChild(earthLab);
 
     earth.scale.setScalar(dmax * .012);
-    P = {f, key, stars, dmin, dmax, dc, ang, near, far, sight, ruler, ticks, rulerLab, rulerY: ry, earthLab, step, lines};
+    pinned.clear();
+    P = {f, key, stars, dmin, dmax, dc, ang, lat, near, far, sight, ruler, ticks, rulerLab, rulerY: ry, earthLab, step, lines};
     resize(); dirty = true;
   }
 
   // ---------- view: walk around the pattern ----------
-  let th = 0, thT = 0, ph = 0, phT = 0, dirty = true;
+  let th = 0, thT = 0, ph = 0, phT = 0, dirty = true; const pinned = new Set();
   const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   function place(){
     camera.fov = Math.min(60, Math.max(14, P.ang * 2 * 1.45 * 180 / Math.PI));
     const w = smooth(Math.abs(th) / 90), fovH = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
     // from Earth: pivot on the pattern, camera sits at Earth. From the side: pivot halfway out, camera backs off so Earth and every star fit.
     const pz = -(P.dc * (1 - w) + (P.dmax * .52) * w);
-    const rSide = (P.dmax * .62) / Math.tan(fovH / 2);
+    const rSide = (P.dmax * .62) / Math.tan(fovH / 2) + P.lat * 1.2;
     const R = P.dc * (1 - w) + rSide * w;
     const t = th * Math.PI / 180, p = ph * Math.PI / 180;
     const piv = new THREE.Vector3(0, 0, pz);
@@ -166,7 +181,10 @@ function start(){
     // star labels: place beside each star, flip to the left near the right edge, then nudge apart so none overlap
     const W = cv.clientWidth, H = cv.clientHeight, boxes = [];
     P.stars.forEach(s => { const o = side ? [10, -10] : (off[s.n] || [10, -10]);
-      const txt = side ? s.n + (W < 480 ? " " : " · ") + s.d.toLocaleString() + (W < 480 ? "" : " ly") : s.n; if (s.el.textContent !== txt) s.el.textContent = txt;
+      // crowded patterns: from Earth, name only the brighter stars; from the side, every star gets its distance
+      const quiet = s.rank >= (side ? 7 : 9) && s !== P.near && s !== P.far && !pinned.has(s.n);
+      const txt = quiet ? "" : side ? nm(s.n) + (W < 480 ? " " : " · ") + s.d.toLocaleString() + (W < 480 ? "" : " ly") : nm(s.n); if (s.el.textContent !== txt) s.el.textContent = txt;
+      if (quiet) { s.el.style.display = "none"; return; }
       s.el.style.color = side && s === P.near ? COLS.near : side && s === P.far ? COLS.far : COLS.head;
       const [x, y, ok] = toScreen(s.p); s.el.style.display = ok ? "" : "none"; if (!ok) return;
       const bw = s.el.offsetWidth, bh = 16; let left = o[0] < 0 ? x + o[0] - bw : x + o[0];
@@ -187,8 +205,8 @@ function start(){
     $("r1").textContent = deg < 5 ? "Seen from Earth" : deg > 85 ? "Seen from the side" : "Turning: " + deg + "°";
     const near = P.near, far = P.far;
     const st = deg < 5 ? "From Earth, the stars of " + P.f.name + " look like neighbors in one flat picture. Turn the view to see how far away each one really is."
-      : P.key === "ori" ? "Orion's stars are not neighbors at all. " + near.n + " is about " + near.d + " light-years away, but " + far.n + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
-      : "The Big Dipper's stars range from about " + near.d + " light-years (" + near.n + ") to about " + far.d + " (" + far.n + "). They look side by side only because they are in the same direction from Earth.";
+      : P.key === "ori" ? "Orion's stars are not neighbors at all. " + nm(near.n) + " is about " + near.d + " light-years away, but " + nm(far.n) + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
+      : (P.key === "dip" ? "The Big Dipper" : P.f.name) + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + nm(near.n) + ") to about " + far.d.toLocaleString() + " (" + nm(far.n) + "). They look side by side only because they are in the same direction from Earth.";
     if ($("st1").textContent !== st) $("st1").textContent = st;
   }
 
@@ -202,7 +220,12 @@ function start(){
   cv.addEventListener("pointermove", e => { if (!drag) return; const k = 180 / Math.max(300, cv.clientWidth);
     thT = Math.max(-90, Math.min(90, drag.th - (e.clientX - drag.x) * k)); phT = Math.max(-35, Math.min(35, drag.ph + (e.clientY - drag.y) * k * .6));
     slider.value = Math.round(Math.abs(thT)); dirty = true; });
-  const end = () => { drag = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  const end = () => { drag = null; }; cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerup", e => { const moved = drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5; drag = null; if (moved || !P) return;
+    // a tap (not a drag): show or hide the label of the star under the finger
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null, bd = 24;
+    P.stars.forEach(s => { const [x, y, ok] = toScreen(s.p); const d = Math.hypot(x - mx, y - my); if (ok && d < bd) { bd = d; best = s; } });
+    if (best) { pinned.has(best.n) ? pinned.delete(best.n) : pinned.add(best.n); dirty = true; } });
   document.querySelectorAll("#k1 button").forEach(b => b.addEventListener("click", () => build(b.dataset.v)));
 
   function frame(){
