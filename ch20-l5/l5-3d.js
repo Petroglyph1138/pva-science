@@ -97,6 +97,8 @@ function tab3(){
   // Earth to the same scale: about 109 Earths fit across the Sun
   const earth = new THREE.Mesh(new THREE.SphereGeometry(R / 109, 16, 12), new THREE.MeshBasicMaterial({color: "#6EC1E4"})); earth.position.set(-R * 2.1, -R * 1.45, 0); scene.add(earth);
   const eLab = label(view, "\u2190 Earth, to the same scale (about 109 Earths fit across the Sun)", "#9CC0B0", 12); eLab.style.whiteSpace = "normal"; eLab.style.width = "190px";
+  // Colin 2026-12-20: a blue dotted circle around the tiny Earth so scholars can find it
+  const eRing = label(view, "", null, null); eRing.style.cssText += ";width:22px;height:22px;border:2px dotted #6EC1E4;border-radius:50%;box-sizing:border-box";
   const NAMES = ["1  Core", "2  Radiative zone", "3  Convective zone", "4  Atmosphere"], mids = [RC * .55, (RC + RR) / 2, (RR + 1) / 2, (1 + RA) / 2];
   const labs = NAMES.map(n => label(view, n));
   labs.forEach((el, i) => { el.style.pointerEvents = "auto"; el.style.cursor = "pointer"; el.addEventListener("click", () => document.querySelector('#k3 [data-v="' + i + '"]').click()); });
@@ -119,7 +121,7 @@ function tab3(){
           el.style.color = on ? "#FFFFFF" : "#9CC0B0"; el.style.fontSize = (on ? 16 : 14) + "px"; put(el, lx, ly, "left");
           svg += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (lx - 6).toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + (on ? "#FFFFFF" : "rgba(217,242,230,.5)") + '" stroke-width="' + (on ? 2 : 1) + '"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + (on ? "#FFFFFF" : "rgba(217,242,230,.7)") + '"/>'; });
         view.lines.innerHTML = svg;
-        const [ex, ey, ok] = screen(view, camera, earth.position); eLab.style.display = ok ? "" : "none"; put(eLab, ex + 8, ey, "left");
+        const [ex, ey, ok] = screen(view, camera, earth.position); eLab.style.display = eRing.style.display = ok ? "" : "none"; put(eRing, ex, ey); put(eLab, ex + 16, ey, "left");
       }
     }
     requestAnimationFrame(frame);
