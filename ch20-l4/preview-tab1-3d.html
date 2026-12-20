@@ -60,6 +60,8 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 .g3d .ttl{position:absolute;left:0;right:0;top:12px;text-align:center;font:700 17px "Segoe UI",Inter,Roboto,Arial,sans-serif;color:#D9F2E6;pointer-events:none;text-shadow:0 1px 4px #000}
 .g3d.small .lab{font-size:11px}
 .g3d.small .ttl{font-size:14px;top:8px}
+.g3d .ttl .sub{font-size:13px;font-weight:600;color:#9CC0B0;margin-top:2px}
+.myth{font-size:14px;color:var(--ink);background:#F8FBFF;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 0}
 .hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
 .preview-flag{background:#FFF3BF;color:#5C3C00;border:1px solid #F2C94C;border-radius:10px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 :focus-visible{outline:3px solid #74C0FC;outline-offset:2px;border-radius:6px}
@@ -112,7 +114,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 <!-- 1 -->
 <section id="t1" class="on">
  <div class="wrap">
-  <div class="panel"><div id="g1" class="g3d"><canvas id="c1" width="600" height="440" aria-label="A constellation seen from Earth that can be turned to see from the side how far away each star is"></canvas></div><p class="hint" id="h1" hidden>Drag the picture to walk around the stars, or use the slider. Tap a star to show its name.</p></div>
+  <div class="panel"><div id="g1" class="g3d"><canvas id="c1" width="600" height="440" aria-label="A constellation seen from Earth that can be turned to see from the side how far away each star is"></canvas></div><p class="hint" id="h1" hidden>Drag the picture to walk around the stars, or use the slider. Tap a star to show its name.</p><p class="myth" id="y1" hidden></p></div>
   <div class="panel">
    <div class="hrow"><h2>Patterns, not neighbors</h2><button class="watch" data-video="patterns">Watch the video</button></div>
    <label>Pick a star pattern</label>

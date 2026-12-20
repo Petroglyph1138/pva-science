@@ -90,6 +90,13 @@ function start(){
   const artBox = $("art1"), artOn = () => !artBox || artBox.checked;
   if (artBox) { artBox.closest("label").hidden = false; artBox.addEventListener("change", () => { dirty = true; }); }
 
+  // the Dippers are parts of the two bears (Callisto and her son Arcas in the Greek myth)
+  const URSA = {
+    dip: {sub: "part of Ursa Major, the Great Bear", story: "Story: In a Greek myth, Zeus turned Callisto into a bear and placed her in the sky as Ursa Major, the Great Bear. Her son Arcas became Ursa Minor, the Little Bear, close by."},
+    ldip: {sub: "part of Ursa Minor, the Little Bear", story: "Story: In a Greek myth, Arcas, the son of Callisto, became Ursa Minor, the Little Bear. His mother is Ursa Major, the Great Bear, close by."}};
+  const myth = $("y1");
+  function showStory(key){ if (!myth) return; myth.hidden = !URSA[key]; myth.textContent = URSA[key] ? URSA[key].story : ""; }
+
   // ---------- one pattern ----------
   let P = null;
   const pat = new THREE.Group(); scene.add(pat);
@@ -159,7 +166,7 @@ function start(){
     const earthLab = document.createElement("div"); earthLab.className = "lab"; earthLab.style.color = "#6EC1E4"; earthLab.style.fontSize = "14px"; earthLab.textContent = "Earth"; labels.appendChild(earthLab);
 
     earth.scale.setScalar(dmax * .012);
-    pinned.clear();
+    pinned.clear(); showStory(key);
     P = {artMesh, f, key, stars, dmin, dmax, dc, ang, lat, near, far, sight, ruler, ticks, rulerLab, rulerY: ry, earthLab, step, lines};
     resize(); dirty = true;
   }
@@ -218,10 +225,11 @@ function start(){
     P.rulerLab.style.opacity = showR ? 1 : 0; P.rulerLab.textContent = th < 0 ? "← light-years from Earth" : "light-years from Earth →"; put(P.rulerLab, new THREE.Vector3(0, P.rulerY - P.dmax * .09, -P.dmax * .5), 0, 0, "center");
     put(P.earthLab, new THREE.Vector3(0, -P.dmax * .045, 0), 0, 0, "center");
     const deg = Math.round(Math.abs(thT));
-    title.textContent = P.f.name + (w < .05 ? ": seen from Earth" : w > .97 ? ": seen from the side" : "");
+    const tt = P.f.name + (w < .05 ? ": seen from Earth" : w > .97 ? ": seen from the side" : ""), sub = URSA[P.key] ? URSA[P.key].sub : "";
+    if (title.dataset.t !== tt + sub) { title.dataset.t = tt + sub; title.textContent = tt; if (sub) { const sm = document.createElement("div"); sm.className = "sub"; sm.textContent = sub; title.appendChild(sm); } }
     $("r1").textContent = deg < 5 ? "Seen from Earth" : deg > 85 ? "Seen from the side" : "Turning: " + deg + "°";
     const near = P.near, far = P.far;
-    const st = deg < 5 ? "From Earth, the stars of " + P.f.name + " look like neighbors in one flat picture. Turn the view to see how far away each one really is."
+    const st = deg < 5 ? "From Earth, the stars of " + (/Dipper/.test(P.f.name) ? "the " : "") + P.f.name + " look like neighbors in one flat picture. Turn the view to see how far away each one really is."
       : P.key === "ori" ? "Orion's stars are not neighbors at all. " + nm(near.n) + " is about " + near.d + " light-years away, but " + nm(far.n) + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
       : (P.key === "dip" ? "The Big Dipper" : P.f.name) + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + nm(near.n) + ") to about " + far.d.toLocaleString() + " (" + nm(far.n) + "). They look side by side only because they are in the same direction from Earth.";
     if ($("st1").textContent !== st) $("st1").textContent = st;
