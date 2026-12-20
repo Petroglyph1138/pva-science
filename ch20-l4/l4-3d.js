@@ -216,4 +216,67 @@ function tab3(){
   window.__t3 = {set(yw, pt){ yaw = yawT = yw; pitch = pitchT = pt; view.dirty = true; }};
 }
 
-if (webglOK()) { tab4(); tab3(); }
+// ======================================================================
+// Tab 2: Find north (standing on the field on an April evening, looking north)
+// ======================================================================
+function tab2(){
+  const view = makeView($("c2"), 480 / 600, ""); view.hint.remove();     // the page already has the hint and the "Face north again" button
+  const scene = new THREE.Scene(), RS = 1000; scene.background = new THREE.Color("#0B1B2B");
+  const camera = new THREE.PerspectiveCamera(82, 600 / 480, 1, 5000);
+  const dirAA = (alt, az, r) => new THREE.Vector3(Math.cos(alt) * Math.sin(az) * r, Math.sin(alt) * r, -Math.cos(alt) * Math.cos(az) * r);
+  const P = (ra, dec, r) => { const [al, az] = altaz(ra, dec, LST2); return dirAA(al, az, r || RS * .99); };
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(RS * .9, 64, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({color: "#0E2416", side: THREE.BackSide})));
+  const trees = (() => { const c = document.createElement("canvas"); c.width = 2048; c.height = 64; const g = c.getContext("2d"); g.fillStyle = "#0B1D12"; let sd = 9; const Rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    g.beginPath(); g.moveTo(0, 64); for (let x = 0; x <= 2048; x += 8) g.lineTo(x, 64 - (10 + Rn() * 22 + (Rn() < .15 ? Rn() * 20 : 0))); g.lineTo(2048, 64); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(RS * .89, RS * .89, 60, 96, 1, true), new THREE.MeshBasicMaterial({map: trees, transparent: true, side: THREE.BackSide, depthWrite: false})); tr.position.y = 26; scene.add(tr);
+  scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length: 180}, (_, i) => dirAA(0, i / 180 * Math.PI * 2, RS * .895))), new THREE.LineBasicMaterial({color: "#9CC0B0", transparent: true, opacity: .55})));
+  const compass = [["N", 0], ["NE", 45], ["E", 90], ["SE", 135], ["S", 180], ["SW", 225], ["W", 270], ["NW", 315]].map(([t, a]) => ({el: label(view, t, "dir"), p: dirAA(-3 * D2R, a * D2R, RS * .85)}));
+  // faint stars, then the three northern patterns
+  const bgPts = []; BGN.forEach(([ra, dec]) => { const p = P(ra, dec); if (p.y > 0) bgPts.push(p); });
+  scene.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(bgPts), new THREE.PointsMaterial({size: 1.6, sizeAttenuation: false, color: "#E6F0FF", transparent: true, opacity: .45, depthWrite: false})));
+  const KEYS = ["dip", "ldip", "cas"], names = [...new Set(KEYS.flatMap(k => FIG[k].stars))], pos = {};
+  names.forEach(n => { pos[n] = P(S[n][0], S[n][1]); const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}));
+    sp.scale.setScalar(.03 * Math.max(.45, 2.4 - S[n][2] * .5)); sp.position.copy(pos[n]); scene.add(sp); });
+  KEYS.forEach(k => { const a = []; FIG[k].lines.forEach(([x, y]) => a.push(pos[x], pos[y])); scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(a), new THREE.LineBasicMaterial({color: "#6EC1E4", transparent: true, opacity: .75}))); });
+  const figLabs = KEYS.map(k => { const ps = FIG[k].stars.map(n => pos[n]), top = ps.reduce((m, q) => q.y > m.y ? q : m, ps[0]), c = ps.reduce((m, q) => m.add(q), new THREE.Vector3()).multiplyScalar(1 / ps.length);
+    return {el: label(view, FIG[k].name), p: new THREE.Vector3(c.x, top.y, c.z)}; });
+  // the pointer line, its gap dots, and Polaris
+  const beads = Array.from({length: 70}, () => { const b = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FF8C42", sizeAttenuation: false, transparent: true, depthWrite: false})); b.scale.setScalar(.016); scene.add(b); return b; });
+  const lineMat = new THREE.LineDashedMaterial({color: "#FF8C42", dashSize: 14, gapSize: 10, linewidth: 2}); let line = null;
+  const dots = Array.from({length: 6}, (_, g) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FF8C42", sizeAttenuation: false, depthWrite: false})); m.scale.setScalar(.035); scene.add(m); return {m, el: label(view, String(g + 1))}; });
+  dots.forEach(d => { d.el.style.color = "#FF8C42"; });
+  const mLab = label(view, "Merak"), dLab = label(view, "Dubhe"); [mLab, dLab].forEach(e => e.style.color = "#FF8C42");
+  const ringTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.strokeStyle = "#FFD66B"; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.stroke(); return new THREE.CanvasTexture(c); })();
+  const polRing = new THREE.Sprite(new THREE.SpriteMaterial({map: ringTex, sizeAttenuation: false, transparent: true, depthWrite: false})); polRing.scale.setScalar(.06); polRing.position.copy(pos.Polaris); scene.add(polRing);
+  const polLab = label(view, "Polaris"); polLab.style.color = "#FFD66B";
+  const down = new THREE.Group(); (() => { const m = new THREE.MeshBasicMaterial({color: "#FFD66B"}); const a = pos.Polaris.clone(), b = dirAA(1.5 * D2R, 0, RS * .97);
+    const len = a.distanceTo(b), mid = a.clone().add(b).multiplyScalar(.5); const sh = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, len - 40, 8), m); sh.position.copy(mid); sh.lookAt(b); sh.rotateX(Math.PI / 2); down.add(sh);
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(12, 30, 16), m); hd.position.copy(b.clone().lerp(a, 15 / len)); hd.lookAt(a); hd.rotateX(-Math.PI / 2); down.add(hd); })(); scene.add(down);
+  const msg = label(view, "Face Polaris: you face north. East is on your right, west on your left."); msg.style.cssText += ";color:#FFD66B;font-size:15px;white-space:normal;width:90%;text-align:center";
+  dragger(view.cv, (dx, dy) => { const k = 600 / Math.max(300, view.cv.clientWidth); look2.azT = Math.max(-170, Math.min(170, look2.azT - dx * k * .18)); look2.altT = Math.max(-35, Math.min(45, look2.altT + dy * k * .18)); });
+  view.onResize = (W, H) => { camera.aspect = W / H; camera.updateProjectionMatrix(); };
+  let lastU = -1, lastA = 1e9, lastB = 1e9;
+  function frame(){
+    if (isOn("t2")) {
+      const u = +$("s2").value / 100;
+      if (u !== lastU || Math.abs(look2.az - lastA) > .01 || Math.abs(look2.alt - lastB) > .01 || view.dirty) { view.dirty = false; lastU = u; lastA = look2.az; lastB = look2.alt;
+        const gaps = u * (GAP[1] / GAP[0]), m = [S.Merak[0], S.Merak[1]], d = [S.Dubhe[0], S.Dubhe[1]], tot = 1 + gaps, pts = [];
+        for (let i = 0; i <= 60; i++) { const [ra, dec] = slerpPt(m, d, tot * i / 60); pts.push(P(ra, dec, RS * .985)); }
+        if (line) { scene.remove(line); line.geometry.dispose(); } line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat); line.computeLineDistances(); scene.add(line);
+        // a thick dotted trail along the line so it reads clearly
+        beads.forEach((b, i) => { const f = i / (beads.length - 1), on = f <= 1; const [ra, dec] = slerpPt(m, d, tot * f); b.position.copy(P(ra, dec, RS * .984)); });
+        const y = look2.az * D2R, pt = LAT - 2 * D2R + look2.alt * D2R; camera.position.set(0, 0, 0); camera.lookAt(Math.cos(pt) * Math.sin(y), Math.sin(pt), -Math.cos(pt) * Math.cos(y));
+        dots.forEach((dt, g) => { const on = g + 1 <= Math.floor(gaps + 1e-6); dt.m.visible = on; if (!on) { dt.el.style.display = "none"; return; } const [ra, dec] = slerpPt(m, d, 2 + g); dt.m.position.copy(P(ra, dec, RS * .98)); place(view, camera, dt.el, dt.m.position, 14, 0, "left"); });
+        const done = u > .97; polRing.material.opacity = done ? 1 : .55; down.visible = done;
+        view.renderer.render(scene, camera);
+        compass.forEach(c => place(view, camera, c.el, c.p)); figLabs.forEach(f => place(view, camera, f.el, f.p, 0, -18));
+        place(view, camera, mLab, pos.Merak, -12, -10, "right"); place(view, camera, dLab, pos.Dubhe, 12, 14, "left"); place(view, camera, polLab, pos.Polaris, 18, 0, "left");
+        msg.style.display = done ? "" : "none"; msg.style.transform = "translate(" + (view.cv.clientWidth / 2) + "px," + (view.cv.clientHeight * .78) + "px) translate(-50%,-50%)";
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+if (webglOK()) { tab4(); tab3(); tab2(); }
