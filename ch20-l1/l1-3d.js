@@ -66,7 +66,7 @@ function tab1(){
         // once fusion starts, most of the gas has fallen into the star: the rest thins to a faint disk
         const done = Math.max(0, Math.min(1, (p - .85) / .15)), dk = done * done * (3 - 2 * done);
         cloud.material.opacity = .9 - .78 * dk;
-        glow.visible = p > .1; glowMat.color.set(fusion ? "#FFD66B" : "#FF6B3D"); glowMat.opacity = (.25 + .7 * heat) * (1 - .45 * dk); glow.scale.setScalar(40 + 260 * heat);
+        glow.visible = p > .1; glowMat.color.set(fusion ? "#FFB347" : "#FF6B3D"); glowMat.opacity = (.25 + .7 * heat) * (1 - .6 * dk); glow.scale.setScalar(40 + 260 * heat - 110 * dk);   /* warm, tighter glow round the finished star (no grey veil) */
         star.visible = fusion; star.scale.setScalar(1 + 1.4 * dk); star.renderOrder = 2;
         arrows.forEach(({ar, d, shaft, head}) => { ar.visible = p < .9 && Math.abs(d.dot(camera.position.clone().normalize())) < .8;   /* an arrow seen end-on looks like a blob */ const r = 250 * shrink + 40, L = Math.max(20, 62 * shrink); ar.position.copy(d).multiplyScalar(r);
           shaft.scale.y = L; shaft.position.y = L / 2; head.position.y = L + 9; });

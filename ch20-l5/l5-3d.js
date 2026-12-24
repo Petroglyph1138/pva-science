@@ -148,7 +148,7 @@ function tab4(){
   const NS = 400, trailPos = new Float32Array((NS + 1) * 3), trail = new THREE.Line(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(trailPos, 3)),
     new THREE.LineBasicMaterial({color: "#FFFFFF", transparent: true, opacity: .9, depthTest: false}));
   trail.renderOrder = 5; scene.add(trail);
-  const packet = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", sizeAttenuation: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending})); packet.scale.setScalar(.07); packet.renderOrder = 6; scene.add(packet);
+  const packet = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", sizeAttenuation: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending})); packet.scale.setScalar(.11); packet.renderOrder = 6; scene.add(packet);
   const earth = new THREE.Mesh(new THREE.SphereGeometry(R * .09, 32, 16), new THREE.MeshBasicMaterial({color: "#6EC1E4"})); earth.position.copy(EARTH); scene.add(earth);
   const eLab = label(view, "Earth (not to scale)", "#6EC1E4", 13);
   const zl = [label(view, "core", "#7A4A00", 13), label(view, "radiative zone", "#7A4A00", 13), label(view, "convective zone", "#5A1E00", 12)];
@@ -264,7 +264,7 @@ function tab1(){
   const lab = (txt, x, y, col, size, w400) => { const e = label(view, txt, col, size); if (w400) e.style.fontWeight = 400; e.dataset.x = x; e.dataset.y = y; return e; };
   const L = {name: lab("", 300, 0, "#FFD66B", 15), dim: lab("too dim to see without a telescope", 300, 124, "#9CC0B0", 12),
     title: lab("SIZE LINEUP", 24, 312, "#9CC0B0", 12), rd: lab("red dwarf", 110, 406, "#D9F2E6", 13), rd2: lab("", 110, 422, "#9CC0B0", 12, true),
-    sn: lab("the Sun", 245, 418, "#FFD66B", 13), sn2: lab("medium: a yellow dwarf", 245, 434, "#9CC0B0", 12, true), gt: lab("a giant", 520, 368, "#3A2200", 15), gt2: lab("many times bigger", 520, 388, "#3A2200", 12, true)};
+    sn: lab("the Sun", 245, 418, "#FFD66B", 13), sn2: lab("medium: a yellow dwarf", 245, 434, "#9CC0B0", 12, true), gt: lab("a giant", 520, 368, "#FFFFFF", 15), gt2: lab("many times bigger", 520, 388, "#FFFFFF", 12, true)};
   const divider = document.createElement("div"); divider.style.cssText = "position:absolute;left:3%;right:3%;height:1px;background:rgba(156,192,176,.3);pointer-events:none"; view.host.appendChild(divider);
   let spin = 0, tiltX = .25, spinT = 0, tiltT = .25; dragger(cv, (dx, dy) => { spinT += dx * .012; tiltT = Math.max(-1.2, Math.min(1.2, tiltT + dy * .008)); });
   let W = 600, H = 460; view.onResize = (w, h) => { W = w; H = h; };

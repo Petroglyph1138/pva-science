@@ -73,10 +73,10 @@ function Cloud(scene, n, seed){ const base = [], pos = new Float32Array(n * 3); 
 function Shells(scene, cols){ const ms = cols.map(c => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), shellMat(c)); scene.add(m); return m; });
   return {set(r0, gap, op){ ms.forEach((m, i) => { m.visible = true; const r = r0 + i * gap; m.scale.set(r, r * (.92 - i * .04), r); m.material.uniforms.op.value = op === undefined ? 1 : op; }); }, off(){ ms.forEach(m => m.visible = false); }}; }
 // a supernova: a white flash with rays flying out in every direction
-function Burst(scene, n){ const f1 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})), f2 = f1.clone(); f2.material = f1.material.clone(); f2.material.color.set(K.sun); scene.add(f1, f2);
+function Burst(scene, n){ const f1 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFE2B0", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})), f2 = f1.clone(); f2.material = f1.material.clone(); f2.material.color.set(K.sun); scene.add(f1, f2);
   const mats = [K.hot, K.sun].map(c => new THREE.MeshBasicMaterial({color: c, transparent: true}));
   const rays = fib(n).map((d, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1, 6), mats[i % 2]); m.quaternion.setFromUnitVectors(UP, d); m.userData.d = d; scene.add(m); return m; });
-  return {set(R, a){ f1.visible = f2.visible = true; f1.scale.setScalar(R * 1.2 * 2.4); f1.material.opacity = Math.min(1, a + .05); f2.scale.setScalar(R * 2.4); f2.material.opacity = Math.min(1, a * .9 + .05);
+  return {set(R, a){ f1.visible = f2.visible = true; f1.scale.setScalar(R * 1.7); f1.material.opacity = Math.min(1, a + .05); f2.scale.setScalar(R * 2.4); f2.material.opacity = Math.min(1, a * .9 + .05);
       mats.forEach(m => m.opacity = a); rays.forEach(m => { m.visible = true; m.scale.y = R * .55; m.position.copy(m.userData.d).multiplyScalar(R * .775); }); },
     off(){ f1.visible = f2.visible = false; rays.forEach(m => m.visible = false); }}; }
 // 3D arrows
@@ -115,7 +115,7 @@ function StageScene(view){ const sc = view.scene; bgStars(sc, 11);
   const cloud = Cloud(sc, 1600, 5), ball = Ball(sc), shells = Shells(sc, [K.blue, K.hot, K.dust]), left = Shells(sc, [K.hot, K.hot]), burst = Burst(sc, 30);
   const hole = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 24), new THREE.MeshBasicMaterial({color: "#000000"})); sc.add(hole);
   const rim = new THREE.Sprite(new THREE.SpriteMaterial({map: (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.beginPath(); g.arc(32, 32, 29, 0, 7); g.stroke(); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false})); rim.scale.setScalar(33); sc.add(rim);
-  const disk = new THREE.Mesh(new THREE.TorusGeometry(34, 3, 12, 64), new THREE.MeshBasicMaterial({color: K.sun, transparent: true, opacity: .85})); disk.rotation.set(Math.PI / 2 - .55, 0, .25); sc.add(disk);
+  const disk = new THREE.Mesh(new THREE.TorusGeometry(42, 1.5, 12, 96), new THREE.MeshBasicMaterial({color: "#FFE2A0", transparent: true, opacity: .95, blending: THREE.AdditiveBlending})); disk.rotation.set(Math.PI / 2 - .55, 0, .25); sc.add(disk);
   const all = () => { cloud.off(); ball.off(); shells.off(); left.off(); burst.off(); hole.visible = rim.visible = disk.visible = false; };
   return (st, f, now) => { all(); const k = st.kind;
     if (k === "cloud") cloud.set(mixn(150, 95, f), 1, 1, 0);
