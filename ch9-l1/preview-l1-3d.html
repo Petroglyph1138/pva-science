@@ -96,7 +96,7 @@ canvas.day{background:#CFE8F7}
 .w3d svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tagl{position:absolute;left:0;top:0;font-weight:700;font-size:14px;line-height:1.25;color:var(--ink);background:rgba(255,255,255,.94);border-radius:7px;padding:3px 8px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .tagl.me{color:#fff;background:#1864AB}.tagl.ref{color:#fff;background:#B8460A}.tagl.big{font-size:15px}
-.inset{position:absolute;right:8px;bottom:8px;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.inset{box-sizing:content-box;position:absolute;right:8px;bottom:8px;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.4)}
 .inset span{position:absolute;left:0;top:0;background:#fff;color:var(--ink);font-size:12px;font-weight:700;padding:1px 6px 2px;border-radius:0 0 6px 0}
 .defs{margin:4px 0 0;font-size:14px;line-height:1.45}
 table.rel{font-size:14px;margin-top:6px}table.rel td{padding:5px 6px}#r1{margin:8px 0 2px}
@@ -150,11 +150,11 @@ table.rel{font-size:14px;margin-top:6px}table.rel td{padding:5px 6px}#r1{margin:
    <label>Where are you?</label>
    <div class="seg" id="w2">
     <button aria-pressed="true" data-v="in">In a seat on the bus</button>
-    <button aria-pressed="false" data-v="out">At the bus stop</button>
+    <button aria-pressed="false" data-v="out">Near the bus stop</button>
    </div>
    <label>Pick a reference point</label>
    <div class="seg" id="ref2">
-    <button aria-pressed="true" data-v="friend">The friend next to the rider</button>
+    <button aria-pressed="true" data-v="friend">A friend in the same seat</button>
     <button aria-pressed="false" data-v="seat">The seat in front</button>
     <button aria-pressed="false" data-v="tree">A tree</button>
     <button aria-pressed="false" data-v="sign">The bus stop sign</button>
@@ -177,10 +177,10 @@ table.rel{font-size:14px;margin-top:6px}table.rel td{padding:5px 6px}#r1{margin:
   <div class="panel">
    <div class="hrow"><h2>Choose a reference point</h2><button class="watch" data-video="moving">Watch the video</button></div>
    <div class="status" style="min-height:0">You are the driver, leaving home for the store. Pick a reference point and watch the distance.</div>
-   <div class="only3d"><label>Where are you looking from?</label>
+   <div class="only3d"><label>Choose a camera view</label>
    <div class="seg" id="v3">
     <button aria-pressed="true" data-v="street">Across the street</button>
-    <button aria-pressed="false" data-v="driver">The driver's seat</button>
+    <button aria-pressed="false" data-v="driver">From the driver's seat</button>
    </div></div>
    <label>Pick a reference point</label>
    <div class="seg" id="ref3">
@@ -386,7 +386,7 @@ function dorito1(view, v1, v2){
 // ---------- 2. The school bus window (side view) ----------
 const c2 = $("c2"), x2 = hiDPI(c2), PX = 20;   // 20 px = 1 m
 const where2 = seg("w2"), ref2 = seg("ref2");
-let m2 = 0, last2 = 0, run2 = false; const END2 = 32;   // m2: how far the bus has driven, in meters
+let m2 = 0, last2 = 0, run2 = false, was2 = null, up2 = false; const END2 = 22, SLOW2 = .3;   // m2: how far the bus has driven, in meters
 const btn2 = () => { $("p2").textContent = run2 ? "Pause" : m2 >= END2 ? "Play again" : "Play"; };
 $("p2").addEventListener("click", () => { if (+$("s2").value === 0) return; if (!run2 && m2 >= END2) m2 = 0; run2 = !run2; btn2(); });
 $("b2").addEventListener("click", () => { m2 = 0; run2 = false; btn2(); });
@@ -416,7 +416,7 @@ function draw2(t){
   const dt = last2 ? Math.min(.05, (t - last2) / 1000) : 0; last2 = t;
   const v = +$("s2").value, ms = v / 3.6; $("l2").textContent = "Bus speed: " + v + " km/h (" + mph(v) + " mph)";
   $("p2").disabled = v === 0; if (v === 0 && run2) { run2 = false; btn2(); }
-  if (run2) { m2 = Math.min(END2, m2 + ms * dt); if (m2 >= END2) { run2 = false; btn2(); } }
+  if (run2) { m2 = Math.min(END2, m2 + ms * dt * SLOW2); if (m2 >= END2) { run2 = false; btn2(); } }
   const busX = -50 + m2 * PX;        // world x of the bus's rear
   const inside = where2() === "in", camX = inside ? busX - 180 : 0;
   const base = 300, X = (wx) => wx - camX; let px = 0;
@@ -457,12 +457,12 @@ function draw2(t){
   const moving = v > 0 && (refName === "tree" || refName === "sign");
   if (!PVA3D.t2) { x2.strokeStyle = C.accent; x2.lineWidth = 2; x2.setLineDash([5, 4]); x2.beginPath(); x2.moveTo(Math.max(-5, Math.min(605, rx)), 232); x2.lineTo(Math.max(-5, Math.min(605, fx)), 232); x2.stroke(); x2.setLineDash([]); }
   const refLabel = {friend: inside ? "your friend" : "the friend", seat: "the seat in front", tree: "the tree", sign: "the bus stop sign"}[refName];
-  $("r2").textContent = (inside ? "You to " : "Rider to ") + refLabel + ": " + dist.toFixed(1) + " m";
+  $("r2").textContent = (inside ? "You to " : "Rider to ") + refLabel + ": " + dist.toFixed(1) + " m" + (!run2 ? "" : !moving ? " (not changing)" : was2 !== null && Math.abs(dist - was2) > 1e-6 ? (up2 = dist > was2) ? " (growing)" : " (shrinking)" : up2 ? " (growing)" : " (shrinking)"); was2 = dist;
   const who = inside ? "you are" : "the rider is", Who = inside ? "You are" : "The rider is", end = m2 >= END2, start = m2 === 0;
   const st = v === 0 ? "The bus is stopped, so " + who + " not moving compared with anything here. Raise the bus speed to go."
-    : !run2 ? (start ? "Press Play: the bus will go " + v + " km/h. Watch the distance to " + refLabel + ". Will it change?"
+    : !run2 ? (start ? "Press Play: the bus will go " + v + " km/h, shown in slow motion. Watch the distance to " + refLabel + ". Will it change?"
       : (end ? "The ride is over. " : "Paused. ") + (moving ? "The distance to " + refLabel + " changed during the ride, so compared with " + refLabel + ", " + (inside ? "you were" : "the rider was") + " moving." : "The distance to " + refLabel + " stayed the same" + (end ? " the whole ride" : " so far") + ", so compared with " + refLabel + ", " + (inside ? "you were" : "the rider was") + " not moving."))
-    : moving ? "Compared with " + refLabel + ", " + who + " moving at " + v + " km/h: the distance keeps changing. " + (inside ? "From your seat, the bus seems still and the trees and sign slide backward." : "From the bus stop, the bus and everyone on it roll past you.")
+    : moving ? "Compared with " + refLabel + ", " + who + " moving at " + v + " km/h. The distance keeps changing."
     : "Compared with " + refLabel + ", " + who + " not moving: the distance stays the same, even though the bus is going " + v + " km/h.";
   if ($("st2").textContent !== st) $("st2").textContent = st;
 }
@@ -542,15 +542,19 @@ function draw3(t){
   if (PVA3D.t3 && refName === "tree" && !minU) { let m = 1e9; for (let q = 0; q <= 1; q += .005) { const e = dist(q); if (e < m) { m = e; minU = q; } } dist(u); }   // the closest moment of the whole trip
   const closest = PVA3D.t3 && refName === "tree" && !parked && Math.abs(u - minU) < .006;
   const name = {house: "the house", tree: "the tree", pass: "your passenger", truck: "the truck"}[refName];
-  $("r3").textContent = "You to " + name + ": " + d.toFixed(1) + " m " + (u >= 1 && refName !== "pass" ? "" : closest ? "(closest here)" : changing ? (dd > 0 ? "(growing)" : "(shrinking)") : "(not changing)");
+  $("r3").textContent = "You to " + name + ": " + d.toFixed(1) + " m " + ((u >= 1 || (u === 0 && !run3)) && refName !== "pass" ? "" : closest ? "(closest here)" : changing ? (dd > 0 ? "(growing)" : "(shrinking)") : "(not changing)");
   let st;
   if (refName === "pass") st = "Your passenger rides with you, so the distance never changes. Compared with your passenger, you are not moving, even while the car drives away.";
-  else if (refName === "truck") st = u < .08 ? "The car hasn't moved yet, but the distance to the truck is already changing, because the truck is moving. A moving reference point makes it hard to tell who moved." : "The distance to the truck changes, but the truck is moving over the ground too, so you can't tell how much of the change is you. To find out whether you are moving compared with the ground, pick something that stays put on the ground.";
+  else if (refName === "truck") st = u < .08 ? "Before your car even moves, the distance to the truck starts changing, because the truck is moving. A moving reference point makes it hard to tell who moved." : "The distance to the truck changes, but the truck is moving over the ground too, so you can't tell how much of the change is you. To find out whether you are moving compared with the ground, pick something that stays put on the ground.";
   else st = parked ? "Parked in the driveway: the distance to " + name + " is not changing, so you are not moving compared with it." : u >= 1 ? "You are " + d.toFixed(1) + " m from " + name + " now. The distance changed, so your position changed: you moved." : "The distance to " + name + " keeps changing, and " + name + " stays put. Your position is changing, so you are moving. Things that stay put on the ground, like trees and buildings, make the best reference points for a trip.";
   if ($("st3").textContent !== st) $("st3").textContent = st;
 }
 function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); else last2 = 0; if (active === "t3") draw3(t); else last3 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+// on a phone, the distance sits right under the picture so both can be seen together
+(function(){ const mq = matchMedia("(max-width:700px)"), home = ["t2", "t3"].map(id => { const r = $("r" + id[1]); return [r, r.parentNode, r.nextSibling, $(id).querySelector(".panel")]; });
+  const put = () => home.forEach(([r, par, next, first]) => { if (mq.matches) first.insertBefore(r, first.querySelector(":scope > label, :scope > .row")); else par.insertBefore(r, next); });
+  mq.addEventListener("change", put); put(); })();
 
 // ---------- lesson videos (pop-up player) ----------
 (function(){
@@ -602,6 +606,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l1-3d.js?v=3"></script>
+<script type="module" src="l1-3d.js?v=7"></script>
 </body>
 </html>
