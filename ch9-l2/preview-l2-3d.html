@@ -101,7 +101,7 @@ canvas.day{background:#CFE8F7}
 .tagl.me{color:#fff;background:#1864AB}.tagl.ref{color:#fff;background:#B8460A}.tagl.big{font-size:15px}
 .inset{box-sizing:content-box;position:absolute;right:8px;bottom:8px;border:2px solid #fff;border-radius:8px;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.4)}
 .inset span{position:absolute;left:0;top:0;background:#fff;color:var(--ink);font-size:12px;font-weight:700;padding:1px 6px 2px;border-radius:0 0 6px 0}
-.only3d{display:none}.has3d .only3d{display:block}.has3d .seg.only3d{display:flex}
+body:not(.has3d) .only3d{display:none}.has3d .only3d{display:block}.has3d .seg.only3d{display:flex}
 .fb4{font-size:15px;min-height:1.5em;margin:4px 0 0}.fb4.yes{color:#237A35;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 2px;font-size:14px;font-weight:600}.key i{display:inline-block;width:20px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
@@ -148,7 +148,7 @@ button:disabled{opacity:.45;cursor:default}
 <section id="t2">
  <div class="wrap">
   <div class="panel"><canvas id="c2" class="day" width="600" height="400" aria-label="An object moving along a straight path with a mark for each unit of time, showing the same distance each time"></canvas>
-   <div class="row" style="margin-top:10px"><button class="act" id="p2">Play</button></div></div>
+   <div class="row" style="margin-top:10px"><button class="act" id="p2">Play</button><span style="font-weight:650;font-size:14px;margin-left:auto">Compared with:</span><div class="seg" id="ref2"><button aria-pressed="true" data-v="ground">The ground (not moving)</button><button aria-pressed="false" data-v="beside">Someone beside it, same speed</button></div></div></div>
   <div class="panel">
    <h2>Speed = distance ÷ time</h2>
    <label>Pick a trip</label>
@@ -158,8 +158,6 @@ button:disabled{opacity:.45;cursor:default}
    <label for="t2s" id="lt2">Time</label>
    <input id="t2s" type="range" min="1" max="100" value="50">
    <div id="dor2"></div>
-   <label>Compared with what?</label>
-   <div class="seg" id="ref2"><button aria-pressed="true" data-v="ground">The ground (a reference point that is not moving)</button><button aria-pressed="false" data-v="beside">Someone beside it, going the same speed</button></div>
    <div class="status" id="st2"></div>
    <div class="think"><b>Think:</b> What does "per" mean in meters per second? Find the speed for the car trip. Why does a speed always need a reference point? (Key Facts 1, 3 and 4)</div>
   </div>
@@ -172,7 +170,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="panel">
    <h2>Make a distance-time graph</h2>
    <label>Tell the walker what to do</label>
-   <div class="seg" id="k3"><button aria-pressed="false" data-v="walk">Walk</button><button aria-pressed="false" data-v="fast">Walk fast</button><button aria-pressed="false" data-v="stop">Stop and wait</button><button aria-pressed="false" data-v="speedup">Speed up slowly</button></div>
+   <div class="seg" id="k3"><button aria-pressed="false" data-v="walk">Walk</button><button aria-pressed="false" data-v="fast">Walk fast</button><button aria-pressed="false" data-v="stop">Stop and wait</button><button aria-pressed="false" data-v="speedup">Speed up to a run</button></div>
    <div class="row" style="margin-top:6px"><button class="act" id="h3" disabled>Pause</button><button class="act" id="b3">Start over</button></div>
    <div class="readout" id="r3"></div>
    <div class="status" id="st3"></div>
@@ -421,11 +419,12 @@ function draw1(now){
   setText("m1v", Math.round(kmh) + " km/h"); setText("m1a", t > .5 ? Math.round(avg * 3.6) + " km/h (" + fmt(avg, 1) + " m/s)" : "—");
   const done = t >= LAP_S - .01;
   setText("r1", done ? "Average speed for the lap: about 239 km/h" : "Readout: " + Math.round(kmh) + " km/h");
-  const st = t < .01 ? "Press Play to drive Lewis Hamilton's fastest qualifying lap at the Suzuka track in Japan (2017). A timed lap starts with the car already going fast. The readout shows instantaneous speed: the speed at one moment."
+  const st = t < .01 ? "Press Play to drive Lewis Hamilton's pole-position lap at Suzuka, Japan, in 2017. (Pole means he was the fastest in qualifying.) A timed lap starts with the car already going fast. The readout shows instantaneous speed: the speed at one moment."
     : done ? "Lap done: 5,807 meters in 87.319 seconds. His average speed for the whole lap was about 66.5 m/s, or 239 km/h, much lower than his top speed of about 330 km/h, because he slowed down for the turns. See the math step by step on Tab 2 (Hamilton's lap)."
     : run1 ? "Watch both numbers. Which one jumps around, and which one changes slowly?"
     : kmh < 130 ? "Slow turn! The slowest turn on this lap is about 89 km/h. Slow parts pull the average down."
-    : kmh > 300 ? "Flat out on the straight, over 300 km/h. The readout is high, but the average counts the slow turns too."
+    : STATE1[S1.i % N1] === "down" ? "Braking for a turn: the readout is dropping fast, but the average changes only a little."
+    : kmh > 300 && STATE1[S1.i % N1] === "steady" ? "Flat out on the straight, over 300 km/h. The readout is high, but the average counts the slow turns too."
     : "The readout keeps changing: that's instantaneous speed. The average is the total distance so far divided by the total time so far.";
   setText("st1", st);
 }
@@ -460,7 +459,7 @@ function draw2(now){
   x2.fillStyle = "rgba(0,0,0,.18)"; x2.fillRect(L - 20, y + 18, FULL + 40, 3);
   x2.fillStyle = "rgba(255,255,255,.78)"; rr(x2, L - 30, y + 26, FULL + 60, 74, 10); x2.fill();
   for (let k = 0; k <= chunks; k++) { const X = L + (R - L) * k / chunks; x2.strokeStyle = COL.ink; x2.lineWidth = 2; x2.beginPath(); x2.moveTo(X, y + 18); x2.lineTo(X, y + 30); x2.stroke();
-    if ((chunks - k) % Math.ceil(54 * FS / ((R - L) / chunks)) === 0) { tag(x2, fmt(chunkT * k, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "h" : "s"), X, y + 46, COL.ink, 12); tag(x2, fmt(D * k / chunks, trip2 === "f1" ? 0 : 0) + " " + (T.du === "miles" ? "mi" : "m"), X, y + 62, COL.soft, 12, "center", "600"); } }
+    if ((chunks - k) % Math.ceil(54 * FS / ((R - L) / chunks)) === 0) { tag(x2, fmt(chunkT * k, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "h" : "s"), X, y + 46, COL.ink, 12); tag(x2, fmt(D * k / chunks, trip2 === "f1" ? 0 : 0) + " " + (T.du === "miles" ? "mi" : "m"), trip2 === "f1" && k === chunks ? 582 : X, y + 62, COL.soft, 12, trip2 === "f1" && k === chunks ? "right" : "center", "600"); } }
   { const X0 = L, X1 = L + (R - L) / chunks; x2.strokeStyle = COL.accent; x2.lineWidth = 3; x2.beginPath(); x2.moveTo(X0, y - 40 - up); x2.lineTo(X1, y - 40 - up); x2.stroke();
     { const lb = "each " + fmt(chunkT, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "hour" : "s") + ": " + fmt(D / chunks, trip2 === "f1" ? 0 : 1).replace(/\.0$/, "") + " " + T.unitD, lx = X0 + 6;
       x2.font = "bold " + 13 * FS + "px " + F; const lw = x2.measureText(lb).width; x2.fillStyle = "rgba(255,255,255,.85)"; rr(x2, lx - 6, y - 51 - up - 12 * FS, lw + 12, 5 + 17 * FS, 8); x2.fill();
@@ -487,7 +486,7 @@ function draw2(now){
 
 // ---------- 3. Make a distance-time graph ----------
 const c3 = $("c3"), x3 = hiDPI(c3);
-const MODE = {walk: {v: 1.3, name: "walking"}, fast: {v: 2.6, name: "walking fast"}, stop: {v: 0, name: "stopped"}, speedup: {v: null, name: "speeding up"}};
+const MODE = {walk: {v: 1.3, name: "walking"}, fast: {v: 1.95, name: "walking fast"}, stop: {v: 0, name: "stopped"}, speedup: {v: null, name: "speeding up"}};
 let g3 = {t: 0, d: 0, v: 0, mode: null, pts: [[0, 0]], parts: [], last: 0};
 const mode3 = seg("k3", (m) => { if (g3.t >= 60 || g3.d >= 100) return; g3.mode = m; g3.parts.push({m, t0: g3.t, d0: g3.d}); g3.paused = false; });
 $("h3").addEventListener("click", () => { g3.paused = !g3.paused; });
@@ -587,7 +586,8 @@ function draw4(){
     x4.fillStyle = "#FFFFFF"; x4.beginPath(); x4.arc((X0 + X1) / 2 - 12, (Y0 + Y1) / 2 - 14, 12, 0, 7); x4.fill(); x4.strokeStyle = COL.ink; x4.lineWidth = 1.5; x4.stroke();
     tag(x4, p.n, (X0 + X1) / 2 - 12, (Y0 + Y1) / 2 - 9, COL.ink, 14); });
   if (lab4) { const [p, X0, Y0, X1, Y1] = lab4, B = COL.blue;   // labels last, so nothing covers them
-    if (p.rise === 0) tag(x4, "run " + p.dur + " s, rise 0 m", Math.max(gx + 70 * FS, Math.min(gx + gw - 70 * FS, (X0 + X1) / 2)), Y0 + 10 + 12 * FS, B, 12, "center", "bold", true);
+    if (p.rise === 0 && FS > 1) { tag(x4, "run " + p.dur + " s", (X0 + X1) / 2, Y0 + 26, B, 12, "center", "bold", true); tag(x4, "rise 0 m", (X0 + X1) / 2, Y0 + 45, B, 12, "center", "bold", true); }
+    else if (p.rise === 0) tag(x4, "run " + p.dur + " s, rise 0 m", Math.max(gx + 70 * FS, Math.min(gx + gw - 70 * FS, (X0 + X1) / 2)), Y0 + 10 + 12 * FS, B, 12, "center", "bold", true);
     else { tag(x4, "run " + p.dur + " s", (X0 + X1) / 2 + 10, Math.min(Y0 + 6 + 10 * FS, gy + gh - 7), B, 12, "center", "bold", true); const left = X1 + 6 + 74 * FS > 596; tag(x4, "rise " + p.rise + " m", left ? X1 - 6 : X1 + 6, left ? Y0 - (Y0 - Y1) * .3 : (Y0 + Y1) / 2 + 4, B, 12, left ? "right" : "left", "bold", true); } }
 }
 function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); else last2 = 0; if (active === "t3") draw3(t); else g3.last = 0; if (active === "t4") draw4(t); requestAnimationFrame(loop); }
@@ -645,6 +645,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l2-3d.js?v=5"></script>
+<script type="module" src="l2-3d.js?v=6"></script>
 </body>
 </html>

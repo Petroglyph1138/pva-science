@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector
 function setup1(){
   const {PATH, START, STATE, COLORS} = PVA3D.lap, N = PATH.length;
   document.body.classList.add("has3d");
-  const view = makeView($("c1"), .5, "A race car on a loop track, seen from above or from behind the car. The track behind the car is colored by whether it was speeding up, steady or slowing down");
+  const view = makeView($("c1"), .465, "A race car on a loop track, seen from above or from behind the car. The track behind the car is colored by whether it was speeding up, steady or slowing down");
   const scene = new THREE.Scene(), light = daylight(view, scene, {near: 120, far: 520, size: 40, sun: [-16, 30, 18]}), fog = scene.fog;
   // The lap is drawn 4 times shorter than the real 5,807 m. The lap also plays 4 times fast, so from behind the car the road goes by at its real speed.
   let len = 0; for (let i = 0; i < N; i++) { const a = PATH[i], b = PATH[(i + 1) % N]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); }
@@ -22,7 +22,7 @@ function setup1(){
   const flat = (g, m) => { m.side = THREE.DoubleSide; const q = new THREE.Mesh(g, m); q.receiveShadow = true; q.frustumCulled = false; scene.add(q); return q; };
   ground(2400, 2400, tex.grass(90, 90), 0, -.35, 0, scene);
   flat(band(-HALF - 3, HALF + 3, -.12), std("#B9B49F", .95)); flat(band(-HALF, HALF, 0), std("#FFFFFF", .95, 0, {map: tex.asphalt(1, 1)}));
-  const paintW = std("#F4F5F6", .7); [-1, 1].forEach(s => flat(band(s * (HALF - .7), s * (HALF - .3), .05), paintW));
+  const paintW = std("#F4F5F6", .7); [-1, 1].forEach(s => flat(band(s * (HALF - .5) - .2, s * (HALF - .5) + .2, .05), paintW));
   const trail = flat(band(-2.6, 2.6, .09, STATE.map(k => new THREE.Color(COLORS[k]))), new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .85, toneMapped: false}));
   const wide = new THREE.Mesh(band(-HALF + .6, HALF - .6, .12, STATE.map(k => new THREE.Color(COLORS[k]))), new THREE.MeshBasicMaterial({vertexColors: true, toneMapped: false, side: THREE.DoubleSide})); wide.frustumCulled = false; scene.add(wide);   // a wider trail for the view from above
   // red and white curbs where the track bends
@@ -51,7 +51,7 @@ function setup1(){
     if (above) { car.g.scale.setScalar(big); cam.fov = 33; cam.position.set(0, 455, 285); cam.lookAt(0, 0, 8); scene.fog = null; shadows(true, 0, 0); }
     else { car.g.scale.setScalar(1); const q = at(i - 9), a = at(i + 14); cam.fov = 58; cam.position.set(q[0], 3.1, q[1]); cam.lookAt(a[0], 1.1, a[1]); scene.fog = fog; shadows(false, p[0] + d[0] * 18, p[1] + d[1] * 18); }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); r.render(scene, cam);
-    if (!above) { const iw = Math.round(clamp(W * .36, 124, 224)), ih = iw / 2; inset.style.width = iw + "px"; inset.style.height = ih + "px"; inset.firstChild.textContent = small ? "Top" : "From above"; car.g.scale.setScalar(6); wide.visible = true; trail.visible = false; scene.fog = null; sh.autoUpdate = false; r.shadowMap.autoUpdate = false;
+    if (!above) { const iw = Math.round(clamp(W * .36, 124, 224)), ih = iw / 2; inset.style.width = iw + "px"; inset.style.height = ih + "px"; inset.firstChild.textContent = small ? "Top" : "From above"; inset.firstChild.style.display = Math.abs(p[0] + .12 * 318) < 105 && p[1] < 60 ? "none" : ""; car.g.scale.setScalar(6); wide.visible = true; trail.visible = false; scene.fog = null; sh.autoUpdate = false; r.shadowMap.autoUpdate = false;
       r.setScissorTest(true); r.setViewport(W - iw - 10, H - ih - 10, iw, ih); r.setScissor(W - iw - 10, H - ih - 10, iw, ih); r.render(scene, top); r.setScissorTest(false); r.setViewport(0, 0, W, H); r.shadowMap.autoUpdate = sh.autoUpdate = true;
       dot.style.display = ""; dot.setAttribute("cx", W - 10 - iw / 2 + p[0] / 318 * iw / 2); dot.setAttribute("cy", 10 + ih / 2 + p[1] / 159 * ih / 2); } else dot.style.display = "none";
     const word = {up: "speeding up", down: "slowing down", steady: "constant speed"}[state]; tV.el.style.color = COLORS[state];
