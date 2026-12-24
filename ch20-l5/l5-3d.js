@@ -117,8 +117,11 @@ function tab3(){
         view.renderer.render(scene, camera);
         // each label sits to the right, with a line to its layer on the cut face (along the diagonal of the z = 0 face)
         const W = view.cv.clientWidth, H = view.cv.clientHeight; let svg = "";
-        labs.forEach((el, i) => { const r = mids[i] * R, a = Math.PI / 4, p = new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 1);
-          const [x, y] = screen(view, camera, p), on = i === sel, lx = Math.min(W * .7, W - el.offsetWidth - 8), ly = H * (.2 + i * .13);
+        /* Colin 2026-12-24: no crossing label lines. The label rows follow the order of the dots on screen, top to bottom. */
+        const pts = labs.map((el, i) => { const r = mids[i] * R, a = Math.PI / 4; return screen(view, camera, new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 1)); });
+        const rank = pts.map((p, i) => i).sort((u, v) => pts[u][1] - pts[v][1]), row = []; rank.forEach((i, k) => row[i] = k);
+        labs.forEach((el, i) => {
+          const [x, y] = pts[i], on = i === sel, lx = Math.min(W * .7, W - el.offsetWidth - 8), ly = H * (.2 + row[i] * .13);
           el.style.color = on ? "#FFFFFF" : "#9CC0B0"; el.style.fontSize = (on ? 16 : 14) + "px"; put(el, lx, ly, "left");
           svg += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (lx - 6).toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + (on ? "#FFFFFF" : "rgba(217,242,230,.5)") + '" stroke-width="' + (on ? 2 : 1) + '"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + (on ? "#FFFFFF" : "rgba(217,242,230,.7)") + '"/>'; });
         view.lines.innerHTML = svg;

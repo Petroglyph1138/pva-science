@@ -229,8 +229,8 @@ function tab4(){
   const pockets = POCKETS.map(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshLambertMaterial({color: p.warm ? "#FF8C42" : "#6EC1E4", transparent: true, opacity: .38, depthWrite: false})); scene.add(m); return m; });
   const eye = new THREE.Group(); const white = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshLambertMaterial({color: "#D9F2E6"})); white.scale.set(22, 11, 14); eye.add(white);
   const pupil = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({color: "#0B1B2B"})); pupil.position.y = 6; pupil.scale.set(1, .5, 1); eye.add(pupil); eye.position.copy(P(210, 392)); scene.add(eye);
-  /* Preview (Colin's "your eye" idea, 2026-12-24): a small person on a hill looking up replaces the eye blob. Off unless the page sets window.PVA_EYE = "person". */
-  const PERSON = window.PVA_EYE === "person";
+  /* Colin's "your eye" idea, 2026-12-24: a small person on a hill looking up replaces the eye blob. */
+  const PERSON = true;   /* Colin approved the person on the hill, 2026-12-24 */
   if (PERSON) { white.visible = false; pupil.visible = false;
     const skin = new THREE.MeshLambertMaterial({color: "#D9F2E6"}), part = (g, x, y, z) => { const m = new THREE.Mesh(g, skin); m.position.set(x, y, z || 0); eye.add(m); return m; };
     part(new THREE.SphereGeometry(6, 24, 16), 0, 0); part(new THREE.CapsuleGeometry(4.6, 9, 6, 12), 0, -13.5);
