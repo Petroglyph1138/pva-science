@@ -1,7 +1,7 @@
 // Ch9 L1 in 3D (three.js): the race track, the school bus and the street.
 // The page's main script still runs the sliders, buttons, numbers and text, and hands each picture its state through PVA3D.
 // If WebGL is missing, the flat pictures stay.
-import {THREE, webglOK, mod, clamp, rng, tex, textTex, std, M, mesh, rbox, box, cyl, rod, bake, makeView, makeLabel, svgEl, project, daylight, ground, trees, person, loft, raceCar, schoolBus, BUS, sedan, boxTruck, house} from "../lib/pva-world.js?v=1";
+import {THREE, webglOK, mod, clamp, rng, tex, textTex, std, M, mesh, rbox, box, cyl, rod, bake, makeView, makeLabel, svgEl, project, daylight, ground, trees, person, loft, raceCar, schoolBus, BUS, sedan, boxTruck, house} from "../lib/pva-world.js?v=2";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ORANGE = "#E8590C", BLUE = "#1C6FC4";
@@ -41,31 +41,32 @@ function setup1(){
   const zA = 2.6, zB = -2.6, mast = new THREE.Group(); rod([-.7, .9, 0], [-.7, 1.25, 0], .03, M.dark, mast); mesh(rbox(.26, .16, .16, .03), M.black, -.68, 1.3, 0, mast); mesh(cyl(.05, .05, 16), M.steel, -.53, 1.3, 0, mast).rotation.z = Math.PI / 2; bake(mast); B.g.add(mast);
   const cam = persp(52), top = new THREE.OrthographicCamera(-19, 19, 8.5, -8.5, 1, 120); sizing(view, cam);
   const inset = document.createElement("div"); inset.className = "inset"; inset.innerHTML = "<span>From above</span>"; view.host.appendChild(inset);
-  const tA = makeLabel(view), tB = makeLabel(view), tG = makeLabel(view), tM = makeLabel(view, "me"), tL = makeLabel(view, "big"), tI = makeLabel(view, "me"); tA.el.style.color = "#B8460A"; tB.el.style.color = "#1864AB";
-  $("cap1").textContent = "Shown in slow motion, about 7 times slower than real life. The small picture shows the same moment from above.";
-  let yaw = 0, was = "", laps = 0, lapAt = -9;
+  const tP = makeLabel(view, "big"), tW = makeLabel(view), tA = makeLabel(view), tB = makeLabel(view), tG = makeLabel(view), tM = makeLabel(view, "me"), tL = makeLabel(view, "big"), tI = makeLabel(view, "me"); tA.el.style.color = "#B8460A"; tB.el.style.color = "#1864AB";
+  $("cap1").textContent = "Shown in slow motion, about 7 times slower than real life. The small picture shows the same moment from above. From the pit wall, the cars keep coming around again.";
+  let yaw = 0, pan = 0, was = "", laps = 0, lapAt = -9;
   const say = (v) => v === 0 ? "not moving" : Math.abs(v) + " km/h " + (v > 0 ? "forward" : "backward");
-  PVA3D.t1 = ({view: who, s, d, v1, v2, laps: n}) => {
+  PVA3D.t1 = ({view: who, s, d, v1, v2, laps: n, run}) => {
     if (!view.W) return; const now = performance.now() / 1000; if (n !== laps) { laps = n; lapAt = now; }
-    const pit = who === "pit", obs = pit ? 0 : who === "car1" ? s : s + d, H = 55;
+    const pit = who === "pit", obs = pit ? 0 : who === "car1" ? s : s + d, H = 24;
     const xA = pit ? mod(s + H, 2 * H) - H : s - obs, xB = pit ? mod(s + d + H, 2 * H) - H : s + d - obs;
     world.position.x = -mod(obs, PER); A.g.position.set(xA, 0, zA); B.g.position.set(xB, 0, zB); A.spin(s); B.spin(s + d);
     A.helmet.visible = A.halo.visible = who !== "car1"; mast.visible = who !== "car2"; you.visible = false; light.follow(pit ? 0 : (xA + xB) / 2, 0);
-    if (pit) { cam.fov = 58; look(cam, V(0, 2.5, 11.4), V(0, -.05, 0)); }
+    if (pit) { cam.fov = 58; const want = clamp(xA, -11, 11); if (was !== who) pan = want; pan += (want - pan) * .1; look(cam, V(0, 2.4, 10.7), V(pan * .8, .1, 0)); }
     else { const me = who === "car1", other = me ? B : A, side = me ? -1 : 1, dx = other.g.position.x, a = Math.atan2(5.2, dx), want = clamp(a * .82, .45, 1.95);
       if (was !== who) yaw = want; yaw += (want - yaw) * .12; cam.fov = 64; const p = me ? V(-.3, 1.06, zA - .02) : V(-.5, 1.36, zB + .0); look(cam, p, V(p.x + Math.cos(yaw) * 10, p.y - 1.1, p.z + side * Math.sin(yaw) * 10)); }
     cam.updateProjectionMatrix(); was = who;
     // main picture
     const r = view.renderer, W = view.W, Hh = view.H; r.setScissorTest(false); r.setViewport(0, 0, W, Hh); r.render(scene, cam);
     // from above, in the corner
-    const iw = Math.round(clamp(W * .42, 130, 260)), ih = Math.round(iw * 17 / 38); inset.style.width = iw + "px"; inset.style.height = ih + "px";
+    const iw = Math.round(clamp(W * .42, 150, 260)), ih = Math.round(iw * 17 / 38); inset.style.width = iw + "px"; inset.style.height = ih + "px";
     const cx = pit ? 0 : 0; top.position.set(cx, 60, pit ? 3.2 : 1); top.up.set(0, 0, -1); top.lookAt(cx, 0, pit ? 3.2 : 1); you.visible = pit; you.position.set(0, .3, 10.4); you.scale.setScalar(1.9); A.helmet.visible = A.halo.visible = true;
     const fog = scene.fog; scene.fog = null; r.shadowMap.autoUpdate = false; r.setScissorTest(true); r.setViewport(W - iw - 10, 10, iw, ih); r.setScissor(W - iw - 10, 10, iw, ih); r.render(scene, top); r.shadowMap.autoUpdate = true; scene.fog = fog; r.setScissorTest(false);
     // labels
-    const vO = pit ? 0 : who === "car1" ? v1 : v2, small = W < 460, tag = (t, car, name, v) => { const q = project(view, cam, V(car.g.position.x, 1.5, car.g.position.z)); q.on ? t.set(name + (small ? "" : ": " + say(v)), q.x, q.y + (pit && car === A ? 84 * view.k : -12)) : t.hide(); };
+    const vO = pit ? 0 : who === "car1" ? v1 : v2, small = W < 460, tag = (t, car, name, v) => { const q = project(view, cam, V(car.g.position.x, 1.5, car.g.position.z)); q.on ? t.set(name + (small ? "" : ": " + say(v)), q.x, q.y + (pit && car === A ? 84 * W / 600 : -12)) : t.hide(); };
     if (who !== "car1") tag(tA, A, "Car 1", v1 - vO); else tA.hide(); if (who !== "car2") tag(tB, B, "Car 2", v2 - vO); else tB.hide();
-    tM.set(pit ? "You: at the pit wall" : who === "car1" ? "You: driving Car 1" : "You: the camera on Car 2", 90 * view.k, 18); tG.set("Track and trees: " + say(-vO), W - 120 * view.k, 18);
-    const ix = W - iw - 10, iy = Hh - ih - 10; tI.el.style.padding = "0 5px"; const zc = pit ? 3.2 : 1, py = (z) => iy + ih / 2 + (z - zc) / 17 * ih; tI.set("You", ix + iw / 2 + (pit ? 26 : 0), pit ? py(10.2) : who === "car1" ? py(zA + 3.4) : py(zB - 3.2)); tI.el.style.fontSize = "11px";
+    inset.firstChild.textContent = small ? "Top" : "From above"; tM.set(small ? (pit ? "You: pit wall" : who === "car1" ? "You: Car 1" : "You: Car 2") : pit ? "You: at the pit wall" : who === "car1" ? "You: driving Car 1" : "You: the camera on Car 2", 0, 18); tG.set((small ? "Track: " : "Track and trees: ") + say(-vO), W, 18);
+    const f0 = project(view, cam, V(cam.position.x + 0, .5, cam.position.z + (pit ? -8 : who === "car1" ? -5 : 5))).x, f1 = project(view, cam, V(cam.position.x + 1, .5, cam.position.z + (pit ? -8 : who === "car1" ? -5 : 5))).x; tW.set(f1 > f0 ? "forward →" : "← forward", 0, Hh - 16); run ? tP.hide() : tP.set("Paused: press Play", small ? 0 : W / 2, small ? Hh - 42 : 52);
+    const ix = W - iw - 10, iy = Hh - ih - 10; tI.el.style.padding = "0 5px"; const zc = pit ? 3.2 : 1, py = (z) => iy + ih / 2 + (z - zc) / 17 * ih; tI.set("You", ix + iw / 2 + (pit ? 26 : 0), pit ? py(10.2) : who === "car1" ? py(zA + 3.4) : py(zB - 3.2)); tI.el.style.fontSize = "11px"; if (small) tI.hide();
     if (now - lapAt < 2.2) tL.set("Too far apart to see: lined up again", W / 2, Hh * .3); else tL.hide(); };
 }
 
@@ -90,21 +91,22 @@ function setup2(){
   const bus = schoolBus(); scene.add(bus.g); const inLight = new THREE.HemisphereLight("#FFFFFF", "#D8D4C8", .9); scene.add(inLight); /* daylight bouncing around inside the bus */ const seat = BUS.floor + .5;
   const sit = (x, z, o) => { const q = person(Object.assign({pose: "sit"}, o)); q.position.set(x, seat, z); bus.g.add(q); return q; };
   const rider = sit(0, .5, {shirt: "#2F6FB0", hair: "#5A3A22", skin: "#E3B48C"}), friend = sit(0, 1.0, {shirt: "#7A3EA8", hair: "#17100C", skin: "#8D5A3B", long: true}); sit(1.6, .98, {shirt: "#2B8A3E", skin: "#C98F62"}); sit(.8, -.95, {shirt: "#C92A2A", skin: "#E3B48C", hair: "#8A5A2B"}); sit(-1.6, .95, {shirt: "#F2B705", skin: "#8D5A3B"}); sit(2.4, -.5, {shirt: "#4A5560", skin: "#C98F62"});
-  const cam = persp(60); sizing(view, cam); const line = dashed(view), tR = makeLabel(view, "me"), tF = makeLabel(view, "ref"), tY = makeLabel(view, "me");
-  const P = {friend: () => V(bus.g.position.x, seat + .78, 1.0), seat: () => V(bus.g.position.x + .55, BUS.floor + 1.02, .6), tree: () => V(treeX, 2.6, 5.6), sign: () => V(signX, 2.6, zc)}, NAME = {friend: "Your friend", seat: "Seat in front", tree: "Tree", sign: "Bus stop sign"};
+  const ring = svgEl(view, "circle", {r: 22, fill: "none", stroke: "#D9480F", "stroke-width": 3}); const cam = persp(60); sizing(view, cam); const line = dashed(view), tR = makeLabel(view, "me"), tF = makeLabel(view, "ref"), tY = makeLabel(view, "me");
+  const P = {friend: () => V(bus.g.position.x, seat + .78, 1.0), seat: () => V(bus.g.position.x + .55, BUS.floor + 1.02, .6), tree: () => V(treeX, 1.7, 5.6), sign: () => V(signX, 2.62, zc)}, NAME = {friend: "Your friend", seat: "Seat in front", tree: "Tree", sign: "Bus stop sign"};
   const base = {friend: V(0, 0, .5), seat: V(.8, 0, 0)};
   PVA3D.t2 = ({inside, ref, x, v}) => {
     bus.g.position.set(x, 0, -.35); const Z = -.35, off = V(0, 0, Z); bus.spin(x); inLight.intensity = inside ? 1.1 : 0; bus.own.visible = rider.visible = !inside; kid.visible = inside; light.follow(inside ? x + 3 : 15, 0);
     const head = V(x, seat + .78, .5 + Z), at = P[ref](); if (ref === "friend" || ref === "seat") at.z += Z;
     if (view.W) {
-      if (inside) { cam.fov = 66; look(cam, V(x - .62, seat + .92, .02 + Z), V(x + 1.15, seat + .56, 1.55 + Z)); } else { cam.fov = 48; look(cam, V(stopX + 2.4, 1.8, 12.6), V(stopX + 2.4, 2.5, 0)); }
+      if (inside) { cam.fov = 66; look(cam, V(x - .62, seat + .8, .02 + Z), V(x + 1.15, seat + .5, 1.55 + Z)); } else { cam.fov = 52; look(cam, V(stopX + 2.6, 1.8, 14.2), V(stopX + 2.6, 2.5, 0)); }
       cam.updateProjectionMatrix(); view.renderer.render(scene, cam);
       const W = view.W, Hh = view.H; let a = project(view, cam, head), b = project(view, cam, at); if (inside) a = {x: W * .5, y: Hh + 4, on: true, front: true};
       const ahead = at.x > x; if (!b.front) { b = {x: ahead ? -30 : W + 30, y: Hh * .4, on: false, front: false}; }
       const ex = {x: clamp(b.x, 0, W), y: clamp(b.y, Hh * .12, Hh * .9)}, ax = {x: clamp(a.x, -40, W + 40), y: a.y}; line(ax, b.on ? b : ex);
-      if (inside) { tR.set("You (the rider)", W * .5, Hh - 14); tY.hide(); } else { a.on ? tR.set("Rider", a.x, a.y - 34 * view.k) : tR.set(a.x < 0 ? "◀ Rider" : "Rider ▶", a.x < 0 ? 0 : W, Hh * .45); tY.set("You: at the bus stop", 90 * view.k, 18); }
-      const nm = ref === "friend" && !inside ? "Rider's friend" : NAME[ref]; if (b.on) tF.set(nm, b.x, b.y + (ref === "seat" ? 26 : ref === "friend" ? (inside ? -48 : 30) : -30) * view.k); else tF.set(inside ? (ahead ? "◀ " + nm + " (ahead)" : nm + " (behind) ▶") : nm, ex.x, ex.y); }
-    return ref === "friend" ? .5 : ref === "seat" ? .8 : head.distanceTo(at); };
+      if (inside) { tR.set("You (the rider)", W * .5, Hh - 14); tY.hide(); } else { a.on ? tR.set("Rider", a.x, a.y + (b.on && Math.abs(a.x - b.x) < 130 * view.k ? 74 : -34) * view.k) : tR.set(a.x < 0 ? "◀ Rider" : "Rider ▶", a.x < 0 ? 0 : W, Hh * .45); tY.set("You: at the bus stop", 0, 18); }
+      const far = ref === "tree" || ref === "sign"; ring.style.display = far && b.on ? "" : "none"; ring.setAttribute("cx", b.x); ring.setAttribute("cy", b.y); ring.setAttribute("r", 20 * view.k);
+      const nm = ref === "friend" && !inside ? "Rider's friend" : NAME[ref]; if (b.on) tF.set(nm, b.x, b.y + (ref === "seat" ? 26 : ref === "friend" ? (inside ? -48 : 30) : -38) * view.k); else tF.set(inside ? (ahead ? "◀ " + nm + " (ahead)" : nm + " (behind) ▶") : nm, ex.x, ex.y); }
+    return ref === "friend" ? .5 : ref === "seat" ? .6 : head.distanceTo(at); };
 }
 
 // ---------- 3. Leaving home ----------
@@ -116,7 +118,7 @@ function setup3(){
   ground(LEN, 240, tex.grass(40, 40), 20, -.04, 0, scene); ground(LEN, 7.6, tex.asphalt(LEN / 5, 1.5), 20, 0, 3.5, scene); ground(3.4, 12.2, tex.concrete(1, 3.4), 0, .012, -6.2, scene); ground(LEN, 1.6, tex.concrete(LEN / 1.6, 1), 20, .006, -2.4, scene);
   [[-.35], [7.4]].forEach(([z]) => { const near = z > 0; [[-100, near ? 140 : -2], near ? null : [2, 140]].forEach(r => { if (r) mesh(box(r[1] - r[0], .14, .22), std("#C4C3BC", .9), (r[0] + r[1]) / 2, .05, z, S); }); });
   for (let x = -96; x < 136; x += 6) { const d = mesh(box(3, .012, .13), std("#E8B53A", .7), x, .008, 3.5, S); d.castShadow = false; }
-  const houseX = -8.2, houseZ = -9.4, treeP = V(9.5, 0, -4.6); const h1 = house(); h1.position.set(houseX, 0, houseZ); scene.add(h1); [[21, -12], [40, -12.5], [-28, -12], [58, -12]].forEach(([x, z]) => { const h = house(); h.position.set(x, 0, z); scene.add(h); }); [[-20, 24], [2, 25], [24, 24], [46, 25]].forEach(([x, z]) => { const h = house(); h.position.set(x, 0, z); h.rotation.y = Math.PI; scene.add(h); });
+  const houseX = -8.2, houseZ = -9.4, treeP = V(9.5, 0, -4.6); const h1 = house(); h1.position.set(houseX, 0, houseZ); scene.add(h1); [[21, -12], [40, -12.5], [-28, -12], [58, -12]].forEach(([x, z]) => { const h = house("#A9BCC6", "#77808A", "#2F4A5E"); h.position.set(x, 0, z); scene.add(h); }); [[-20, 24], [2, 25], [24, 24], [46, 25]].forEach(([x, z]) => { const h = house("#B9C3A6", "#77808A", "#F1F3F5"); h.position.set(x, 0, z); h.rotation.y = Math.PI; scene.add(h); });
   // mailbox and fence
   rod([2.5, 0, -1.1], [2.5, 1.05, -1.1], .05, std("#8A6A48", .9), S); mesh(rbox(.24, .24, .46, .08), std("#2B3037", .4, .4), 2.5, 1.15, -1.1, S); for (let x = 13.4; x < 15.4; x += .4) mesh(rbox(.1, 1, .04, .015), M.white, x, .5, -9.5, S);
   bake(S); const T = [[treeP.x, treeP.z, 1.02]]; [[-17, -6, .9], [31, -5, .95], [50, -5.4, .9], [70, -5, 1], [-34, -5, 1], [-13, -22, 1.2], [3, -23, 1.3], [12, -21, 1.1], [30, -22, 1.2], [48, -22, 1.2], [-30, -23, 1.2], [57, 16, 1], [80, 15, 1], [-31, 16, 1]].forEach(t => T.push(t)); trees(T, scene);
@@ -131,20 +133,30 @@ function setup3(){
   const z0 = -6.6, zT = .25, RAD = 5, S1 = zT - z0, S2 = RAD * Math.PI / 2, S3 = 22, TOT = S1 + S2 + S3;
   const pose = (u) => { const s = TOT * ease((u - .08) / .92); if (s < S1) return [0, z0 + s, Math.PI / 2 * -1, s]; if (s < S1 + S2) { const a = (s - S1) / RAD; return [RAD - RAD * Math.cos(a), zT + RAD * Math.sin(a), -(Math.PI / 2 - a), s]; } return [RAD + s - S1 - S2, zT + RAD, 0, s]; };
   const place = (u) => { const [x, z, r, s] = pose(u); car.g.position.set(x, 0, z); car.g.rotation.y = r; car.g.updateMatrixWorld(true); return s; };
-  const headOf = (z) => car.g.localToWorld(V(-.18, 1.22, z)), truckAt = (u) => 50 - 80 * u;
+  const headOf = (z) => car.g.localToWorld(V(-.18, 1.22, z)), truckAt = (u) => 75 - 95 * u;
   const REF = {house: () => V(houseX, 1.5, houseZ + .1), tree: () => V(treeP.x, 1.5, treeP.z), pass: () => headOf(.38), truck: (u) => V(truckAt(u) - 1.9, 1.9, 1.75)};
   PVA3D.t3dist = (ref) => (u) => { place(u); return headOf(-.38).distanceTo(REF[ref](u)); };
-  const cam = persp(44); sizing(view, cam); const line = dashed(view), tY = makeLabel(view, "me"), tF = makeLabel(view, "ref"), tM = makeLabel(view), NAME = {house: "The house", tree: "The tree", pass: "Your passenger", truck: "The truck"};
-  PVA3D.t3 = ({u, ref, view: who}) => { const s = place(u); car.spin(s); truck.g.position.set(truckAt(u), 0, 1.75); truck.spin(80 * u); if (!view.W) return;
+  const cam = persp(44), top = new THREE.OrthographicCamera(-24, 24, 11.5, -11.5, 1, 120); top.up.set(0, 0, -1); top.position.set(11, 60, -2.4); top.lookAt(11, 0, -2.4); top.updateMatrixWorld(); sizing(view, cam);
+  const inset = document.createElement("div"); inset.className = "inset"; inset.innerHTML = "<span>From above</span>"; view.host.insertBefore(inset, view.svg); const line = dashed(view), tY = makeLabel(view, "me"), tF = makeLabel(view, "ref"), tM = makeLabel(view), dA = svgEl(view, "circle", {r: 5, fill: "#1864AB", stroke: "#fff", "stroke-width": 1.5}), dB = svgEl(view, "circle", {r: 5, fill: "#D9480F", stroke: "#fff", "stroke-width": 1.5}), dots = (a, b) => [[dA, a], [dB, b]].forEach(([e, q]) => { e.style.display = a ? "" : "none"; if (a) { e.setAttribute("cx", q.x); e.setAttribute("cy", q.y); } }), NAME = {house: "Your house", tree: "The tree", pass: "Your passenger", truck: "The truck"};
+  PVA3D.t3 = ({u, ref, view: who}) => { const s = place(u); car.spin(s); truck.g.position.set(truckAt(u), 0, 1.75); truck.spin(95 * u); if (!view.W) return;
     const inCar = who === "driver", p = car.g.position, r = view.renderer; light.follow(p.x + (inCar ? 4 : 2), 0); cab.visible = mir.visible = frame.visible = inCar; car.top.visible = car.shell.visible = !inCar; drv.visible = !inCar; pas.visible = true;
     if (inCar) { const e = car.g.localToWorld(V(-.42, 1.21, -.3)), t = car.g.localToWorld(ref === "pass" ? V(1.2, .95, 1.5) : V(4, .92, .55)); mir.visible = frame.visible = pas.visible = cab.visible = false; car.g.visible = false; back.position.copy(car.g.localToWorld(V(-2.3, 1.25, 0))); back.lookAt(car.g.localToWorld(V(-12, 1.15, 0))); r.setRenderTarget(rt); r.render(scene, back); r.setRenderTarget(null); car.g.visible = mir.visible = frame.visible = pas.visible = cab.visible = true; cam.fov = 62; look(cam, e, t); }
-    else { cam.fov = 42; const k = clamp(p.x * .62, 0, 15); look(cam, V(k + 1.5, 6.6, 24), V(k + 1.5, 1.2, -1.5)); }
+    else { cam.fov = 40; const k = clamp(p.x * .78, 0, 24); look(cam, V(k + 1, 6.2, 22.5), V(k + 1, 2.1, -1.5)); }
     cam.updateProjectionMatrix(); r.render(scene, cam);
-    const W = view.W, Hh = view.H, me = headOf(-.38), at = REF[ref](u); let a = inCar ? {x: W * .5, y: Hh + 4, on: true} : project(view, cam, me), b = project(view, cam, at);
-    if (inCar) tY.set("You (the driver)", W * .5, Hh - 14); else tY.set("You (the driver)", a.x, a.y - 30 * view.k);
-    if (inCar && !b.on) { const q = project(view, cam, mir.getWorldPosition(V(0, 0, 0))), behind = !b.front; line(null); if (behind) tF.set(NAME[ref] + (ref === "house" ? ": behind you, look in the mirror" : ": behind you"), q.x, q.y + 58 * view.k); else tF.set(b.x < 0 ? "◀ " + NAME[ref] : NAME[ref] + " ▶", b.x < 0 ? 0 : W, Hh * .4); }
-    else { line(a, b.on ? b : {x: clamp(b.x, 0, W), y: clamp(b.y, 10, Hh - 10)}); tF.set(b.on ? NAME[ref] : b.x < 0 ? "◀ " + NAME[ref] : NAME[ref] + " ▶", b.x, ref === "pass" ? b.y + (inCar ? -60 : 30) * view.k : b.y - 26 * view.k); }
-    if (inCar) { const q = project(view, cam, mir.getWorldPosition(V(0, 0, 0))); q.on && ref !== "pass" ? tM.set("Mirror", q.x, q.y - 34 * view.k) : tM.hide(); } else tM.hide(); };
+    const W = view.W, Hh = view.H, small = W < 460, me = headOf(-.38), at = REF[ref](u), b = project(view, cam, at), nm = NAME[ref]; tM.hide(); inset.style.display = inCar && ref !== "pass" ? "" : "none";
+    if (!inCar) { const a = project(view, cam, me), ax = {x: clamp(a.x, 0, W), y: a.y}; tY.set(small ? "You" : "You (the driver)", a.x, a.y + 46 * Math.max(.62, W / 600)); line(ax, b.on ? b : {x: clamp(b.x, 0, W), y: clamp(b.y, 10, Hh - 10)}); dots(null);
+      tF.set(b.on ? nm : b.x < 0 ? "◀ " + nm : nm + " ▶", b.x, b.y - 28 * view.k); return; }
+    tY.set("You (the driver)", 0, Hh - 16);
+    if (ref === "pass") { line({x: W * .45, y: Hh + 4}, b); dots(null); tF.set(nm, b.x, b.y - 60 * view.k); return; }
+    // the same moment from above, with the distance line
+    const iw = Math.round(clamp(W * .46, 160, 285)), ih = Math.round(iw * 23 / 48), fog = scene.fog; inset.style.width = iw + "px"; inset.style.height = ih + "px"; inset.firstChild.textContent = small ? "Top" : "From above";
+    cab.visible = mir.visible = frame.visible = false; car.top.visible = car.shell.visible = drv.visible = true; scene.fog = null; r.shadowMap.autoUpdate = false; r.setScissorTest(true); r.setViewport(W - iw - 10, 10, iw, ih); r.setScissor(W - iw - 10, 10, iw, ih); r.render(scene, top); r.setScissorTest(false); r.setViewport(0, 0, W, Hh); r.shadowMap.autoUpdate = true; scene.fog = fog;
+    const on = (q) => ({x: W - iw - 10 + clamp((q.x - 11 + 24) / 48, .02, .98) * iw, y: Hh - ih - 10 + clamp((q.z + 2.4 + 11.5) / 23, .04, .96) * ih}), A = on(me), B = on(at); line(A, B); dots(A, B);
+    // where the reference point is, judged from the way the car points
+    const l = car.g.worldToLocal(at.clone()), ang = Math.atan2(l.z + .38, l.x + .18) * 180 / Math.PI, inMirror = (() => { back.updateMatrixWorld(); const q = at.clone().applyMatrix4(back.matrixWorldInverse); if (q.z > 0) return false; q.applyMatrix4(back.projectionMatrix); return Math.abs(q.x) < .95; })();
+    const q = project(view, cam, mir.getWorldPosition(V(0, 0, 0))), side = b.on && Math.abs(ang) < 70;
+    if (side) tF.set(nm, b.x, b.y - 34 * view.k); else if (inMirror) tF.set(nm + ": look in the mirror", q.x, q.y + 58 * view.k);
+    else { const t = Math.abs(ang) < 60 ? "ahead" : Math.abs(ang) > 140 ? "behind you" : ang < 0 ? "to your left" : "to your right"; tF.set(ang < 0 ? "◀ " + nm + ": " + t : nm + ": " + t + " ▶", ang < 0 ? 0 : W, 20); } };
 }
 
 if (webglOK()) [setup1, setup2, setup3].forEach((f, i) => { const id = "t" + (i + 1); let done = false;   // each scene is built the first time its tab is opened
