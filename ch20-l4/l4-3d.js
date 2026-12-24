@@ -82,7 +82,7 @@ function tab4(){
     miniFig(g, SHORTKEY[card.name], 96, 70, 96, state === "lit" ? 1 : .75, state === "lit" ? "rgba(110,193,228,.95)" : state === "hid" ? "rgba(255,214,107,.7)" : "rgba(156,192,176,.75)");
     g.font = "bold 28px " + F; g.textAlign = "center"; g.fillStyle = state === "lit" ? "#FFFFFF" : state === "hid" ? "rgba(255,214,107,.85)" : "#9CC0B0"; g.fillText(card.name, 96, 150);
     card.tex.needsUpdate = true; view.dirty = true; }
-  const earthLab = label(view, "Earth"), nightLab = label(view, "night side"); nightLab.style.color = "#6EC1E4"; const sunLab = label(view, "Sun"); sunLab.style.color = "#5A3E00"; sunLab.style.textShadow = "none";
+  const earthLab = label(view, "Earth"), nightLab = label(view, "night side"); nightLab.style.color = "#6EC1E4"; const sunLab = label(view, "Sun"); sunLab.style.color = "#FFFFFF"; sunLab.style.textShadow = "0 1px 3px rgba(60,30,0,.95), 0 0 6px rgba(60,30,0,.8)";
   const monthLab = label(view, ""); monthLab.style.cssText += ";left:14px;top:10px;transform:none;font-size:22px;font-weight:700;color:#FFFFFF";   /* Colin 2026-12-24: the month shows in the picture too */
 
   // camera: orbit around the Sun. Starts straight above the North Pole, like the flat picture
