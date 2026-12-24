@@ -103,6 +103,7 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
 .trio figcaption{margin-top:4px;font-size:13px}
 .trio .photo .none{font-size:13px;padding:14px}
 .info .think{margin-top:6px}
+@media (max-width:700px){.spwrap{overflow-x:auto} #sp3{width:700px;max-width:none;max-height:none;touch-action:pan-x pan-y}}
 @media (max-width:900px){.cols,.cols.c3,.cols.c5,.heat{grid-template-columns:1fr} .trio{grid-template-columns:1fr 1fr} .trio .info{grid-column:1/-1}}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#FFD66B,#FF8C42);transition:width .15s}
 </style>
@@ -207,13 +208,14 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
   <div class="panel">
    <h2>Find the fingerprints</h2>
    <label>Which elements' fingerprints show up in this star's light? Tick an element to draw guide lines up to the star's spectrum. Keep the ones where every line hits a dark gap.</label>
-   <div class="think"><b>Think:</b> Each element makes its own pattern of lines, like a fingerprint. Which elements are in Mystery star 3? How did the dark lines tell you?</div>
+   <div class="think"><b>Think:</b> Each element makes its own pattern of lines, like a fingerprint. Which elements' lines show in the star you picked? How did the dark lines tell you?</div>
   </div>
  </div>
  <div class="panel">
   <h2>What the detector sees</h2>
   <div class="row" style="margin-top:8px"><button class="act" id="scan3">Scan the spectrum</button><span class="when" id="st3">Press Scan the spectrum to spread out this star's light.</span></div>
-  <canvas id="sp3" width="1000" height="430" aria-label="The star's spectrum with dark lines, the brightness graph, and the element fingerprints"></canvas>
+  <small style="display:block;margin:2px 0 6px">Tick an element below the graph. Keep it if every one of its lines hits a dark gap.</small>
+  <div class="spwrap"><canvas id="sp3" width="1000" height="430" aria-label="The star's spectrum with dark lines, the brightness graph, and the element fingerprints"></canvas></div>
   <div class="row" style="margin-top:4px"><div class="checks" id="el3">
     <label><input type="checkbox" value="H"> Hydrogen</label>
     <label><input type="checkbox" value="He"> Helium</label>
@@ -446,13 +448,13 @@ const SRC = {m1: {T: 20000, el: ["H", "He"], d: "a hot blue star"}, m2: {T: 9300
 const c3 = $("c3"), x3 = c3.getContext("2d"), sp3 = $("sp3"), xs = sp3.getContext("2d");
 let scan3 = 0, scanT0 = 0, scanning = false;
 const src3 = seg("src3", () => { scan3 = 0; scanning = false; $("fb3").textContent = ""; $("fb3").className = "fb"; document.querySelectorAll("#el3 input").forEach(i => i.checked = false); $("st3").textContent = "New star. Press Scan."; dirty = true; });
-$("scan3").addEventListener("click", () => { scanning = true; scanT0 = performance.now(); scan3 = 0; $("st3").textContent = "Scanning…"; });
+$("scan3").addEventListener("click", () => { if ($("fb3").textContent === "Scan the spectrum first.") { $("fb3").textContent = ""; $("fb3").className = "fb"; } scanning = true; scanT0 = performance.now(); scan3 = 0; $("st3").textContent = "Scanning…"; });
 document.querySelectorAll("#el3 input").forEach(i => i.addEventListener("change", () => dirty = true));
 $("chk3").addEventListener("click", () => { const s = SRC[src3.get()], pick = [...document.querySelectorAll("#el3 input:checked")].map(i => i.value);
   const miss = s.el.filter(e => !pick.includes(e)), extra = pick.filter(e => !s.el.includes(e)), fb = $("fb3");
   if (scan3 < 1) { fb.className = "fb no"; fb.textContent = "Scan the spectrum first."; return; }
   if (!miss.length && !extra.length) { fb.className = "fb ok"; fb.textContent = "Match! This is " + s.d + ". Its light shows the lines of " + s.el.map(e => ENAME[e]).join(", ").replace(/, ([^,]*)$/, " and $1") + ". All stars are mostly hydrogen and helium. In cooler or hotter stars some elements' lines don't show, even though the element is there."; }
-  else { fb.className = "fb no"; fb.textContent = (extra.length ? "Not all of " + extra.map(e => ENAME[e]).join(", ") + "'s lines show up as dark lines in the star. " : "") + (miss.length ? "Some dark lines are still not matched. Look for an element whose lines all line up." : ""); } });
+  else { fb.className = "fb no"; fb.textContent = (extra.length ? "Not all of the lines of " + extra.map(e => ENAME[e]).join(", ").replace(/, ([^,]*)$/, " and $1") + " show up as dark lines in this star. " + (extra.includes("H") ? "(Hydrogen is in every star, but this star is too cool for its lines to show.) " : "") : "") + (miss.length ? "Some dark lines are still not matched. Look for an element whose lines all line up." : ""); } });
 const WX = (w) => 120 + (w - 380) / 320 * 840;
 function draw3(now){
   if (scanning) { scan3 = Math.min(1, (now - scanT0) / 2600); dirty = true; if (scan3 >= 1) { scanning = false; $("st3").textContent = "Scan done. Compare the dark lines with the fingerprints."; } }

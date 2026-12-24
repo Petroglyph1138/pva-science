@@ -123,6 +123,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
   <div class="panel">
    <div class="hrow"><h2>Fusion in the core</h2><button class="watch" data-video="fusion">Watch the video</button></div>
    <div class="status" id="st2">Drag hydrogen atoms (H) into the glowing fusion zone. When four hydrogen atoms join, they make one helium atom (He), which stays in the core.</div>
+   <small style="display:block;margin:4px 0">Atoms that drift to the edge of the zone bounce away. Hydrogen atoms push each other apart, and only the heat and pressure in the core can force them together.</small>
    <div class="readout" id="r2">Helium made: 0 · Energy bursts: 0</div>
    <button class="act" id="b2">Reset</button>
    <div class="think"><b>Think:</b> Why does it take more than one hydrogen atom to make one helium atom? Where does a star's light and heat come from? (Key Fact 3)</div>
@@ -463,6 +464,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l1-3d.js?v=6"></script>
+<script type="module" src="l1-3d.js?v=7"></script>
 </body>
 </html>

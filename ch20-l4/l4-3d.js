@@ -50,7 +50,7 @@ const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 // Tab 4: Around the Sun
 // ======================================================================
 function tab4(){
-  const view = makeView($("c4"), 500 / 600, "Drag the picture to tilt and turn the view. Tap \u201cTop view\u201d to look straight down again.");
+  const view = makeView($("c4"), 500 / 600, "Drag the picture to tilt and turn the view. Tap \u201cTop view\u201d to look straight down again. Blue cards are up at night. Gold cards are hidden by daylight.");
   const reset = document.createElement("button"); reset.className = "act"; reset.textContent = "Top view"; reset.style.marginTop = "8px"; view.hint.after(reset);
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0B1B2B");
   const camera = new THREE.PerspectiveCamera(42, 600 / 500, 1, 10000);

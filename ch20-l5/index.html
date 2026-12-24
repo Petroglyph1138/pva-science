@@ -192,16 +192,16 @@ function sky(ctx, w, h, seed, n){ ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, w, 
 // ---------- 1. An ordinary star ----------
 const c1 = $("c1"), x1 = c1.getContext("2d");
 const AU_LY = 1 / 63241;           // 1 astronomical unit in light-years
-// Colin 2026-12-20: also look at the next closest star, Proxima Centauri (a red dwarf 4.24 light-years away).
+// Colin 2026-12-20: also look at the next closest star, Proxima Centauri (a red dwarf 4.25 light-years away).
 // Proxima: about 0.154 times the Sun's width; it gives off well under 1% of the Sun's light (NASA).
 const pick1 = seg("k1", v => { $("s1").value = 0;
   $("l1").textContent = v === "prox" ? "Fly closer to Proxima Centauri" : "Move the Sun farther away";
   $("e1").textContent = v === "prox" ? "as close as the Sun" : "as far as the next star"; });
 function draw1(){
   const prox = pick1() === "prox", u = +$("s1").value / 100;
-  // Sun: 1 AU out to 4.24 ly. Proxima: 4.24 ly in to 1 AU. Both on a log scale.
-  const distLY = prox ? Math.pow(10, Math.log10(4.24) + u * (Math.log10(AU_LY) - Math.log10(4.24)))
-                      : Math.pow(10, Math.log10(AU_LY) + u * (Math.log10(4.24) - Math.log10(AU_LY)));
+  // Sun: 1 AU out to 4.25 ly. Proxima: 4.25 ly in to 1 AU. Both on a log scale.
+  const distLY = prox ? Math.pow(10, Math.log10(4.25) + u * (Math.log10(AU_LY) - Math.log10(4.25)))
+                      : Math.pow(10, Math.log10(AU_LY) + u * (Math.log10(4.25) - Math.log10(AU_LY)));
   const au = distLY / AU_LY;
   sky(x1, 600, 460, 9, 150);
   // top: the star as you would see it
@@ -218,13 +218,13 @@ function draw1(){
   x1.strokeStyle = "rgba(156,192,176,.3)"; x1.beginPath(); x1.moveTo(20, 292); x1.lineTo(580, 292); x1.stroke();
   tag(x1, "SIZE LINEUP", 24, 314, COL.muted, 12, "left");
   const base = 372;
-  glow(x1, 110, base, 26, COL.red, .5); x1.fillStyle = COL.red; x1.beginPath(); x1.arc(110, base, 9, 0, 7); x1.fill(); tag(x1, "red dwarf", 110, base + 38, COL.head, 13); tag(x1, prox ? "like Proxima Centauri" : "smaller, cooler", 110, base + 54, prox ? "#FF9A7A" : COL.muted, 12);
+  glow(x1, 110, base, 26, COL.red, .5); x1.fillStyle = COL.red; x1.beginPath(); x1.arc(110, base, prox ? 4.6 : 9, 0, 7); x1.fill(); tag(x1, "red dwarf", 110, base + 38, COL.head, 13); tag(x1, prox ? "like Proxima Centauri" : "smaller, cooler", 110, base + 54, prox ? "#FF9A7A" : COL.muted, 12);
   if (prox) { x1.strokeStyle = "rgba(255,154,122,.8)"; x1.lineWidth = 1.5; x1.beginPath(); x1.arc(110, base, 17, 0, 7); x1.stroke(); }
   glow(x1, 245, base, 60, COL.sun, .45); x1.fillStyle = "#FFE48A"; x1.beginPath(); x1.arc(245, base, 30, 0, 7); x1.fill(); tag(x1, "the Sun", 245, base + 50, COL.sun, 13); tag(x1, "medium: a yellow dwarf", 245, base + 66, COL.muted, 12);
   x1.save(); x1.beginPath(); x1.rect(330, 300, 270, 160); x1.clip(); glow(x1, 620, base + 30, 280, "#FFB46B", .35); x1.fillStyle = "#FFB46B"; x1.beginPath(); x1.arc(640, base + 40, 200, 0, 7); x1.fill(); x1.restore();
   tag(x1, "a giant", 520, 372, "#3A2200", 15); tag(x1, "many times bigger", 520, 392, "#3A2200", 12);
   $("r1").textContent = "Light from " + (prox ? "Proxima Centauri" : "the Sun") + " takes " + t + " to reach you";
-  const st = prox ? (u < .02 ? "This is Proxima Centauri, the closest star to the Sun, 4.24 light-years away. (A light-year is how far light travels in one year, about 6 trillion miles.) It is a red dwarf, so small and dim that you need a telescope to see it. Its neighbors Alpha Centauri A and B are a little farther, 4.37 light-years, and from Earth they look like one bright star."
+  const st = prox ? (u < .02 ? "This is Proxima Centauri, the closest star to the Sun, 4.25 light-years away. (A light-year is how far light travels in one year, about 6 trillion miles.) It is a red dwarf, so small and dim that you need a telescope to see it. Its neighbors Alpha Centauri A and B are a little farther, about 4.35 light-years, and from Earth they look like one bright star."
       : u > .97 ? "Now Proxima Centauri is as close to us as the Sun. Even this close, it looks much smaller and dimmer than the Sun: it is less than one-sixth as wide and gives off less than 1% of the Sun's light. The Sun is a medium star. Proxima is a small one."
       : "As you fly closer, Proxima Centauri grows from a faint point into a small red ball. It has not changed. It only looks bigger and brighter because you are closer.")
     : u < .02 ? "This is the Sun from Earth. It looks huge and bright because it is close: its light reaches us in about 8 minutes. About 109 Earths could line up across its face."
@@ -336,6 +336,6 @@ function draw4(t){
 function loop(t){ if (active === "t1") draw1(); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); else last4 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="l5-3d.js?v=5"></script>
+<script type="module" src="l5-3d.js?v=6"></script>
 </body>
 </html>

@@ -250,12 +250,16 @@ button.act.ghost:hover{background:#EEF2F4}
    <div class="readout" id="r4">Step 1 of 5</div>
    <div class="stage" id="n4"></div>
    <div class="status" id="st4"></div>
-   <div class="think"><b>Think:</b> Follow the iron. Where was it made? (Look for two places.) How did it get into space? How did it end up in your blood? What did Carl Sagan mean by “We are made of starstuff”? (Key Fact 6)</div>
+   <div class="think"><b>Think:</b> Follow the iron. The iron in the star's core gets trapped when the star dies. Where was the iron in your blood made? How did it get into space? How did it end up in your blood? What did Carl Sagan mean by “We are made of starstuff”? (Key Fact 6)</div>
   </div>
  </div>
 </section>
 <!-- 5 -->
 <section id="t5">
+ <div class="row" style="margin-bottom:14px;gap:8px" aria-label="Jump to a part of this tab"><span class="when">Jump to:</span>
+  <button class="act ghost" onclick="document.getElementById('fuelbox').scrollIntoView({behavior:'smooth'})">1. Explore the fuel</button>
+  <button class="act ghost" onclick="document.getElementById('d5k').closest('.panel').scrollIntoView({behavior:'smooth'})">2. Watch one worked out</button>
+  <button class="act ghost" onclick="document.getElementById('q5q').closest('.panel').scrollIntoView({behavior:'smooth'})">3. Your turn</button></div>
  <div class="panel" style="margin-bottom:20px" id="fuelbox">
   <div class="hrow"><h2>How long will the fuel last?</h2></div>
   <p style="margin:0 0 4px">A bigger star has more fuel, so why does it die first? Start with cars, then try the stars.</p>
@@ -575,7 +579,7 @@ const STEPS4 = [
   ["A supernova", "When the core makes iron, the push from fusion stops and the core collapses. The explosion blasts carbon and oxygen far out into space and forges new iron as it goes."],
   ["A new nebula", "The elements drift for millions of years and mix into a new cloud of gas and dust, a nebula. Medium stars add elements too when they shed their outer layers."],
   ["A new Sun and planets", "Gravity pulls the nebula together. The center becomes a new star, our Sun, and the leftover dust and gas clump into planets, including Earth, about 4.5 billion years ago."],
-  ["You", "The carbon in your cells, the oxygen you breathe and the iron in your blood were made inside stars long before the Sun existed. As Carl Sagan said, “We are made of starstuff.”"]];
+  ["You", "The carbon in your cells, the oxygen you breathe and the iron in your blood were made inside stars and in exploding stars, long before the Sun existed. As Carl Sagan said, “We are made of starstuff.”"]];
 let step4 = 0, t4 = performance.now();
 const R4 = rng(13), P4 = Array.from({length: 60}, (_, i) => ({a: R4() * 6.283, s: .6 + R4() * .9, e: ["C", "O", "Fe"][i % 3], d: .2 + R4() * .8}));
 $("n4b").addEventListener("click", () => { step4 = (step4 + 1) % 5; t4 = performance.now(); });
@@ -603,7 +607,7 @@ function draw4(now){
     const x = Math.round(300 - (70 + lw) / 2), y = 220; // group runs from x - 58 (left arm) to x + 128 + lw (end of the longest label)
     x4.fillStyle = COL.head; disk(x4, x, y - 110, 28, COL.head); x4.fillRect(x - 30, y - 78, 60, 110); x4.fillRect(x - 58, y - 72, 26, 90); x4.fillRect(x + 32, y - 72, 26, 90); x4.fillRect(x - 28, y + 32, 24, 110); x4.fillRect(x + 4, y + 32, 24, 110);
     /* Colin 2026-12-24: C in the middle of the head, Fe at the heart, O in the chest beside it with a bent line down to its words */
-    [["C", "carbon in your cells", x, y - 110, y - 110], ["Fe", "iron in your blood", x + 11, y - 52, y - 52], ["O", "oxygen you breathe", x - 13, y - 44, y + 4]].forEach(([e, s, ax, ay, ty], i) => { const a = Math.min(1, Math.max(0, k * 3 - i)); x4.globalAlpha = a;
+    [["C", "carbon in your cells", x, y - 110, y - 110], ["Fe", "iron in your blood", x + 13, y - 52, y - 52], ["O", "oxygen you breathe", x - 16, y - 44, y + 4]].forEach(([e, s, ax, ay, ty], i) => { const a = Math.min(1, Math.max(0, k * 3 - i)); x4.globalAlpha = a;
       const path = () => { x4.beginPath(); if (ty === ay) x4.moveTo(ax + 13, ay); else { x4.moveTo(ax, ay + 13); x4.lineTo(ax, ty); } x4.lineTo(x + 120, ty); x4.stroke(); };
       x4.lineJoin = "round"; x4.strokeStyle = "#10302A"; x4.lineWidth = 5; path(); x4.strokeStyle = ECOL[e]; x4.lineWidth = 2.5; path();
       disk(x4, ax, ay, 14.5, "#10302A"); disk(x4, ax, ay, 13, ECOL[e]); txt(x4, e, ax, ay + 5, "#10302A", 12); txt(x4, s, x + 128, ty + 6, COL.head, 17, "left"); x4.globalAlpha = 1; });
@@ -720,13 +724,13 @@ function multHelp(m, x){
   if (x === 1) return `Any number times 1 stays the same. What is ${fmt(m)} × 1?`;
   if (x < 10) { const seq = []; for (let k = 1; k <= Math.min(x, 3); k++) seq.push(fmt(m * k)); return `Count by ${fmt(m)}, ${x} times: ${seq.join(", ")}${x > 3 ? ", … " : ". "}What is number ${x} in the count?`; }
   if (x % 10) { const t = x - x % 10, o = x % 10; return `Split ${x} into ${t} + ${o}. ${fmt(m)} × ${t} = ${fmt(m * t)}, and ${fmt(m)} × ${o} = ${fmt(m * o)}. Now add: ${fmt(m * t)} + ${fmt(m * o)} = ?`; }
-  const d = x / 10; return `${x} is ${d} × 10. First ${fmt(m)} × ${d} = ${fmt(m * d)}. Then ${fmt(m * d)} × 10 = ?`;
+  const d = x / 10; return `${x} is ${d} × 10. First ${fmt(m)} × ${d} is ${fmt(m * d)}. Then what is ${fmt(m * d)} × 10?`;
 }
 function multWhy(m, x){
   if (x === 1) return `${fmt(m)} × 1 = ${fmt(m)}.`;
   if (x < 10) return `${x} groups of ${fmt(m)} make ${fmt(m * x)}.`;
   if (x % 10) { const t = x - x % 10, o = x % 10; return `${fmt(m)} × ${t} = ${fmt(m * t)}, ${fmt(m)} × ${o} = ${fmt(m * o)}, and ${fmt(m * t)} + ${fmt(m * o)} = ${fmt(m * x)}.`; }
-  const d = x / 10; return `${fmt(m)} × ${d} = ${fmt(m * d)}, and ${fmt(m * d)} × 10 = ${fmt(m * x)}.`;
+  const d = x / 10; return `${fmt(m)} × ${d} is ${fmt(m * d)}, and ${fmt(m * d)} × 10 is ${fmt(m * x)}.`;
 }
 function steps(P){
   const car = P.kind === "car", T = P.m * P.x;
@@ -742,7 +746,7 @@ function steps(P){
      hint:`No fuel, no time.`, g2:`If the ${car ? "gas tank is empty" : "star has no fuel"}, how long can it keep ${car ? "driving" : "shining by fusion"}? Type the number.`,
      show:keyBoxes(fmt(P.m) + " " + P.unit, fmt(P.x) + " " + P.xs, "0") + dorito(lines(P.m, P.x, 2), {final:false})},
     {p:`Multiply m × x: ${fmt(P.m)} × ${fmt(P.x)} = ?`, ans:T, hint:multWhy(P.m, P.x), g2:multHelp(P.m, P.x), show:dorito(lines(P.m, P.x, 3), {final:false})},
-    {p:`Now add b: ${fmt(T)} + 0 = ?`, ans:T, hint:`Adding 0 changes nothing.`, g2:`You have ${fmt(T)} and you add nothing to it. What do you still have?`, show:dorito(lines(P.m, P.x, 4))}];
+    {p:`Now add b: what is ${fmt(T)} + 0?`, ans:T, hint:`Adding 0 changes nothing.`, g2:`You have ${fmt(T)} and you add nothing to it. What do you still have?`, show:dorito(lines(P.m, P.x, 4))}];
 }
 function diag(P, g){
   const T = P.m * P.x;
@@ -765,7 +769,7 @@ const DEMO = {
       "x is how many gallons there are. The tank holds 12 gallons, so x = 12.",
       "b is how long it lasts with no fuel at all. No gas, no driving, so b = 0.",
       "Put the numbers in. The blue 30 takes the place of m, the orange 12 takes the place of x, and 0 takes the place of b.",
-      "Multiply first: 30 × 12. Split 12 into 10 + 2. 30 × 10 = 300, and 30 × 2 = 60. Add them: 300 + 60 = 360.",
+      "Multiply first: 30 × 12. Split 12 into 10 + 2. 30 × 10 is 300, and 30 × 2 is 60. Add them: 300 + 60 is 360.",
       "Add b. Adding 0 changes nothing, so y = 360 minutes. 360 ÷ 60 = 6, so the tank lasts 6 hours."]},
   star:{kind:"star", m:750000, x:15, per:"tank", unit:"years",
     text:`A large star has 15 times the Sun's mass, so it has <span class="vx">15 tanks</span> of fuel. <span class="vm">Each tank lasts 750,000 years</span>. How long will all its fuel last?`,
@@ -775,12 +779,12 @@ const DEMO = {
       "x is how many tanks there are. The star has 15 tanks, so x = 15.",
       "b is how long it lasts with no fuel. No fuel, no fusion, so b = 0.",
       "Put the numbers in: blue 750,000 for m, orange 15 for x, and 0 for b.",
-      "Multiply first: 750,000 × 15. Split 15 into 10 + 5. 750,000 × 10 = 7,500,000, and 750,000 × 5 = 3,750,000. Add them: 11,250,000.",
+      "Multiply first: 750,000 × 15. Split 15 into 10 + 5. 750,000 × 10 is 7,500,000, and 750,000 × 5 is 3,750,000. Add them: 11,250,000.",
       "Add b. Adding 0 changes nothing, so y = 11,250,000 years, about 11 million. The Sun has only 1 tank, but it lasts 10,000,000,000 years. This star has 15 times the fuel and still runs out far sooner, because it burns each tank so fast."]}
 };
 let dk = "car", ds = 0;
 function tanksHtml(D, s){
-  const n = D.x, lab = s >= 7 ? `${D.x} ${D.per}s × ${fmt(D.m)} ${D.unit} each = ${fmt(D.m * D.x)} ${D.unit}`
+  const n = D.x, lab = s >= 7 ? `${D.x} ${D.per}s × ${fmt(D.m)} ${D.unit} each is ${fmt(D.m * D.x)} ${D.unit}`
     : s >= 3 ? `${D.x} ${D.per}s` + (s >= 2 ? `, each lasts ${fmt(D.m)} ${D.unit}` : "") : s >= 2 ? `one ${D.per} lasts ${fmt(D.m)} ${D.unit}` : `${D.per}s of fuel`;
   let h = "";
   for (let k = 0; k < n; k++) h += `<i class="full${s === 2 && k === 0 ? " one" : ""}">${s >= 3 ? k + 1 : ""}</i>`;
@@ -907,7 +911,7 @@ const CAPTION = {
   sun: "The real Sun, photographed by NASA's SDO spacecraft.",
   large: "A real big blue-white star: Rigel, about 21 Suns. Even through a telescope it's only a glowing point, because it is so far away.",
   own: "A real big blue-white star: Rigel, about 21 Suns.",
-  huge: "A real very massive star: Pismis 24-1, photographed by Hubble. It's really at least three stars, each many times heavier than the Sun."};
+  huge: "A real very massive star: Pismis 24-1, photographed by Hubble. Telescopes show it is really at least three stars, each many times heavier than the Sun."};
 const IMG = {};
 ["sedan", "suv", "drag", "sun", "star15", "star40"].forEach(n => { const im = new Image(); im.src = "media/fuel/" + n + ".jpg"; IMG[n] = im; });
 let key = "sedan", cur = Object.assign({}, EX.sedan), shown = 0, steps = [], done = false, tries = 0;

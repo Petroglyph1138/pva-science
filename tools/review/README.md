@@ -44,6 +44,15 @@ contradictions between tabs or lessons, and math that does not compute.
 Simplifying for grade 6 to 8 is fine unless it is wrong or must be un-taught
 later. Every correction needs a source.
 
+Always (Colin, 2026-12-24): the science reviewer must check every claim against
+web sources (NASA, ESA, university and observatory pages first), by opening the
+page, and put the source link beside each finding and each confirmation. Memory
+alone does not count. Anything it could not find a source for is listed as
+"could not verify".
+
+Also always: any change made after a review (including the owner's own change
+requests) goes through the three reviewers again before the lesson is closed.
+
 ## Rules every reviewer is given
 
 - Read-only: no edits, commits or pushes.

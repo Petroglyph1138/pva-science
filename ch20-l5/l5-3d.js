@@ -152,8 +152,8 @@ function tab4(){
   const packet = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", sizeAttenuation: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending})); packet.scale.setScalar(.11); packet.renderOrder = 6; scene.add(packet);
   const earth = new THREE.Mesh(new THREE.SphereGeometry(R * .09, 48, 32), earthMaterial(THREE)); earth.position.copy(EARTH); scene.add(earth);
   const eLab = label(view, "Earth (not to scale)", "#6EC1E4", 13);
-  const zl = [label(view, "core", "#7A4A00", 13), label(view, "radiative zone", "#7A4A00", 13), label(view, "convective zone", "#5A1E00", 12)];
-  zl.forEach(el => { el.style.textShadow = "none"; });
+  const zl = [label(view, "core", "#FFFFFF", 13), label(view, "radiative zone", "#FFFFFF", 13), label(view, "convective zone", "#FFFFFF", 12)];
+  zl.forEach(el => { el.style.textShadow = "0 1px 3px rgba(70,20,0,.95), 0 0 7px rgba(70,20,0,.85)"; });
   let yaw = 32, pitch = 22, yawT = 32, pitchT = 22, lastU = -1;
   dragger(view.cv, (dx, dy) => { yawT = Math.max(-8, Math.min(74, yawT - dx * .4)); pitchT = Math.max(2, Math.min(48, pitchT + dy * .3)); });   /* review 2026-12-24: the cut face and its labels always stay in view */
   view.onResize = (W, H) => { camera.aspect = W / H; camera.updateProjectionMatrix(); };
@@ -274,7 +274,7 @@ function tab1(){
     if (isOn("t1")) {
       spin += (spinT - spin) * .18; tiltX += (tiltT - tiltX) * .18;
       const prox = typeof pick1 === "function" && pick1() === "prox", u = +$("s1").value / 100;
-      const distLY = prox ? Math.pow(10, Math.log10(4.24) + u * (Math.log10(AU) - Math.log10(4.24))) : Math.pow(10, Math.log10(AU) + u * (Math.log10(4.24) - Math.log10(AU)));
+      const distLY = prox ? Math.pow(10, Math.log10(4.25) + u * (Math.log10(AU) - Math.log10(4.25))) : Math.pow(10, Math.log10(AU) + u * (Math.log10(4.25) - Math.log10(AU)));
       const au = distLY / AU, size = prox ? .154 : 1, r = Math.max(prox ? 1 : 1.4, 70 * size / au), b = Math.min(1, 1 / Math.sqrt(au)) * .9 + .1;
       const G = prox ? proxG : sunG, O = prox ? sunG : proxG; O.visible = false; G.visible = true;
       G.userData.m.scale.setScalar(r); G.userData.sp.scale.setScalar(2 * (r * 2.6 + 10)); G.userData.sp.material.opacity = prox ? (.12 + .3 * b) : (.35 + .4 * b);
@@ -286,7 +286,7 @@ function tab1(){
       renderer.setScissor(0, H - 292 * k, W, 292 * k); renderer.render(top, cam);
       renderer.setScissor(0, 0, W, split); renderer.render(bot, cam);
       L.name.textContent = prox ? "Proxima Centauri" : "the Sun"; L.name.style.color = prox ? "#FF9A7A" : "#FFD66B"; L.name.dataset.y = 150 + Math.max(r, 12) + 30;
-      L.dim.style.display = tiny ? "" : "none"; L.rd2.textContent = prox ? "like Proxima Centauri" : "smaller, cooler"; L.rd2.style.color = prox ? "#FF9A7A" : "#9CC0B0";
+      L.dim.style.display = tiny ? "" : "none"; dwarf.userData.m.scale.setScalar(prox ? 4.6 : 9);   /* review 2: Proxima is 0.154 of the Sun (30) */ L.rd2.textContent = prox ? "like Proxima Centauri" : "smaller, cooler"; L.rd2.style.color = prox ? "#FF9A7A" : "#9CC0B0";
       Object.values(L).forEach(e => put(e, +e.dataset.x * W / 600, +e.dataset.y * k, e === L.title ? "left" : undefined));
       divider.style.top = (292 * k) + "px";
     }

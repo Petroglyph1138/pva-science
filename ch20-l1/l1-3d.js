@@ -12,7 +12,7 @@ function tab1(){
   const cv = renderer.domElement; cv.className = "three"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", flat.getAttribute("aria-label") + ". Drag to turn the cloud.");
   host.appendChild(cv); flat.remove();
   const lab = document.createElement("div"); lab.className = "lab"; lab.style.cssText = "left:14px;top:12px;transform:none;color:#6EC1E4;font-size:17px"; lab.textContent = "gravity pulls in"; lab.setAttribute("aria-hidden", "true"); host.appendChild(lab);
-  const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Drag the cloud to turn it. Move the time slider to watch gravity pull it together."; host.after(hint);
+  const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Drag the picture to turn it. Move the time slider to watch gravity pull it together."; host.after(hint);
 
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0B1B2B");
   const camera = new THREE.PerspectiveCamera(40, 600 / 440, 1, 20000);
