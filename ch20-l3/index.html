@@ -193,8 +193,7 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
 
 <!-- 3. Star fingerprints -->
 <section id="t3">
- <div class="cols c3">
-  <div class="panel">
+ <div class="panel" style="margin-bottom:20px">
    <h2>Spectrometer</h2>
    <div class="seg" id="src3">
     <button aria-pressed="true" data-v="m1">Mystery star 1</button>
@@ -203,6 +202,9 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
     <button aria-pressed="false" data-v="sun">The Sun</button>
    </div>
    <canvas id="c3" width="1000" height="230" style="margin-top:8px" aria-label="A spectrometer: starlight enters a telescope, passes through a narrow slit, and a prism spreads it into a spectrum on a detector"></canvas>
+ </div>
+ <div class="cols c3">
+  <div class="panel">
    <div class="row" style="margin-top:8px"><button class="act" id="scan3">Scan the spectrum</button><span class="when" id="st3">Press Scan the spectrum to spread out this star's light.</span></div>
    <label style="margin-top:10px">Which elements' fingerprints show up in this star's light? Tick an element to draw guide lines up to the star's spectrum. Keep the ones where every line hits a dark gap.</label>
    <div class="checks" id="el3">
@@ -558,6 +560,6 @@ function draw5(now){
 function loop(t){ if (active === "t1") draw1(t); else lastT1 = 0; if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); if (active === "t5") draw5(t); else lastT5 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="l3-3d.js?v=3"></script>
+<script type="module" src="l3-3d.js?v=4"></script>
 </body>
 </html>

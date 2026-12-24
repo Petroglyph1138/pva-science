@@ -1,6 +1,7 @@
 // Ch20 L1 Tab 1 "Gravity gathers a cloud" in 3D (three.js). Drag to turn the cloud.
 // The page's main script still sets the readout and text from the slider; this file only replaces the picture.
 import * as THREE from "../lib/three-pva.min.js";
+import {starMaterial, earthMaterial} from "../lib/pva-look.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 function webglOK(){ try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
@@ -33,8 +34,7 @@ function tab1(){
   scene.add(cloud);
   // the hot center: grows from a dull red glow to a bright star
   const glowMat = new THREE.SpriteMaterial({map: dot, color: "#FF6B3D", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}), glow = new THREE.Sprite(glowMat); scene.add(glow);
-  const star = new THREE.Mesh(new THREE.SphereGeometry(16, 48, 32), new THREE.ShaderMaterial({vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-    fragmentShader: "varying vec3 vN; varying vec3 vV; void main(){ float mu = clamp(dot(vN, vV), 0.0, 1.0); vec3 c = mix(vec3(1.0, 0.62, 0.25), vec3(1.0, 0.95, 0.72), pow(mu, 0.6)); gl_FragColor = vec4(c * (0.7 + 0.35 * mu), 1.0); }"})); scene.add(star);
+  const star = new THREE.Mesh(new THREE.SphereGeometry(16, 64, 48), starMaterial(THREE, "#FFD98A")); scene.add(star);   /* shared star look (lib/pva-look.js) */
   // gravity arrows pointing in from all around
   const arrows = Array.from({length: 14}, (_, i) => { const u = (i % 7) / 3 - 1, a = i * 2.4, k = Math.sqrt(Math.max(0, 1 - u * u * .6)); const d = new THREE.Vector3(k * Math.cos(a), u * .6, k * Math.sin(a)).normalize();
     // a thick arrow: a short tube and a cone, pointing at the center

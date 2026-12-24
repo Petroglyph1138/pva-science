@@ -2,6 +2,7 @@
 // The page's main script still runs the text, the Play button and the slider for each tab; this file only
 // replaces the flat pictures. If WebGL is missing, the flat pictures stay.
 import * as THREE from "../lib/three-pva.min.js";
+import {starMaterial, earthMaterial} from "../lib/pva-look.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const isOn = (id) => $(id).classList.contains("on");
@@ -95,7 +96,7 @@ function tab3(){
   let sel = +document.querySelector("#k3 [aria-pressed=true]").dataset.v;
   const sun = buildSun(scene, R, sel, true);
   // Earth to the same scale: about 109 Earths fit across the Sun
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(R / 109, 16, 12), new THREE.MeshBasicMaterial({color: "#6EC1E4"})); earth.position.set(-R * 2.1, -R * 1.45, 0); scene.add(earth);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(R / 109, 24, 16), earthMaterial(THREE)); earth.position.set(-R * 2.1, -R * 1.45, 0); scene.add(earth);
   const eLab = label(view, "\u2190 Earth, to the same scale (about 109 Earths fit across the Sun)", "#9CC0B0", 12); eLab.style.whiteSpace = "normal"; eLab.style.width = "190px";
   // Colin 2026-12-20: a blue dotted circle around the tiny Earth so scholars can find it
   const eRing = label(view, "", null, null); eRing.style.cssText += ";width:22px;height:22px;border:2px dotted #6EC1E4;border-radius:50%;box-sizing:border-box";
@@ -149,7 +150,7 @@ function tab4(){
     new THREE.LineBasicMaterial({color: "#FFFFFF", transparent: true, opacity: .9, depthTest: false}));
   trail.renderOrder = 5; scene.add(trail);
   const packet = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFFFFF", sizeAttenuation: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending})); packet.scale.setScalar(.11); packet.renderOrder = 6; scene.add(packet);
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(R * .09, 32, 16), new THREE.MeshBasicMaterial({color: "#6EC1E4"})); earth.position.copy(EARTH); scene.add(earth);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(R * .09, 48, 32), earthMaterial(THREE)); earth.position.copy(EARTH); scene.add(earth);
   const eLab = label(view, "Earth (not to scale)", "#6EC1E4", 13);
   const zl = [label(view, "core", "#7A4A00", 13), label(view, "radiative zone", "#7A4A00", 13), label(view, "convective zone", "#5A1E00", 12)];
   zl.forEach(el => { el.style.textShadow = "none"; });

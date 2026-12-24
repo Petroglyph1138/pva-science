@@ -2,6 +2,7 @@
 // The page's main script still runs its own math for every tab (times, sky brightness, readouts, status text);
 // this file only replaces the flat pictures. If WebGL is missing, the flat pictures stay.
 import * as THREE from "../lib/three-pva.min.js";
+import {starMaterial, earthMaterial} from "../lib/pva-look.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 function webglOK(){ try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
@@ -57,7 +58,7 @@ function tab4(){
   scene.add(new THREE.AmbientLight("#8899BB", .25));
   const sunLight = new THREE.PointLight("#FFF2D6", 3.2, 0, 0); scene.add(sunLight);
   // the Sun
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(24, 48, 32), new THREE.MeshBasicMaterial({color: "#FFD66B"})); scene.add(sun);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(24, 64, 48), starMaterial(THREE, "#FFD66B")); scene.add(sun);
   const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: "#FFC24A", transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending})); sunGlow.scale.setScalar(130); scene.add(sunGlow);
   // the orbit
   const R = 125, RC = 210, op = []; for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; op.push(R * Math.cos(a), 0, R * Math.sin(a)); }
@@ -82,6 +83,7 @@ function tab4(){
     g.font = "bold 28px " + F; g.textAlign = "center"; g.fillStyle = state === "lit" ? "#FFFFFF" : state === "hid" ? "rgba(255,214,107,.85)" : "#9CC0B0"; g.fillText(card.name, 96, 150);
     card.tex.needsUpdate = true; view.dirty = true; }
   const earthLab = label(view, "Earth"), nightLab = label(view, "night side"); nightLab.style.color = "#6EC1E4"; const sunLab = label(view, "Sun"); sunLab.style.color = "#5A3E00"; sunLab.style.textShadow = "none";
+  const monthLab = label(view, ""); monthLab.style.cssText += ";left:14px;top:10px;transform:none;font-size:22px;font-weight:700;color:#FFFFFF";   /* Colin 2026-12-24: the month shows in the picture too */
 
   // camera: orbit around the Sun. Starts straight above the North Pole, like the flat picture
   let yaw = 0, pitch = 89.9, yawT = 0, pitchT = 89.9;
@@ -105,6 +107,7 @@ function tab4(){
         if (pitch > 89) camera.up.set(-Math.sin(y), 0, -Math.cos(y));
         camera.lookAt(0, 0, 0);
         view.renderer.render(scene, camera);
+        { const mt = document.getElementById("l4").textContent.replace("Date: ", ""); if (monthLab.textContent !== mt) monthLab.textContent = mt; }
         place(view, camera, earthLab, earth.position.clone().addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), -30));
         place(view, camera, nightLab, earth.position.clone().addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 22).addScaledVector(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), 40));
         place(view, camera, sunLab, new THREE.Vector3(0, 0, 0));

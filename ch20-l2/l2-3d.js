@@ -2,6 +2,7 @@
 // The page's main script still runs the slider, Play and the text; this file only replaces the picture.
 // It reads the page's own model (ageOf, sunState, PL, AU, NEB, orb) so the 3D view always agrees with the text.
 import * as THREE from "../lib/three-pva.min.js";
+import {starMaterial, earthMaterial} from "../lib/pva-look.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 function webglOK(){ try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
@@ -35,9 +36,7 @@ function tab3(){
   const gas = new THREE.Points(geo, gasMat); scene.add(gas);
 
   // the Sun: a ball with darker edges (limb darkening) and a soft glow
-  const sunMat = new THREE.ShaderMaterial({uniforms: {col: {value: new THREE.Color("#FFD66B")}},
-    vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
-    fragmentShader: "uniform vec3 col; varying vec3 vN; varying vec3 vV; void main(){ float mu = clamp(dot(vN, vV), 0.0, 1.0); gl_FragColor = vec4(col * (0.5 + 0.6 * pow(mu, 0.5)), 1.0); }"});
+  const sunMat = starMaterial(THREE, "#FFD66B");   /* shared star look (lib/pva-look.js) */
   const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), sunMat); scene.add(sun);
   const glowMat = new THREE.SpriteMaterial({map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}), glow = new THREE.Sprite(glowMat); scene.add(glow);
   const sunLab = mkLab("color:#D9F2E6");
@@ -90,7 +89,7 @@ function tab3(){
       if (F >= 1 && F < 2) { sr = lerp(6, 14, Math.min(1, F - 1)); sc = "#FF6B3D"; }
       else if (s.wd || s.pn !== undefined) { sr = 3.5; sc = "#F4F8FF"; }
       else if (F >= 2) { sr = Math.max(rpx, 11); sc = s.c || "#FFD66B"; }
-      if (sun.visible) { sun.scale.setScalar(sr); sunMat.uniforms.col.value.set(sc); glowMat.color.set(sc); glow.scale.setScalar(sr * (s.wd || s.pn !== undefined ? 7 : 3.2)); glowMat.opacity = rpx > 60 ? .35 : .8; }
+      if (sun.visible) { sun.scale.setScalar(sr); sunMat.uniforms.tint.value.set(sc); glowMat.color.set(sc); glow.scale.setScalar(sr * (s.wd || s.pn !== undefined ? 7 : 3.2)); glowMat.opacity = rpx > 60 ? .35 : .8; }
       glow.visible = sun.visible;
       light.color.set(sc);
       // the planetary nebula shells

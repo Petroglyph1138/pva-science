@@ -570,7 +570,7 @@ function draw4(){
   $("l4").textContent = "Date: " + MON[m] + " " + date.getDate();
   const sunRA = ((day - 79) * 24 / 365.25 % 24 + 24) % 24, nightRA = (sunRA + 12) % 24;
   const cx = 300, cy = 250, R = 125, RC = 205, A = (ra) => -ra * 15 * D2R;   // screen angle (counterclockwise on screen)
-  x4.fillStyle = COL.bg; x4.fillRect(0, 0, 600, 500);
+  x4.fillStyle = COL.bg; x4.fillRect(0, 0, 600, 500); tag(x4, MON[m] + " " + date.getDate(), 14, 30, "#FFFFFF", 20, "left");
   const R4 = rng(3); for (let i = 0; i < 140; i++) { x4.fillStyle = "rgba(230,240,255,.3)"; x4.beginPath(); x4.arc(R4() * 600, R4() * 500, R4() * .9 + .3, 0, 7); x4.fill(); }
   x4.strokeStyle = "rgba(156,192,176,.35)"; x4.lineWidth = 1.5; x4.setLineDash([5, 6]); x4.beginPath(); x4.arc(cx, cy, R, 0, 7); x4.stroke(); x4.setLineDash([]);
   glow(x4, cx, cy, 60, COL.sun, .6); x4.fillStyle = COL.sun; x4.beginPath(); x4.arc(cx, cy, 26, 0, 7); x4.fill(); tag(x4, "Sun", cx, cy + 5, "#5A3E00", 14);
@@ -642,6 +642,6 @@ requestAnimationFrame(loop);
 })();
 </script>
 <script type="module" src="t1-3d.js?v=3"></script>
-<script type="module" src="l4-3d.js?v=3"></script>
+<script type="module" src="l4-3d.js?v=5"></script>
 </body>
 </html>

@@ -167,8 +167,8 @@ function tab3(){
   const det = new THREE.Mesh(new THREE.BoxGeometry(26, 100, 50), [new THREE.MeshBasicMaterial({map: detTex}), dark, dark, dark, dark, dark]); det.position.copy(P(845, 158)); scene.add(det);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(40, 80), new THREE.MeshBasicMaterial({map: detTex})); face.rotation.y = -Math.PI / 2; face.position.copy(P(831, 158)); scene.add(face);
   let lastSrc = "";
-  const L = [["star", 60, 170], ["telescope", 300, 170], ["slit", 424, 185], ["prism", 570, 190], ["detector", 845, 220]].map(([t, x, y]) => ({el: label(view, t, "#D9F2E6", 14), p: P(x, y)}));
-  const note = label(view, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see.", "#9CC0B0", 12, 400); note.style.cssText += ";left:12px;top:8px;transform:none;white-space:normal;max-width:48%;text-align:left";
+  const L = [["star", 60, 170], ["telescope", 300, 170], ["slit", 424, 185], ["prism", 570, 190], ["detector", 845, 220]].map(([t, x, y]) => ({el: label(view, t, "#D9F2E6", 18), p: P(x, y)}));   /* Colin 2026-12-24: bigger picture, bigger words */
+  const note = label(view, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see.", "#9CC0B0", 15, 400); note.style.cssText += ";left:12px;top:8px;transform:none;white-space:normal;max-width:38%;text-align:left";
   const o = {yaw: -6, pitch: 10, yawT: -6, pitchT: 10}; view.resize();
   function frame(now){
     if (isOn("t3")) { ease(o); orbit(cam, o, 585, new THREE.Vector3(-25, -14, 0));

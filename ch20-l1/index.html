@@ -253,7 +253,7 @@ function draw1(t){
 const c2 = $("c2"), x2 = c2.getContext("2d");
 let atoms = [], made = 0, bursts = [], drag = null, inZone = 0;
 const ZONE = {x: 300, y: 220, r: 70};
-function reset2(){ const R = rng(3); atoms = Array.from({length: 12}, (_, i) => { const a = i * .5236, d = 150 + R() * 40; return {x: 300 + Math.cos(a) * d, y: 220 + Math.sin(a) * d * .85, vx: 0, vy: 0, inz: false}; }); made = 0; bursts = []; update2(); }
+function reset2(){ const R = rng(3); atoms = Array.from({length: 12}, (_, i) => { const a = i * .5236, d = 150 + R() * 40; return {x: 300 + Math.cos(a) * d, y: 220 + Math.sin(a) * d * .85, vx: (R() - .5) * .4, vy: (R() - .5) * .4, inz: false}; }); made = 0; bursts = []; update2(); }
 function update2(){ $("r2").textContent = "Helium made: " + made + " · Energy bursts: " + made; }
 c2.addEventListener("pointerdown", e => { const p = canvasPoint(c2, e); drag = atoms.find(a => !a.inz && Math.hypot(a.x - p.x, a.y - p.y) < 22) || null; if (drag) c2.setPointerCapture(e.pointerId); });
 c2.addEventListener("pointermove", e => { if (!drag) return; const p = canvasPoint(c2, e); drag.x = p.x; drag.y = p.y; });
@@ -272,7 +272,8 @@ function draw2(t){
   x2.fillStyle = COL.bg; x2.fillRect(0, 0, 600, 440);
   glow(x2, ZONE.x, ZONE.y, 110, COL.hot, .55); x2.strokeStyle = COL.accent; x2.setLineDash([6, 6]); x2.lineWidth = 2; x2.beginPath(); x2.arc(ZONE.x, ZONE.y, ZONE.r, 0, 7); x2.stroke(); x2.setLineDash([]);
   x2.fillStyle = COL.head; x2.font = "bold 16px \"Segoe UI\", Inter, Roboto, Arial, sans-serif"; x2.textAlign = "center"; x2.fillText("fusion zone (the core)", ZONE.x, ZONE.y - ZONE.r - 10);
-  atoms.forEach(a => { if (!a.inz && a !== drag) { a.x += a.vx; a.y += a.vy; if (a.x < 20 || a.x > 580) a.vx *= -1; if (a.y < 20 || a.y > 420) a.vy *= -1; } atom(x2, a.x, a.y, 17, COL.blue, "H"); });
+  atoms.forEach(a => { if (!a.inz && a !== drag) { a.x += a.vx; a.y += a.vy; if (a.x < 20 || a.x > 580) a.vx *= -1; if (a.y < 20 || a.y > 420) a.vy *= -1;
+    const zx = a.x - ZONE.x, zy = a.y - ZONE.y, zd = Math.hypot(zx, zy); if (zd < ZONE.r + 20 && zx * a.vx + zy * a.vy < 0) { const nx = zx / zd, ny = zy / zd, dv = a.vx * nx + a.vy * ny; a.vx -= 2 * dv * nx; a.vy -= 2 * dv * ny; }   /* drifting atoms bounce off the zone: only an atom you drag in counts */ } atom(x2, a.x, a.y, 17, COL.blue, "H"); });
   bursts = bursts.filter(b => t - b.t < 1400);
   // the flash: a bright burst at the spot where the atoms joined, fading in about half a second
   bursts.forEach(b => { const k = (t - b.t) / 500; if (k < 1) { const e = 1 - k;
@@ -462,6 +463,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l1-3d.js?v=5"></script>
+<script type="module" src="l1-3d.js?v=6"></script>
 </body>
 </html>
