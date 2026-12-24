@@ -229,6 +229,15 @@ function tab4(){
   const pockets = POCKETS.map(p => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshLambertMaterial({color: p.warm ? "#FF8C42" : "#6EC1E4", transparent: true, opacity: .38, depthWrite: false})); scene.add(m); return m; });
   const eye = new THREE.Group(); const white = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshLambertMaterial({color: "#D9F2E6"})); white.scale.set(22, 11, 14); eye.add(white);
   const pupil = new THREE.Mesh(new THREE.SphereGeometry(6, 24, 16), new THREE.MeshBasicMaterial({color: "#0B1B2B"})); pupil.position.y = 6; pupil.scale.set(1, .5, 1); eye.add(pupil); eye.position.copy(P(210, 392)); scene.add(eye);
+  /* Preview (Colin's "your eye" idea, 2026-12-24): a small person on a hill looking up replaces the eye blob. Off unless the page sets window.PVA_EYE = "person". */
+  const PERSON = window.PVA_EYE === "person";
+  if (PERSON) { white.visible = false; pupil.visible = false;
+    const skin = new THREE.MeshLambertMaterial({color: "#D9F2E6"}), part = (g, x, y, z) => { const m = new THREE.Mesh(g, skin); m.position.set(x, y, z || 0); eye.add(m); return m; };
+    part(new THREE.SphereGeometry(6, 24, 16), 0, 0); part(new THREE.CapsuleGeometry(4.6, 9, 6, 12), 0, -13.5);
+    part(new THREE.CapsuleGeometry(1.9, 9, 4, 8), -2.6, -25); part(new THREE.CapsuleGeometry(1.9, 9, 4, 8), 2.6, -25);
+    const armL = part(new THREE.CapsuleGeometry(1.7, 9, 4, 8), -7, -13), armR = part(new THREE.CapsuleGeometry(1.7, 9, 4, 8), 7, -13); armL.rotation.z = -.22; armR.rotation.z = .22;
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), new THREE.MeshLambertMaterial({color: "#1C4A3A"})); hill.scale.set(170, 22, 70); hill.position.set(0, -52, 0); eye.add(hill);
+    eye.position.copy(P(210, 387)); }
   const lightMat = new THREE.MeshBasicMaterial({color: "#FFD66B"}); let tube = null;
   const L = {star: st.lab("color:#D9F2E6;font-size:15px"), eye: st.lab("color:#9CC0B0;font-weight:400"), warm: st.lab("color:#FF8C42;font-weight:400"), cool: st.lab("color:#6EC1E4;font-weight:400")};
   const o = {yaw: 0, pitch: 8, yawT: 0, pitchT: 8}; orbitDrag(cv, o, {y0: -70, y1: 70, p0: -20, p1: 60}); st.resize();
@@ -244,7 +253,7 @@ function tab4(){
       const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(P(pts[i - 1][0], pts[i - 1][1]), P(pts[i][0], pts[i][1])));
       if (tube) { scene.remove(tube); tube.geometry.dispose(); } tube = new THREE.Mesh(new THREE.TubeGeometry(path, 60, 1.8, 8, false), lightMat); scene.add(tube);
       const y = o.yaw * RAD, p = o.pitch * RAD, D = 680; cam.position.set(D * Math.cos(p) * Math.sin(y), D * Math.sin(p), D * Math.cos(p) * Math.cos(y)); cam.lookAt(0, -10, 0);
-      st.place(L.star, P(236, 50), cam, "star (a tiny point)", 0, 0, "left"); st.place(L.eye, P(240, 392), cam, "your eye", 0, 0, "left");
+      st.place(L.star, P(236, 50), cam, "star (a tiny point)", 0, 0, "left"); st.place(L.eye, PERSON ? P(228, 392) : P(240, 392), cam, PERSON ? "you, looking up" : "your eye", 0, 0, "left");
       st.place(L.warm, P(12, 120), cam, lvl > 0 ? "warmer air" : null, 0, 0, "left"); st.place(L.cool, P(100, 120), cam, lvl > 0 ? "cooler air" : null, 0, 0, "left");
       L.warm.style.transform = "translate(12px,12px)"; L.cool.style.transform = "translate(104px,12px)";   // a fixed key in the corner, so it never lands on the wrong color of pocket
       renderer.render(scene, cam);
