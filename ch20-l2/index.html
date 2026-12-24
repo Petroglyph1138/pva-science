@@ -177,8 +177,8 @@ button.act.ghost:hover{background:#EEF2F4}
  <div class="pair" style="margin-top:20px">
   <div class="panel">
    <h2>Star A: a medium star like the Sun</h2>
-   <canvas id="ca" width="420" height="320" aria-label="Star A, a Sun-like star, at its current stage"></canvas>
    <div class="stage" id="na"></div><div class="when" id="wa"></div>
+   <canvas id="ca" width="420" height="320" aria-label="Star A, a Sun-like star, at its current stage"></canvas>
    <div class="cap" id="xa"></div>
    <div class="chips" id="ka"></div>
   </div>
@@ -189,11 +189,15 @@ button.act.ghost:hover{background:#EEF2F4}
     <button aria-pressed="true" data-v="large">Large (15 Suns)</button>
     <button aria-pressed="false" data-v="huge">Very large (40 Suns)</button>
    </div>
-   <canvas id="cb" width="420" height="320" aria-label="Star B at its current stage"></canvas>
    <div class="stage" id="nb"></div><div class="when" id="wb"></div>
+   <canvas id="cb" width="420" height="320" aria-label="Star B at its current stage"></canvas>
    <div class="cap" id="xb"></div>
    <div class="chips" id="kb"></div>
   </div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <div class="think"><b>Think:</b> Both stars start forming at the same time. Which one dies first? Why does a star with more fuel live a shorter life? Which star ends as a white dwarf, and which ends in a supernova? (Key Facts 1 and 4)</div>
+  <small>Model, not to scale. Ages are rounded. A supernova really lasts only weeks, and a planetary nebula fades in tens of thousands of years; both are shown longer here so you can see them.</small>
  </div>
  <div class="panel" style="margin-top:20px" id="fuelbox">
   <div class="hrow"><h2>How long will the fuel last?</h2></div>
@@ -237,10 +241,6 @@ button.act.ghost:hover{background:#EEF2F4}
   <div class="think"><b>Think:</b> The large star has 15 times more fuel than the Sun. Why does it still run out first? Use the words "how much fuel" and "how fast it burns" in your answer.</div>
   <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).<br>Photos: sedan by Firzafp, CC BY 4.0; Hummer H2 by Llann Wé², CC BY-SA 4.0; Top Fuel dragster by Mike Kalasnik, CC BY-SA 2.0; Rigel by Haktarfone, CC BY-SA 3.0 (all via Wikimedia Commons); Sun: NASA/SDO and the HMI science team; Pismis 24-1: NASA, ESA and J. Maíz Apellániz (IAA, Spain).</small>
  </div>
- <div class="panel" style="margin-top:20px">
-  <div class="think"><b>Think:</b> Both stars start forming at the same time. Which one dies first? Why does a star with more fuel live a shorter life? Which star ends as a white dwarf, and which ends in a supernova? (Key Facts 1 and 4)</div>
-  <small>Model, not to scale. Ages are rounded. A supernova really lasts only weeks, and a planetary nebula fades in tens of thousands of years; both are shown longer here so you can see them.</small>
- </div>
 </section>
 <!-- 2 -->
 <section id="t2">
@@ -258,6 +258,7 @@ button.act.ghost:hover{background:#EEF2F4}
    <div class="gauge"><i id="g2" style="width:100%"></i></div>
    <div class="stage" id="n2"></div>
    <div class="status" id="st2"></div>
+   <small>The push is the pressure of the very hot gas inside the star. Fusion keeps that gas hot.</small>
    <div class="think"><b>Think:</b> What happens to the push from fusion when the hydrogen runs low? Why does the star swell into a red giant? For a large star, why does the core collapse once it makes iron? (Key Facts 3 and 5)</div>
   </div>
  </div>
@@ -291,7 +292,7 @@ button.act.ghost:hover{background:#EEF2F4}
    <div class="readout" id="r4">Step 1 of 5</div>
    <div class="stage" id="n4"></div>
    <div class="status" id="st4"></div>
-   <div class="think"><b>Think:</b> Follow the iron. Where was it made? How did it get into space? How did it end up in your blood? What did Carl Sagan mean by “We are made of starstuff”? (Key Fact 6)</div>
+   <div class="think"><b>Think:</b> Follow the iron. Where was it made? (Look for two places.) How did it get into space? How did it end up in your blood? What did Carl Sagan mean by “We are made of starstuff”? (Key Fact 6)</div>
   </div>
  </div>
 </section>
@@ -332,7 +333,7 @@ button.act.ghost:hover{background:#EEF2F4}
   <div class="panel">
    <h2>Get 5 in a row</h2>
    <div class="q5-streak" id="q5dots" aria-live="polite"></div>
-   <p class="when" style="margin:6px 0 10px">Only answers you get on your own count. If you use "Walk me through it" or miss one, the count starts over.</p>
+   <p class="when" style="margin:6px 0 10px">Only answers you get on your own count. Miss one, or use "Walk me through it"? No problem. The count starts again and you get another try.</p>
    <div class="when" style="font-weight:700;color:var(--ink)">The climb</div>
    <ol class="q5-ladder" id="q5lad">
     <li>Cars: a few gallons</li><li>Cars: a full tank</li><li>Sun-like stars</li><li>Giant stars</li>
@@ -400,7 +401,7 @@ const LIVES = {
   sun: [
     {n: "Nebula", kind: "cloud", t: 1e4, x: "A huge cloud of gas and dust. Gravity slowly pulls it together into a clump."},
     {n: "Protostar", kind: "proto", t: 1e5, r: 16, x: "The clump squeezes tighter and its center heats up. It glows, but fusion has not started, so it is not a true star yet."},
-    {n: "Main sequence", kind: "ms", t: 5e7, r: 22, c: COL.sun, x: "Fusion has started: hydrogen fuses into helium in the core. Gravity and the push from fusion are balanced, so the star shines steadily. This lasts about 10 billion years."},
+    {n: "Main sequence", kind: "ms", t: 5e7, r: 22, c: COL.sun, x: "Main sequence means the long, steady middle of a star's life. Fusion has started: hydrogen fuses into helium in the core. Gravity and the push from fusion are balanced, so the star shines steadily. This lasts about 10 billion years."},
     {n: "Red giant", kind: "giant", t: 1e10, r0: 22, r: 125, c: COL.red, x: "The hydrogen in the core runs low. Gravity squeezes the core and it gets hotter, so the outer layers puff out, cool and glow red."},
     {n: "Planetary nebula", kind: "pn", t: 1.18e10, x: "The star cannot hold on to its puffed-up outer layers. They drift away as a glowing shell of gas."},
     {n: "White dwarf", kind: "wd", t: 1.22e10, x: "What is left is the core: a white dwarf, about the size of Earth and very dense. With no fusion, it slowly cools and fades. Someday, far in the future, it would become a black dwarf."}],
@@ -415,13 +416,13 @@ const LIVES = {
     {n: "Nebula", kind: "cloud", t: 1e4, x: "A huge cloud of gas and dust. This clump holds about 40 times the Sun's mass."},
     {n: "Protostar", kind: "proto", t: 1.5e4, r: 36, x: "Gravity squeezes this giant clump very fast."},
     {n: "Main sequence", kind: "ms", t: 6e4, r: 46, c: "#CFE6FF", x: "Fusion has started. This star uses its fuel even faster than the 15-Sun star. It is one of the brightest stars around."},
-    {n: "Red supergiant", kind: "giant", t: 5e6, r0: 46, r: 160, c: COL.red, x: "After only about 5 million years, the hydrogen runs low and the star swells into a red supergiant."},
+    {n: "Supergiant", kind: "giant", t: 5e6, r0: 46, r: 160, c: COL.red, x: "After only about 5 million years, the hydrogen runs low and the star swells into a supergiant."},
     {n: "Supernova", kind: "sn", t: 5.5e6, x: "The core makes iron, the push from fusion stops, and the core collapses. The star explodes as a supernova."},
     {n: "Black hole", kind: "bh", t: 7e6, x: "The core is so massive that nothing can stop the collapse. It becomes a black hole. Its gravity is so strong that not even light can escape."}],
   small: [
     {n: "Nebula", kind: "cloud", t: 1e4, x: "A cloud of gas and dust. This clump holds only about one fifth of the Sun's mass."},
     {n: "Protostar", kind: "proto", t: 1e5, r: 10, x: "With little mass, gravity squeezes this clump slowly. It takes a long time to get hot enough for fusion."},
-    {n: "Main sequence", kind: "ms", t: 3e8, r: 12, c: "#FF8A6B", x: "Fusion has started, but slowly. This small red star uses its fuel so slowly that it can shine for trillions of years, far longer than the universe has existed. It is still young at the end of this timeline."}]
+    {n: "Main sequence", kind: "ms", t: 3e8, r: 12, c: "#FF8A6B", x: "Fusion has started, but slowly. This small red star uses its fuel so slowly that it can shine for about a trillion years, far longer than the universe has existed. It is still young at the end of this timeline."}]
 };
 const starB = seg("mb", () => draw1(performance.now()));
 let v1 = 0, play1 = false, last1 = 0;
@@ -511,7 +512,7 @@ function sunState(age){
   if (age < .001) return {stage: "Nebula", form: age / .001};
   if (age < .05) return {stage: "Protostar and a spinning disk", form: 1 + (age - .001) / .049};
   if (age < 10) return {r: .00465 * (.9 + .5 * age / 10), stage: age < .1 ? "Main sequence: planets still forming" : "Main sequence", c: COL.sun, form: age < .1 ? 2 + (age - .05) / .05 : 3};
-  if (age < 12.2) { const k = (age - 10) / 2.2; return {r: .0068 * Math.exp(Math.log(1 / .0068) * Math.pow(k, 3)), stage: k < .35 ? "Swelling: running low on hydrogen" : "Red giant", c: k < .35 ? "#FFC46B" : COL.red, form: 3}; }
+  if (age < 12.2) { const k = (age - 10) / 2.2; return {r: .0068 * Math.exp(Math.log(.93 / .0068) * Math.pow(k, 3))   /* stops just inside Earth's orbit: whether Earth is swallowed is not known (Schröder & Smith 2008) */, stage: k < .35 ? "Swelling: running low on hydrogen" : "Red giant", c: k < .35 ? "#FFC46B" : COL.red, form: 3}; }
   if (age < 12.5) return {r: 0, stage: "Planetary nebula", pn: (age - 12.2) / .3, form: 3};
   return {r: .0000425, stage: "White dwarf", wd: true, form: 3};
 }
@@ -525,12 +526,12 @@ function draw3(now){
   for (let i = 0; i < 70; i++) { const a = NEB[i]; disk(x3, (a.a / 6.283) * 600, a.d * 460, .7, "rgba(230,240,255,.35)"); }
   if (F < 1) {            // nebula: a big cloud that slowly starts to spin and pull in
     const R = lerp(230, 150, F), spin = orb * .08 * F;
-    NEB.forEach(p => { x3.fillStyle = "rgba(159,184,173,.7)"; x3.beginPath(); x3.arc(SX + Math.cos(p.a + spin) * p.d * R, SY + Math.sin(p.a + spin) * p.d * R * .85, p.s, 0, 7); x3.fill(); });
+    NEB.forEach(p => { x3.fillStyle = "rgba(159,184,173,.7)"; x3.beginPath(); x3.arc(SX + Math.cos(p.a + spin) * p.d * R, SY - Math.sin(p.a + spin) * p.d * R * .85, p.s, 0, 7); x3.fill(); });
   } else if (F < 3) {     // protostar + flattening, spinning disk; planets clump out of the disk
     const k = Math.min(1, F - 1), flat = lerp(.7, .32, k);
     NEB.forEach(p => { const r = (.12 + .88 * p.d) * lerp(150, 215, k), a = p.a + orb * 1.4 / Math.sqrt(r / 60);
       x3.fillStyle = F < 2 ? "rgba(159,184,173,.7)" : `rgba(159,184,173,${lerp(.7, .12, F - 2)})`;
-      x3.beginPath(); x3.arc(SX + Math.cos(a) * r, SY + Math.sin(a) * r * flat, p.s, 0, 7); x3.fill(); });
+      x3.beginPath(); x3.arc(SX + Math.cos(a) * r, SY - Math.sin(a) * r * flat, p.s, 0, 7); x3.fill(); });
     const sr = F < 2 ? lerp(6, 14, k) : 14; glow(x3, SX, SY, sr * 2.6, F < 2 ? COL.hot : COL.sun, .8); disk(x3, SX, SY, sr, F < 2 ? COL.hot : COL.sun);
   }
   // orbits and planets (they appear as the disk clumps into planets)
@@ -548,7 +549,7 @@ function draw3(now){
     if (rpx >= a * AU * .97 && !s.pn && !s.wd) { gone.push(n); return; }
     if ((s.pn !== undefined || s.wd) && a < .8) { gone.push(n); return; }
     const squash = F < 3 ? .32 + Math.max(0, F - 2) * .68 : 1;
-    const ang = i * 2.1 + orb * .3 / per, /* Colin 2026-12-13: slowed to match Tab 4 (Earth about 21 s a lap) */ px = SX + Math.cos(ang) * a * AU, py = SY + Math.sin(ang) * a * AU * squash;
+    const ang = i * 2.1 + orb * .3 / per, /* Colin 2026-12-13: slowed to match Tab 4 (Earth about 21 s a lap) */ px = SX + Math.cos(ang) * a * AU, py = SY - Math.sin(ang) * a * AU * squash;
     x3.globalAlpha = pAlpha; disk(x3, px, py, pr * (F < 3 ? lerp(.4, 1, pAlpha) : 1), c); if (pAlpha > .6 && F >= 2.8) txt(x3, n, px, py - 11, COL.head, 12); x3.globalAlpha = 1;
   });
   if (age >= .05 && !s.pn && !s.wd) txt(x3, "Sun", SX, SY + Math.max(rpx, 11) + 18 > 450 ? 30 : SY + Math.max(11, rpx) + 18, COL.head, 13);
@@ -571,7 +572,7 @@ function draw3(now){
 const c4 = $("c4"), x4 = c4.getContext("2d");
 const STEPS4 = [
   ["Inside a large star", "Deep in a large star's core, fusion builds heavier elements: helium, then carbon (C), oxygen (O), and finally iron (Fe)."],
-  ["A supernova", "When the core makes iron, the push from fusion stops and the core collapses. The supernova blasts the carbon, oxygen and iron far out into space."],
+  ["A supernova", "When the core makes iron, the push from fusion stops and the core collapses. The explosion blasts carbon and oxygen far out into space and forges new iron as it goes."],
   ["A new nebula", "The elements drift for millions of years and mix into a new cloud of gas and dust, a nebula. Medium stars add elements too when they shed their outer layers."],
   ["A new Sun and planets", "Gravity pulls the nebula together. The center becomes a new star, our Sun, and the leftover dust and gas clump into planets, including Earth, about 4.5 billion years ago."],
   ["You", "The carbon in your cells, the oxygen you breathe and the iron in your blood were made inside stars long before the Sun existed. As Carl Sagan said, “We are made of starstuff.”"]];
@@ -595,7 +596,7 @@ function draw4(now){
     const sx = cx, sy = cy, r = lerp(150, 20, k); x4.globalAlpha = lerp(1, 0, Math.max(0, k * 1.6 - .6)); drawCloud(x4, sx, sy, r); x4.globalAlpha = 1;
     glow(x4, sx, sy, lerp(6, 16.5, k), COL.sun, .4); disk(x4, sx, sy, lerp(4, 11, k), COL.sun);
     if (k > .5) { const kk = (k - .5) * 2; [["Mercury", 55, "#B0A898", 4], ["Venus", 95, "#E3C38A", 6], ["Earth", 140, "#4E9BD6", 6], ["Mars", 195, "#C1440E", 5]].forEach(([nm, a, c, pr], i) => { x4.strokeStyle = "rgba(156,192,176,.3)"; x4.lineWidth = 1; x4.beginPath(); x4.arc(sx, sy, a, 0, 7); x4.stroke();
-      const ang = now / (1600 + i * 900) + i, px = sx + Math.cos(ang) * a, py = sy + Math.sin(ang) * a; x4.globalAlpha = kk; disk(x4, px, py, pr, c); txt(x4, nm, px, py - 11, COL.head, 12); x4.globalAlpha = 1; });
+      const ang = now / (1600 + i * 900) + i, px = sx + Math.cos(ang) * a, py = sy - Math.sin(ang) * a; x4.globalAlpha = kk; disk(x4, px, py, pr, c); txt(x4, nm, px, py - 11, COL.head, 12); x4.globalAlpha = 1; });
       txt(x4, "Sun", sx, sy + 29, COL.head, 13); } }
   if (step4 === 4) { /* Colin 2026-12-13: center the figure and its labels in the frame */
     x4.font = "bold 17px " + FONT; const lw = Math.max(...["carbon in your cells", "oxygen you breathe", "iron in your blood"].map(t => x4.measureText(t).width));
@@ -610,219 +611,6 @@ function draw4(now){
 }
 function loop(t){ if (active === "t1") draw1(t); else last1 = 0; if (active === "t2") draw2(t); if (active === "t3") draw3(t); else last3 = 0; if (active === "t4") draw4(t); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-</script>
-<script>
-/* How long will the fuel last? (Tab 1). Colin 2026-12-13: app first, the Ch20 L2 Tab 1 video mirrors this box. */
-(function(){
-const $ = (id) => document.getElementById(id);
-const CAR_STOPS = [10, 15, 20, 25, 30, 40, 60];                 // minutes one gallon lasts
-const STAR_STOPS = [125000, 250000, 500000, 750000, 1e6, 1e7, 1e8, 1e9, 1e10]; // years one tank lasts
-const EX = {
-  sedan: {kind: "car", n: 12, L: 30, name: "Family sedan", col: "#8FA3B8"},
-  suv:   {kind: "car", n: 12, L: 10, name: "Red SUV", col: "#B3261E"},
-  drag:  {kind: "drag", n: 12, name: "Drag racer", col: "#E8590C"},
-  sun:   {kind: "star", n: 1, L: 1e10, name: "The Sun", col: "#FFD27A", r: 26},
-  large: {kind: "star", n: 15, L: 750000, name: "Large star (15 Suns)", col: "#CFE2FF", r: 44},
-  huge:  {kind: "star", n: 40, L: 125000, name: "Very large star (40 Suns)", col: "#B7D3FF", r: 56, tryFirst: true},
-  own:   {kind: "star", n: 15, L: 750000, name: "You control it", col: "#DDE8F5", r: 40}
-};
-const PHOTO = {sedan: "sedan", carown: "sedan", suv: "suv", drag: "drag", sun: "sun", large: "star15", own: "star15", huge: "star40"};
-const CAPTION = {
-  sedan: "A real family sedan (a Honda Accord).", carown: "A real family sedan (a Honda Accord).",
-  suv: "A real red Hummer H2.", drag: "A real Top Fuel drag racer, flames and all.",
-  sun: "The real Sun, photographed by NASA's SDO spacecraft.",
-  large: "A real big blue-white star: Rigel, about 21 Suns. Even through a telescope it's only a glowing point, because it is so far away.",
-  own: "A real big blue-white star: Rigel, about 21 Suns.",
-  huge: "A real very massive star: Pismis 24-1, photographed by Hubble. It's really two stars of about 65 to 75 Suns each."};
-const IMG = {};
-["sedan", "suv", "drag", "sun", "star15", "star40"].forEach(n => { const im = new Image(); im.src = "media/fuel/" + n + ".jpg"; IMG[n] = im; });
-let key = "sedan", cur = Object.assign({}, EX.sedan), shown = 0, steps = [], done = false, tries = 0;
-let playing = false, t0 = 0, prog = 0;
-const fmt = (x) => Math.round(x).toLocaleString("en-US");
-const about2 = (x) => { const p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return fmt(Math.round(x / p) * p); };
-function trim(x){ return (Math.round(x * 10) / 10).toString(); }
-function yearsWords(y){
-  const u = y >= 1e9 ? [1e9, "billion"] : y >= 1e6 ? [1e6, "million"] : y >= 1e3 ? [1e3, "thousand"] : [1, ""];
-  const v = y / u[0], r = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
-  return (Math.abs(r - v) > 1e-9 ? "about " : "") + r.toLocaleString("en-US") + (u[1] ? " " + u[1] : "") + " years";
-}
-function minutesWords(m){
-  if (m < 60) return fmt(m) + " minutes";
-  const h = Math.floor(m / 60), mm = Math.round(m - h * 60);
-  return h + (h === 1 ? " hour" : " hours") + (mm ? " " + mm + " minutes" : "");
-}
-function unitN(c){ return c.kind === "star" ? (c.n === 1 ? "tank" : "tanks") : "gallons"; }
-function unitL(c){ return c.kind === "star" ? "years" : "minutes"; }
-function total(c){ return c.n * c.L; }
-function answerWords(c){ return c.kind === "star" ? yearsWords(total(c)) : minutesWords(total(c)); }
-
-function buildSteps(c){
-  if (c.kind === "drag") return [
-    "Same 12-gallon tank as the sedan.",
-    "This engine burns about 1.5 gallons every second, so one gallon lasts less than 1 second.<span class='hint'>The sedan's gallon lasts 30 minutes. That's 1,800 seconds!</span>",
-    "The whole tank is gone in about 8 seconds.<span class='hint'>Same fuel, but burned thousands of times faster, so it runs out thousands of times sooner.</span>"];
-  if (c.kind === "star" && c.n === 1) return [
-    `Fill in y = mx + b: <span class="fl">m = ${fmt(c.L)} years per tank</span>, <span class="fn">x = 1 tank</span>, and b = 0.`,
-    `y = <span class="fl">${fmt(c.L)}</span> × <span class="fn">1</span> + 0. Times 1 keeps the same number, and adding 0 changes nothing, so y = <b>${fmt(c.L)} years</b>.`,
-    `In words: <b>${yearsWords(c.L)}</b>.` + (c.L === 1e10 ? `<span class="hint">One tank, burned slowly. That's why the Sun shines so long.</span>` : "")];
-  const T = total(c), x = c.n, m = c.L, s = [];
-  s.push(`Fill in y = mx + b: <span class="fl">m = ${fmt(m)} ${unitL(c)} per ${c.kind === "star" ? "tank" : "gallon"}</span>, <span class="fn">x = ${fmt(x)} ${unitN(c)}</span>, and b = 0.`);
-  if (x >= 10 && x % 10) {
-    const t = x - x % 10, o = x % 10;
-    s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0<span class="hint">Split ${fmt(x)} into ${t} + ${o}: ${fmt(m)} × ${t} = ${fmt(m * t)}, and ${fmt(m)} × ${o} = ${fmt(m * o)}. Add them: ${fmt(m * t)} + ${fmt(m * o)} = ${fmt(T)}.</span>`);
-  } else if (x >= 20 && x % 10 === 0) {
-    const d = x / 10;
-    s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0<span class="hint">${fmt(x)} is ${d} × 10: ${fmt(m)} × ${d} = ${fmt(m * d)}, then ${fmt(m * d)} × 10 = ${fmt(T)}.</span>`);
-  } else s.push(`Multiply: y = <span class="fl">${fmt(m)}</span> × <span class="fn">${fmt(x)}</span> + 0 = ${fmt(T)} + 0`);
-  s.push(`Adding 0 changes nothing, so y = <b>${fmt(T)} ${unitL(c)}</b>`);
-  if (c.kind === "car") {
-    if (T >= 60) s.push(`Change minutes to hours: ${fmt(T)} ÷ 60 = <b>${trim(T / 60)} hours</b>${T % 60 ? " (" + minutesWords(T) + ")" : ""}`);
-  } else {
-    let last = `In words: <b>${yearsWords(T)}</b>.`;
-    if (c.L < 1e10) last += `<span class="hint">The Sun's tank lasts 10 billion years. 10,000,000,000 ÷ ${fmt(c.L)} = ${fmt(1e10 / c.L)}, so this star burns each tank about ${about2(1e10 / c.L)} times faster than the Sun.</span>`;
-    s.push(last);
-  }
-  return s;
-}
-function aha(c){
-  if (c.kind === "drag") return "Same 12 gallons as the sedan, but empty in about 8 seconds instead of 6 hours. How fast you burn fuel matters!";
-  if (c.kind === "car") return `${c.name || "This car"}: ${fmt(c.n)} gallons last ${minutesWords(total(c))}.` + (key === "suv" ? " Same tank as the sedan, but this big SUV burns fuel 3 times faster, so it runs out 4 hours sooner." : "");
-  if (key === "sun") return "1 tank, burned slowly: the Sun shines for about 10 billion years.";
-  if (c.L >= 1e10) return `${fmt(c.n)} tanks burned as slowly as the Sun burns: ${yearsWords(total(c))}.`;
-  return `${fmt(c.n)} times the Sun's fuel, but it burns each tank about ${about2(1e10 / c.L)} times faster. So it lasts ${yearsWords(total(c))}${total(c) < 1e10 ? ", far less than the Sun's 10 billion" : ""}.`;
-}
-function setSliders(){
-  const s1 = $("fs1"), s2 = $("fs2");
-  if (cur.kind === "car") { s1.max = 20; s2.max = CAR_STOPS.length - 1; s1.value = cur.n; s2.value = CAR_STOPS.indexOf(cur.L); }
-  else if (cur.kind === "star") { s1.max = 40; s2.max = STAR_STOPS.length - 1; s1.value = cur.n; s2.value = STAR_STOPS.indexOf(cur.L); }
-  $("fsl").hidden = cur.kind === "drag";
-  labels();
-}
-function labels(){
-  const car = cur.kind !== "star";
-  $("fnw").textContent = car ? "gallons" : "number of tanks";
-  $("flw").textContent = car ? "how long one gallon lasts" : "how long one tank lasts";
-  $("fs1n").textContent = car ? "Gallons in the tank" : "Tanks of fuel";
-  $("fs2n").textContent = car ? "One gallon lasts" : "One tank lasts";
-  if (cur.kind !== "drag") {
-    $("fs1t").textContent = fmt(cur.n) + (cur.kind === "star" ? (cur.n === 1 ? " tank" : " tanks") + (key === "own" ? "" : "") : " gallons");
-    $("fs2t").textContent = cur.kind === "star" ? fmt(cur.L) + " years" : cur.L + " minutes";
-  }
-  const lv = $("flv");
-  if (cur.kind === "drag") lv.innerHTML = `y = <span class="fl">less than 1 second each</span> × <span class="fn">12 gallons</span> + 0` + (done ? " = about 8 seconds" : " = ?");
-  else lv.innerHTML = `y = <span class="fl">${fmt(cur.L)} ${unitL(cur)}</span> × <span class="fn">${fmt(cur.n)} ${unitN(cur)}</span> + 0 = ` + (done ? `<b style="color:var(--ink)">${answerWords(cur)}</b>` : "?");
-}
-function reset(){
-  steps = buildSteps(cur); shown = 0; done = false; tries = 0; playing = false; prog = 0;
-  const ol = $("fsl2"); ol.innerHTML = steps.map(h => `<li hidden>${h}</li>`).join("");
-  $("ftry").hidden = cur.kind === "drag";
-  $("fg").value = ""; $("fgf").textContent = "";
-  $("fgu").textContent = cur.kind === "star" ? "years" : "minutes";
-  $("fgl").textContent = cur.tryFirst ? "Try it first: how many years will this star's fuel last?" : (cur.kind === "star" ? "Try it first: how many years will the fuel last?" : "Try it first: how many minutes will the tank last?");
-  $("fbtns").style.display = ""; $("fsn").textContent = "Show step 1"; $("fst").textContent = "";
-  $("fp").textContent = "Play"; $("fclk").textContent = "";
-  $("fcap").textContent = CAPTION[key] || (cur.kind === "star" ? CAPTION.own : CAPTION.sedan);
-  labels();
-}
-function reveal(n){
-  const lis = $("fsl2").children; shown = Math.min(n, steps.length);
-  for (let k = 0; k < lis.length; k++) lis[k].hidden = k >= shown;
-  if (shown >= steps.length) { done = true; $("fbtns").style.display = "none"; $("fst").textContent = aha(cur); labels(); }
-  else $("fsn").textContent = "Show step " + (shown + 1);
-}
-function parse(s){
-  s = s.toLowerCase().replace(/,/g, "").trim(); if (!s) return NaN;
-  let m = 1;
-  if (/billion/.test(s)) m = 1e9; else if (/million/.test(s)) m = 1e6; else if (/thousand/.test(s)) m = 1e3;
-  if (/hour|hr/.test(s)) m = 60;
-  const v = parseFloat(s.replace(/[^0-9.]/g, ""));
-  return isNaN(v) ? NaN : v * m;
-}
-function check(){
-  const g = parse($("fg").value), T = total(cur), f = $("fgf");
-  if (isNaN(g)) { f.textContent = "Type a number first. You can use words like \"million\", too."; return; }
-  if (Math.abs(g - T) <= T * 0.03) { f.textContent = "Yes! " + answerWords(cur) + ". Here's how it works:"; reveal(steps.length); return; }
-  tries++;
-  const lg = Math.log10(g / T);
-  if (Math.abs(lg - Math.round(lg)) < 0.02 && Math.round(lg) !== 0) f.textContent = `Close! The digits are right, but your answer is ${Math.round(lg) > 0 ? "too big" : "too small"}. Count the places in ${fmt(cur.L)} × ${fmt(cur.n)} again.`;
-  else if (tries === 1) f.textContent = `Not yet. Hint: y = mx + b, so multiply ${fmt(cur.L)} × ${fmt(cur.n)}, then add 0.`;
-  else { f.textContent = "Not yet. Here are the first steps. Try again, or show the rest."; reveal(Math.max(shown, 3)); }
-}
-// buttons
-document.querySelectorAll("#fk button").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", x === btn));
-  key = btn.dataset.v; cur = Object.assign({}, EX[key]); setSliders(); reset();
-}));
-function slid(){
-  if (cur.kind === "car") { cur.n = +$("fs1").value; cur.L = CAR_STOPS[+$("fs2").value]; if (key !== "own") { key = "carown"; cur.name = "This car"; document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", false)); } }
-  else { cur.n = +$("fs1").value; cur.L = STAR_STOPS[+$("fs2").value]; if (key !== "own") { key = "own"; cur.tryFirst = false; cur.r = 40; cur.col = EX.own.col; cur.name = "You control it"; document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "own")); } }
-  reset();
-}
-$("fs1").addEventListener("input", slid); $("fs2").addEventListener("input", slid);
-$("fsn").addEventListener("click", () => reveal(shown + 1));
-$("fsa").addEventListener("click", () => reveal(steps.length));
-$("fgc").addEventListener("click", check);
-$("fg").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-$("fp").addEventListener("click", () => {
-  if (playing) { playing = false; $("fp").textContent = "Play"; return; }
-  if (prog >= 1) prog = 0;
-  playing = true; t0 = performance.now() - prog * 4000; $("fp").textContent = "Pause";
-});
-// drawing
-const cv = $("fc"), cx = cv.getContext("2d");
-function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-function wheel(x, y, r){ cx.fillStyle = "#151A20"; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.fillStyle = "#6B7785"; cx.beginPath(); cx.arc(x, y, r * .45, 0, 7); cx.fill(); }
-function vehicle(k, x, y, col){
-  if (k === "drag") { cx.save(); cx.translate(2 * x, 0); cx.scale(-1, 1); /* nose points right, the way it drives */ cx.fillStyle = col; rr(x - 70, y - 14, 140, 12, 5); cx.fill(); cx.fillRect(x + 40, y - 34, 26, 6); cx.fillRect(x + 52, y - 34, 4, 22); wheel(x + 48, y, 18); wheel(x - 62, y + 6, 8); cx.restore(); return; }
-  const tall = k === "suv";
-  cx.fillStyle = col; rr(x - 62, y - (tall ? 34 : 26), 124, tall ? 30 : 24, 8); cx.fill();
-  rr(x - (tall ? 46 : 36), y - (tall ? 58 : 44), tall ? 82 : 66, tall ? 28 : 22, 8); cx.fill();
-  cx.fillStyle = "rgba(200,225,255,.55)"; rr(x - (tall ? 40 : 30), y - (tall ? 53 : 40), tall ? 70 : 54, tall ? 17 : 14, 4); cx.fill();
-  wheel(x - 36, y - 2, tall ? 14 : 12); wheel(x + 38, y - 2, tall ? 14 : 12);
-}
-function star(x, y, r, col){
-  const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.2);
-  g.addColorStop(0, "#FFFFFF"); g.addColorStop(.35, col); g.addColorStop(1, "rgba(0,0,0,0)");
-  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.2, 0, 7); cx.fill();
-}
-function tank(x, y, w, h, level){
-  cx.fillStyle = "#26384A"; rr(x, y, w, h, 3); cx.fill();
-  if (level > 0) { cx.fillStyle = cur.kind === "star" ? "#E8590C" : "#F08C3A"; const fh = (h - 4) * level; rr(x + 2, y + 2 + (h - 4 - fh), w - 4, fh, 2); cx.fill(); }
-  cx.strokeStyle = "#5B7086"; cx.lineWidth = 1; rr(x, y, w, h, 3); cx.stroke();
-}
-function clockText(p){
-  if (cur.kind === "drag") return (8 * p).toFixed(1) + " seconds";
-  const t = total(cur) * p;
-  return cur.kind === "star" ? yearsWords(t).replace("about ", "") : minutesWords(t);
-}
-function draw(now){
-  if (!$("t1").classList.contains("on")) { requestAnimationFrame(draw); return; }
-  if (playing) { prog = Math.min(1, (now - t0) / 4000); if (prog >= 1) { playing = false; $("fp").textContent = "Play again"; } }
-  const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
-  const im = IMG[PHOTO[key] || (cur.kind === "star" ? "star15" : "sedan")];
-  if (im && im.complete && im.naturalWidth) {
-    const bw = 220, bh = 220, sc = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
-    const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
-    cx.save(); rr(14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h, 8); cx.clip();
-    cx.drawImage(im, 14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h); cx.restore();
-  }
-  // tanks grid
-  const n = cur.n, cols = n <= 12 ? Math.min(n, 6) : n <= 20 ? 10 : 10, rows = Math.ceil(n / cols);
-  const gx = 250, gy = 40, gw = 320, gh = 190, tw = Math.min(40, gw / cols - 8), th = Math.min(52, gh / rows - 10);
-  const used = prog * n;
-  for (let k = 0; k < n; k++) {
-    const c = k % cols, r = Math.floor(k / cols);
-    const lvl = Math.max(0, Math.min(1, (k + 1) - used));
-    tank(gx + c * (gw / cols), gy + r * (gh / rows), tw, th, lvl);
-  }
-  cx.fillStyle = "#DCE6F0"; cx.font = "600 15px Segoe UI, Arial, sans-serif"; cx.textAlign = "left";
-  const lab = cur.kind === "star" ? `${fmt(n)} ${n === 1 ? "tank" : "tanks"} · one tank lasts ${fmt(cur.L)} years` : cur.kind === "drag" ? "12 gallons · one gallon lasts less than 1 second" : `${fmt(n)} gallons · one gallon lasts ${cur.L} minutes`;
-  cx.fillText(lab, gx, 270);
-  $("fclk").textContent = prog > 0 ? clockText(prog) + (prog >= 1 ? ": empty!" : "") : "";
-  requestAnimationFrame(draw);
-}
-setSliders(); reset(); requestAnimationFrame(draw);
-})();
 </script>
 <script>
 /* Tab 5: practice y = mx + b with fuel (Colin 2026-12-20). Guided like the PVA algebra tutor:
@@ -1091,9 +879,223 @@ $("q5a").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
 $("q5h").addEventListener("click", () => walk());
 $("q5next").addEventListener("click", newProblem);
 newProblem();
+window.pvaDorito = dorito; window.pvaLines = lines;   // the Tab 1 fuel box uses the same Dorito cards
 })();
 </script>
-<script type="module" src="l2-3d.js?v=4"></script>
-<script type="module" src="l2-more-3d.js?v=2"></script>
+<script>
+/* How long will the fuel last? (Tab 1). Colin 2026-12-13: app first, the Ch20 L2 Tab 1 video mirrors this box. */
+(function(){
+const $ = (id) => document.getElementById(id);
+const CAR_STOPS = [10, 15, 20, 25, 30, 40, 60];                 // minutes one gallon lasts
+const STAR_STOPS = [125000, 250000, 500000, 750000, 1e6, 1e7, 1e8, 1e9, 1e10]; // years one tank lasts
+const EX = {
+  sedan: {kind: "car", n: 12, L: 30, name: "Family sedan", col: "#8FA3B8"},
+  suv:   {kind: "car", n: 12, L: 10, name: "Red SUV", col: "#B3261E"},
+  drag:  {kind: "drag", n: 12, name: "Drag racer", col: "#E8590C"},
+  sun:   {kind: "star", n: 1, L: 1e10, name: "The Sun", col: "#FFD27A", r: 26},
+  large: {kind: "star", n: 15, L: 750000, name: "Large star (15 Suns)", col: "#CFE2FF", r: 44},
+  huge:  {kind: "star", n: 40, L: 125000, name: "Very large star (40 Suns)", col: "#B7D3FF", r: 56, tryFirst: true},
+  own:   {kind: "star", n: 15, L: 750000, name: "You control it", col: "#DDE8F5", r: 40}
+};
+const PHOTO = {sedan: "sedan", carown: "sedan", suv: "suv", drag: "drag", sun: "sun", large: "star15", own: "star15", huge: "star40"};
+const CAPTION = {
+  sedan: "A real family sedan (a Honda Accord).", carown: "A real family sedan (a Honda Accord).",
+  suv: "A real red Hummer H2.", drag: "A real Top Fuel drag racer, flames and all.",
+  sun: "The real Sun, photographed by NASA's SDO spacecraft.",
+  large: "A real big blue-white star: Rigel, about 21 Suns. Even through a telescope it's only a glowing point, because it is so far away.",
+  own: "A real big blue-white star: Rigel, about 21 Suns.",
+  huge: "A real very massive star: Pismis 24-1, photographed by Hubble. It's really at least three stars, each many times heavier than the Sun."};
+const IMG = {};
+["sedan", "suv", "drag", "sun", "star15", "star40"].forEach(n => { const im = new Image(); im.src = "media/fuel/" + n + ".jpg"; IMG[n] = im; });
+let key = "sedan", cur = Object.assign({}, EX.sedan), shown = 0, steps = [], done = false, tries = 0;
+let playing = false, t0 = 0, prog = 0;
+const fmt = (x) => Math.round(x).toLocaleString("en-US");
+const about2 = (x) => { const p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return fmt(Math.round(x / p) * p); };
+function trim(x){ return (Math.round(x * 10) / 10).toString(); }
+function yearsWords(y){
+  const u = y >= 1e9 ? [1e9, "billion"] : y >= 1e6 ? [1e6, "million"] : y >= 1e3 ? [1e3, "thousand"] : [1, ""];
+  const v = y / u[0], r = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+  return (Math.abs(r - v) > 1e-9 ? "about " : "") + r.toLocaleString("en-US") + (u[1] ? " " + u[1] : "") + " years";
+}
+function minutesWords(m){
+  if (m < 60) return fmt(m) + " minutes";
+  const h = Math.floor(m / 60), mm = Math.round(m - h * 60);
+  return h + (h === 1 ? " hour" : " hours") + (mm ? " " + mm + " minutes" : "");
+}
+function unitN(c){ return c.kind === "star" ? (c.n === 1 ? "tank" : "tanks") : "gallons"; }
+function unitL(c){ return c.kind === "star" ? "years" : "minutes"; }
+function total(c){ return c.n * c.L; }
+function answerWords(c){ return c.kind === "star" ? yearsWords(total(c)) : minutesWords(total(c)); }
+
+function buildSteps(c){
+  if (c.kind === "drag") return [
+    "Same 12-gallon tank as the sedan.",
+    "This engine burns about 1.5 gallons every second, so one gallon lasts less than 1 second.<span class='hint'>The sedan's gallon lasts 30 minutes. That's 1,800 seconds!</span>",
+    "The whole tank is gone in about 8 seconds.<span class='hint'>Same fuel, but burned thousands of times faster, so it runs out thousands of times sooner.</span>"];
+  // Math cards use Colin's Dorito method (top to bottom, one operation per line, no = signs on working lines). Review 2026-12-24.
+  if (c.kind === "star" && c.n === 1) return [
+    `Fill in y = mx + b: <span class="fl">m = ${fmt(c.L)} years per tank</span>, <span class="fn">x = 1 tank</span>, and b = 0.`,
+    `Work it from top to bottom:` + window.pvaDorito(window.pvaLines(c.L, 1, 4)) + `<span class="hint">Times 1 keeps the same number, and adding 0 changes nothing.</span>`,
+    `It lasts <b>${fmt(c.L)} years</b>. In words: <b>${yearsWords(c.L)}</b>.` + (c.L === 1e10 ? `<span class="hint">One tank, burned slowly. That's why the Sun shines so long.</span>` : "")];
+  const T = total(c), x = c.n, m = c.L, s = [];
+  s.push(`Fill in y = mx + b: <span class="fl">m = ${fmt(m)} ${unitL(c)} per ${c.kind === "star" ? "tank" : "gallon"}</span>, <span class="fn">x = ${fmt(x)} ${unitN(c)}</span>, and b = 0.`);
+  let why = "";
+  if (x >= 10 && x % 10) { const t = x - x % 10, o = x % 10;
+    why = `To multiply, split ${fmt(x)} into ${t} + ${o}. ${fmt(m)} × ${t} is ${fmt(m * t)}, and ${fmt(m)} × ${o} is ${fmt(m * o)}. Add them: ${fmt(m * t)} + ${fmt(m * o)} is ${fmt(T)}.`;
+  } else if (x >= 20 && x % 10 === 0) { const d = x / 10;
+    why = `To multiply, ${fmt(x)} is ${d} × 10. ${fmt(m)} × ${d} is ${fmt(m * d)}, then ${fmt(m * d)} × 10 is ${fmt(T)}.`; }
+  s.push(`Work it from top to bottom, one step on each line:` + window.pvaDorito(window.pvaLines(m, x, 4)) + (why ? `<span class="hint">${why}</span>` : ""));
+  s.push(`Adding 0 changes nothing, so it lasts <b>${fmt(T)} ${unitL(c)}</b>.`);
+  if (c.kind === "car") {
+    if (T >= 60) s.push(`Change minutes to hours. There are 60 minutes in an hour, so divide by 60:` + window.pvaDorito([[fmt(T), "÷", "60"], [trim(T / 60)]]) + `That is <b>${trim(T / 60)} hours</b>${T % 60 ? " (" + minutesWords(T) + ")" : ""}.`);
+  } else {
+    let last = `In words: <b>${yearsWords(T)}</b>.`;
+    if (c.L < 1e10) last += `<span class="hint">The Sun's tank lasts 10 billion years. 10,000,000,000 ÷ ${fmt(c.L)} is ${fmt(1e10 / c.L)}, so this star burns each tank about ${about2(1e10 / c.L)} times faster than the Sun.</span>`;
+    s.push(last);
+  }
+  return s;
+}
+function aha(c){
+  if (c.kind === "drag") return "Same 12 gallons as the sedan, but empty in about 8 seconds instead of 6 hours. How fast you burn fuel matters!";
+  if (c.kind === "car") return `${c.name || "This car"}: ${fmt(c.n)} gallons last ${minutesWords(total(c))}.` + (key === "suv" ? " Same tank as the sedan, but this big SUV burns fuel 3 times faster, so it runs out 4 hours sooner." : "");
+  if (key === "sun") return "1 tank, burned slowly: the Sun shines for about 10 billion years.";
+  if (c.L >= 1e10) return `${fmt(c.n)} tanks burned as slowly as the Sun burns: ${yearsWords(total(c))}.`;
+  return `${fmt(c.n)} times the Sun's fuel, but it burns each tank about ${about2(1e10 / c.L)} times faster. So it lasts ${yearsWords(total(c))}${total(c) < 1e10 ? ", far less than the Sun's 10 billion" : ""}.`;
+}
+function setSliders(){
+  const s1 = $("fs1"), s2 = $("fs2");
+  if (cur.kind === "car") { s1.max = 20; s2.max = CAR_STOPS.length - 1; s1.value = cur.n; s2.value = CAR_STOPS.indexOf(cur.L); }
+  else if (cur.kind === "star") { s1.max = 40; s2.max = STAR_STOPS.length - 1; s1.value = cur.n; s2.value = STAR_STOPS.indexOf(cur.L); }
+  $("fsl").hidden = cur.kind === "drag";
+  labels();
+}
+function labels(){
+  const car = cur.kind !== "star";
+  $("fnw").textContent = car ? "gallons" : "number of tanks";
+  $("flw").textContent = car ? "how long one gallon lasts" : "how long one tank lasts";
+  $("fs1n").textContent = car ? "Gallons in the tank" : "Tanks of fuel";
+  $("fs2n").textContent = car ? "One gallon lasts" : "One tank lasts";
+  if (cur.kind !== "drag") {
+    $("fs1t").textContent = fmt(cur.n) + (cur.kind === "star" ? (cur.n === 1 ? " tank" : " tanks") + (key === "own" ? "" : "") : " gallons");
+    $("fs2t").textContent = cur.kind === "star" ? fmt(cur.L) + " years" : cur.L + " minutes";
+  }
+  const lv = $("flv");
+  if (cur.kind === "drag") lv.innerHTML = `y = <span class="fl">less than 1 second each</span> × <span class="fn">12 gallons</span> + 0` + (done ? " = about 8 seconds" : " = ?");
+  else lv.innerHTML = `y = <span class="fl">${fmt(cur.L)} ${unitL(cur)}</span> × <span class="fn">${fmt(cur.n)} ${unitN(cur)}</span> + 0 = ` + (done ? `<b style="color:var(--ink)">${answerWords(cur)}</b>` : "?");
+}
+function reset(){
+  steps = buildSteps(cur); shown = 0; done = false; tries = 0; playing = false; prog = 0;
+  const ol = $("fsl2"); ol.innerHTML = steps.map(h => `<li hidden>${h}</li>`).join("");
+  $("ftry").hidden = cur.kind === "drag";
+  $("fg").value = ""; $("fgf").textContent = "";
+  $("fgu").textContent = cur.kind === "star" ? "years" : "minutes";
+  $("fgl").textContent = cur.tryFirst ? "Try it first: how many years will this star's fuel last?" : (cur.kind === "star" ? "Try it first: how many years will the fuel last?" : "Try it first: how many minutes will the tank last?");
+  $("fbtns").style.display = ""; $("fsn").textContent = "Show step 1"; $("fst").textContent = "";
+  $("fp").textContent = "Play"; $("fclk").textContent = "";
+  $("fcap").textContent = CAPTION[key] || (cur.kind === "star" ? CAPTION.own : CAPTION.sedan);
+  labels();
+}
+function reveal(n){
+  const lis = $("fsl2").children; shown = Math.min(n, steps.length);
+  for (let k = 0; k < lis.length; k++) lis[k].hidden = k >= shown;
+  if (shown >= steps.length) { done = true; $("fbtns").style.display = "none"; $("fst").textContent = aha(cur); labels(); }
+  else $("fsn").textContent = "Show step " + (shown + 1);
+}
+function parse(s){
+  s = s.toLowerCase().replace(/,/g, "").trim(); if (!s) return NaN;
+  let m = 1;
+  if (/billion/.test(s)) m = 1e9; else if (/million/.test(s)) m = 1e6; else if (/thousand/.test(s)) m = 1e3;
+  if (/hour|hr/.test(s)) m = 60;
+  const v = parseFloat(s.replace(/[^0-9.]/g, ""));
+  return isNaN(v) ? NaN : v * m;
+}
+function check(){
+  const g = parse($("fg").value), T = total(cur), f = $("fgf");
+  if (isNaN(g)) { f.textContent = "Type a number first. You can use words like \"million\", too."; return; }
+  if (Math.abs(g - T) <= T * 0.03) { f.textContent = "Yes! " + answerWords(cur) + ". Here's how it works:"; reveal(steps.length); return; }
+  tries++;
+  const lg = Math.log10(g / T);
+  if (Math.abs(lg - Math.round(lg)) < 0.02 && Math.round(lg) !== 0) f.textContent = `Close! The digits are right, but your answer is ${Math.round(lg) > 0 ? "too big" : "too small"}. Count the places in ${fmt(cur.L)} × ${fmt(cur.n)} again.`;
+  else if (tries === 1) f.textContent = `Not yet. Hint: y = mx + b, so multiply ${fmt(cur.L)} × ${fmt(cur.n)}, then add 0.`;
+  else { f.textContent = "Not yet. Here are the first steps. Try again, or show the rest."; reveal(Math.max(shown, 3)); }
+}
+// buttons
+document.querySelectorAll("#fk button").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", x === btn));
+  key = btn.dataset.v; cur = Object.assign({}, EX[key]); setSliders(); reset();
+}));
+function slid(){
+  if (cur.kind === "car") { cur.n = +$("fs1").value; cur.L = CAR_STOPS[+$("fs2").value]; if (key !== "own") { key = "carown"; cur.name = "This car"; document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", false)); } }
+  else { cur.n = +$("fs1").value; cur.L = STAR_STOPS[+$("fs2").value]; if (key !== "own") { key = "own"; cur.tryFirst = false; cur.r = 40; cur.col = EX.own.col; cur.name = "You control it"; document.querySelectorAll("#fk button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "own")); } }
+  reset();
+}
+$("fs1").addEventListener("input", slid); $("fs2").addEventListener("input", slid);
+$("fsn").addEventListener("click", () => reveal(shown + 1));
+$("fsa").addEventListener("click", () => reveal(steps.length));
+$("fgc").addEventListener("click", check);
+$("fg").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+$("fp").addEventListener("click", () => {
+  if (playing) { playing = false; $("fp").textContent = "Play"; return; }
+  if (prog >= 1) prog = 0;
+  playing = true; t0 = performance.now() - prog * 4000; $("fp").textContent = "Pause";
+});
+// drawing
+const cv = $("fc"), cx = cv.getContext("2d");
+function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function wheel(x, y, r){ cx.fillStyle = "#151A20"; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.fillStyle = "#6B7785"; cx.beginPath(); cx.arc(x, y, r * .45, 0, 7); cx.fill(); }
+function vehicle(k, x, y, col){
+  if (k === "drag") { cx.save(); cx.translate(2 * x, 0); cx.scale(-1, 1); /* nose points right, the way it drives */ cx.fillStyle = col; rr(x - 70, y - 14, 140, 12, 5); cx.fill(); cx.fillRect(x + 40, y - 34, 26, 6); cx.fillRect(x + 52, y - 34, 4, 22); wheel(x + 48, y, 18); wheel(x - 62, y + 6, 8); cx.restore(); return; }
+  const tall = k === "suv";
+  cx.fillStyle = col; rr(x - 62, y - (tall ? 34 : 26), 124, tall ? 30 : 24, 8); cx.fill();
+  rr(x - (tall ? 46 : 36), y - (tall ? 58 : 44), tall ? 82 : 66, tall ? 28 : 22, 8); cx.fill();
+  cx.fillStyle = "rgba(200,225,255,.55)"; rr(x - (tall ? 40 : 30), y - (tall ? 53 : 40), tall ? 70 : 54, tall ? 17 : 14, 4); cx.fill();
+  wheel(x - 36, y - 2, tall ? 14 : 12); wheel(x + 38, y - 2, tall ? 14 : 12);
+}
+function star(x, y, r, col){
+  const g = cx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+  g.addColorStop(0, "#FFFFFF"); g.addColorStop(.35, col); g.addColorStop(1, "rgba(0,0,0,0)");
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 2.2, 0, 7); cx.fill();
+}
+function tank(x, y, w, h, level){
+  cx.fillStyle = "#26384A"; rr(x, y, w, h, 3); cx.fill();
+  if (level > 0) { cx.fillStyle = cur.kind === "star" ? "#E8590C" : "#F08C3A"; const fh = (h - 4) * level; rr(x + 2, y + 2 + (h - 4 - fh), w - 4, fh, 2); cx.fill(); }
+  cx.strokeStyle = "#5B7086"; cx.lineWidth = 1; rr(x, y, w, h, 3); cx.stroke();
+}
+function clockText(p){
+  if (cur.kind === "drag") return (8 * p).toFixed(1) + " seconds";
+  const t = total(cur) * p;
+  return cur.kind === "star" ? yearsWords(t).replace("about ", "") : minutesWords(t);
+}
+function draw(now){
+  if (!$("t1").classList.contains("on")) { requestAnimationFrame(draw); return; }
+  if (playing) { prog = Math.min(1, (now - t0) / 4000); if (prog >= 1) { playing = false; $("fp").textContent = "Play again"; } }
+  const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
+  const im = IMG[PHOTO[key] || (cur.kind === "star" ? "star15" : "sedan")];
+  if (im && im.complete && im.naturalWidth) {
+    const bw = 220, bh = 220, sc = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+    const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+    cx.save(); rr(14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h, 8); cx.clip();
+    cx.drawImage(im, 14 + (bw - w) / 2, 40 + (bh - h) / 2, w, h); cx.restore();
+  }
+  // tanks grid
+  const n = cur.n, cols = n <= 12 ? Math.min(n, 6) : n <= 20 ? 10 : 10, rows = Math.ceil(n / cols);
+  const gx = 250, gy = 40, gw = 320, gh = 190, tw = Math.min(40, gw / cols - 8), th = Math.min(52, gh / rows - 10);
+  const used = prog * n;
+  for (let k = 0; k < n; k++) {
+    const c = k % cols, r = Math.floor(k / cols);
+    const lvl = Math.max(0, Math.min(1, (k + 1) - used));
+    tank(gx + c * (gw / cols), gy + r * (gh / rows), tw, th, lvl);
+  }
+  cx.fillStyle = "#DCE6F0"; cx.font = "600 15px Segoe UI, Arial, sans-serif"; cx.textAlign = "left";
+  const lab = cur.kind === "star" ? `${fmt(n)} ${n === 1 ? "tank" : "tanks"} · one tank lasts ${fmt(cur.L)} years` : cur.kind === "drag" ? "12 gallons · one gallon lasts less than 1 second" : `${fmt(n)} gallons · one gallon lasts ${cur.L} minutes`;
+  cx.fillText(lab, gx, 270);
+  $("fclk").textContent = prog > 0 ? clockText(prog) + (prog >= 1 ? ": empty!" : "") : "";
+  requestAnimationFrame(draw);
+}
+setSliders(); reset(); requestAnimationFrame(draw);
+})();
+</script>
+<script type="module" src="l2-3d.js?v=5"></script>
+<script type="module" src="l2-more-3d.js?v=3"></script>
 </body>
 </html>

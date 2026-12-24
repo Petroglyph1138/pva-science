@@ -84,8 +84,8 @@ function tab2(){
   const P = (x, y, z) => new THREE.Vector3(x - 500, 165 - y, z || 0);
   // white beam
   const beam = (a, b, r, mat) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 16), mat); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); scene.add(m); return m; };
-  beam(P(40, 190), P(330, 175), 4, new THREE.MeshBasicMaterial({color: "#F4F8FF"}));
-  const bg = glowSprite("#FFFFFF", .25); bg.position.copy(P(40, 190)); bg.scale.setScalar(60); scene.add(bg);
+  beam(P(40, 300), P(340, 178), 4, new THREE.MeshBasicMaterial({color: "#F4F8FF"}));
+  const bg = glowSprite("#FFFFFF", .25); bg.position.copy(P(40, 300)); bg.scale.setScalar(60); scene.add(bg);
   // glass prism: a triangle pushed out into a block
   const sh = new THREE.Shape([new THREE.Vector2(-80, -115), new THREE.Vector2(80, -115), new THREE.Vector2(0, 105)]);
   const pg = new THREE.ExtrudeGeometry(sh, {depth: 140, bevelEnabled: false}); pg.translate(0, 0, -70);
@@ -98,19 +98,21 @@ function tab2(){
     fanPos.push(...a.toArray(), ...b.toArray(), ...c.toArray()); for (let j = 0; j < 3; j++) fanCol.push(...k); }
   const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fanPos, 3)); fg.setAttribute("color", new THREE.Float32BufferAttribute(fanCol, 3));
   scene.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending})));
-  const specTex = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 320; const g = c.getContext("2d"); for (let i = 0; i < 320; i++) { const k = wlRGB(380 + i); g.fillStyle = `rgb(${k[0]},${k[1]},${k[2]})`; g.fillRect(0, i, 8, 1); }
+  const specTex = (() => { const c = document.createElement("canvas"); c.width = 8; c.height = 320; const g = c.getContext("2d"); for (let i = 0; i < 320; i++) { const k = wlRGB(700 - i); g.fillStyle = `rgb(${k[0]},${k[1]},${k[2]})`; g.fillRect(0, i, 8, 1); }   // red at the top: red bends least
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  const top = yOf(380), bot = yOf(700), scrH = bot - top;
+  const top = yOf(700), bot = yOf(380), scrH = bot - top;
   const screenM = new THREE.Mesh(new THREE.BoxGeometry(60, scrH, 6), [0, 1, 2, 3].map(() => new THREE.MeshBasicMaterial({color: "#1A2A3A"})).concat([new THREE.MeshBasicMaterial({map: specTex}), new THREE.MeshBasicMaterial({color: "#1A2A3A"})]));
   specTex.flipY = true; screenM.position.copy(P(SCR.x + 30, (top + bot) / 2, 0)); scene.add(screenM);
   const selBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(66, 14, 10)), new THREE.LineBasicMaterial({color: "#FFFFFF"})); scene.add(selBox);
-  const NAMES = [[400, "violet"], [440, "indigo"], [470, "blue"], [530, "green"], [580, "yellow"], [605, "orange"], [665, "red"]].map(([w, n]) => ({w, n, el: label(view, n, "#9CC0B0", 14)}));
-  const Lw = label(view, "white light", "#D9F2E6", 16), Lp = label(view, "prism", "#D9F2E6", 16), Ls = label(view, "spectrum", "#FF8C42", 16), Ln = label(view, "Violet bends the most; red bends the least.", "#9CC0B0", 12, 400);
+  const NAMES = NAME_AT.map(([w, n]) => ({w, n, el: label(view, n, "#9CC0B0", 13)}));
+  const straight = new THREE.Line(new THREE.BufferGeometry().setFromPoints([P(410, 172), P(SCR.x, 54)]), new THREE.LineDashedMaterial({color: "#F4F8FF", transparent: true, opacity: .45, dashSize: 6, gapSize: 8})); straight.computeLineDistances(); scene.add(straight);
+  const Lst = label(view, "straight path", "#9CC0B0", 12, 400);
+  const Lw = label(view, "white light", "#D9F2E6", 16), Lp = label(view, "prism", "#D9F2E6", 16), Ls = label(view, "spectrum", "#FF8C42", 16), Ln = label(view, "Every color bends down, toward the thick part of the prism. Violet bends the most; red bends the least.", "#9CC0B0", 12, 400); Ln.style.cssText += ";left:12px;top:8px;transform:none;white-space:normal;max-width:30%;text-align:left";
   const o = {yaw: -10, pitch: 9, yawT: -10, pitchT: 9};
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   dragger(cv, () => {}, e => {
     const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)); ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObject(screenM)[0]; if (!hit) return; const y = 165 - hit.point.y, w = 380 + (y - SCR.y0 - 20) / (SCR.y1 - SCR.y0 - 40) * 320;
+    const hit = ray.intersectObject(screenM)[0]; if (!hit) return; const y = 165 - hit.point.y, w = 700 - (y - SCR.y0 - 20) / (SCR.y1 - SCR.y0 - 40) * 320;
     $("s2").value = Math.max(380, Math.min(700, Math.round(w))); $("s2").dispatchEvent(new Event("input")); });
   view.resize();
   function frame(){
@@ -118,7 +120,7 @@ function tab2(){
       const w = +$("s2").value; selBox.position.copy(P(SCR.x + 30, yOf(w), 0));
       renderer.render(scene, cam);
       NAMES.forEach(nm => { const on = nm.n === wlName(w); nm.el.style.color = on ? "#FFFFFF" : "#9CC0B0"; nm.el.style.fontWeight = on ? 700 : 400; place(view, cam, nm.el, P(SCR.x + 72, yOf(nm.w)), 0, 0, "left"); if (view.W < 480 && !on && nm.n !== "violet" && nm.n !== "red") nm.el.style.display = "none"; });
-      place(view, cam, Lw, P(140, 160)); place(view, cam, Lp, P(380, 305)); place(view, cam, Ls, P(SCR.x + 30, 26)); place(view, cam, Ln, P(985, 316), 0, 0, "right"); Ln.style.display = view.W < 480 ? "none" : "";
+      place(view, cam, Lw, P(150, 222)); place(view, cam, Lst, P(560, 92)); Lst.style.display = view.W < 480 ? "none" : ""; place(view, cam, Lp, P(380, 305)); place(view, cam, Ls, P(SCR.x + 30, 26)); Ln.style.display = view.W < 480 ? "none" : "";
     }
     requestAnimationFrame(frame);
   }
@@ -155,15 +157,15 @@ function tab3(){
   const pe = new THREE.LineSegments(new THREE.EdgesGeometry(pg), new THREE.LineBasicMaterial({color: "#CFE6F2"})); pe.position.copy(prism.position); scene.add(pe);
   // fan of colors to the detector
   const fanPos = [], fanCol = [];
-  for (let w = 380; w < 700; w += 5) { const y0 = 40 + (w - 380) / 320 * 150, y1 = 40 + (w + 5 - 380) / 320 * 150, k = wlRGB(w).map(v => v / 255);
+  for (let w = 380; w < 700; w += 5) { const y0 = 118 + (700 - w) / 320 * 80, y1 = 118 + (700 - w - 5) / 320 * 80, k = wlRGB(w).map(v => v / 255);
     fanPos.push(...P(590, 118).toArray(), ...P(830, y0).toArray(), ...P(830, y1).toArray()); for (let j = 0; j < 3; j++) fanCol.push(...k); }
   const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fanPos, 3)); fg.setAttribute("color", new THREE.Float32BufferAttribute(fanCol, 3));
   scene.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending})));
   // detector: a box with the star's spectrum (dark lines included) on its face
   const detC = document.createElement("canvas"); detC.width = 8; detC.height = 320; const detTex = new THREE.CanvasTexture(detC); detTex.colorSpace = THREE.SRGBColorSpace;
   const dark = new THREE.MeshStandardMaterial({color: "#2B3D4F", roughness: .7});
-  const det = new THREE.Mesh(new THREE.BoxGeometry(26, 170, 50), [new THREE.MeshBasicMaterial({map: detTex}), dark, dark, dark, dark, dark]); det.position.copy(P(845, 115)); scene.add(det);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(40, 150), new THREE.MeshBasicMaterial({map: detTex})); face.rotation.y = -Math.PI / 2; face.position.copy(P(831, 115)); scene.add(face);
+  const det = new THREE.Mesh(new THREE.BoxGeometry(26, 100, 50), [new THREE.MeshBasicMaterial({map: detTex}), dark, dark, dark, dark, dark]); det.position.copy(P(845, 158)); scene.add(det);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(40, 80), new THREE.MeshBasicMaterial({map: detTex})); face.rotation.y = -Math.PI / 2; face.position.copy(P(831, 158)); scene.add(face);
   let lastSrc = "";
   const L = [["star", 60, 170], ["telescope", 300, 170], ["slit", 424, 185], ["prism", 570, 190], ["detector", 845, 220]].map(([t, x, y]) => ({el: label(view, t, "#D9F2E6", 14), p: P(x, y)}));
   const note = label(view, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see.", "#9CC0B0", 12, 400); note.style.cssText += ";left:12px;top:8px;transform:none;white-space:normal;max-width:48%;text-align:left";
@@ -172,7 +174,7 @@ function tab3(){
     if (isOn("t3")) { ease(o); orbit(cam, o, 585, new THREE.Vector3(-25, -14, 0));
       const key = src3.get(), s = SRC[key], c = col3(starRGB(s.T));
       if (key !== lastSrc) { lastSrc = key; const g = detC.getContext("2d");
-        for (let i = 0; i < 320; i++) { const w = 380 + i, k = wlRGB(w), dk = s.el.some(e => LINES[e].some(l => Math.abs(l - w) < .8)); g.fillStyle = dk ? "#000" : `rgb(${k[0]},${k[1]},${k[2]})`; g.fillRect(0, i, 8, 1); }
+        for (let i = 0; i < 320; i++) { const w = 700 - i, k = wlRGB(w), dk = s.el.some(e => LINES[e].some(l => Math.abs(l - w) < .8)); g.fillStyle = dk ? "#000" : `rgb(${k[0]},${k[1]},${k[2]})`; g.fillRect(0, i, 8, 1); }
         detTex.needsUpdate = true; }
       smat.uniforms.tint.value.copy(c); sg.material.color.copy(c); dashMat.color.copy(c).lerp(new THREE.Color("#FFFFFF"), .3);
       const sh = (now / 30) % 20; dashes.forEach((d, i) => { const x = 90 + ((i * 20 + sh) % 140); d.position.copy(P(x, 115)); d.visible = x < 222; });
@@ -247,12 +249,12 @@ function tab5(){
   function frame(){
     if (isOn("t5")) { o.yaw += (o.yawT - o.yaw) * .18; o.pitch += (o.pitchT - o.pitch) * .18;
       const R = R5(+$("s5r").value), C = T5(+$("s5t").value), c = col3(starRGB(C)), lum = R * R * Math.pow((C + 273) / 5773, 4);
-      const r = Math.max(1.5, 28 * Math.pow(R, .42)); star.scale.setScalar(Math.min(r, 600)); mat.uniforms.tint.value.copy(c);
-      const gl = clamp(1.4 + Math.log10(Math.max(lum, 1e-4)) * .35, .6, 3.2); glow.scale.setScalar(Math.max(r * 1.6, 18) * gl * 2.3); glow.material.color.copy(c); glow.material.opacity = clamp(.25 + Math.log10(Math.max(lum, 1e-4)) * .12, .08, .75);
+      const r = Math.max(1.5, 28 * Math.pow(R, .42)); const rTrue = r; star.scale.setScalar(Math.min(r, 170)); mat.uniforms.tint.value.copy(c);
+      const gl = clamp(1.4 + Math.log10(Math.max(lum, 1e-4)) * .35, .6, 3.2); glow.scale.setScalar(Math.max(Math.min(r, 170) * 1.6, 18) * Math.min(gl, r > 170 ? 1.25 : 9) * 2.3); glow.material.color.copy(c); glow.material.opacity = clamp(.25 + Math.log10(Math.max(lum, 1e-4)) * .12, .08, .75);
       ring.visible = r < 6; [sun, star].forEach(m => m.rotation.set(o.pitch, o.yaw, 0));
       renderer.render(scene, cam);
       place(view, cam, L1, P(150, 200 + 28 + 25)); place(view, cam, L2, P(150, 200 + 28 + 43));
-      if (r > 175) L3.style.display = "none"; else place(view, cam, L3, P(640, Math.min(200 + r + 25, 385))); }
+      L3.textContent = rTrue > 170 ? "this star (far bigger than shown)" : "this star"; place(view, cam, L3, P(640, Math.min(200 + Math.min(r, 170) + 22, 388))); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

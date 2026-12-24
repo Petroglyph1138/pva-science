@@ -194,6 +194,7 @@ function tab4(){
     const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color: "#9CC0B0", transparent: true, opacity: .3})); sc.add(ring);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(pr, 24, 16), new THREE.MeshBasicMaterial({color: c})); sc.add(ball); return {n, a, i, ring, ball, pr, el: label(view, n, "#D9F2E6", 12)}; });
   const LL = ["H", "He", "C", "O", "Fe"].map(t => { const e = label(view, t, "#10302A", 14); e.style.textShadow = "none"; return e; });
+  const key4 = label(view, "C = carbon · O = oxygen · Fe = iron", "#D9F2E6", 13); key4.style.cssText += ";left:12px;top:8px;transform:none";
   const sunLab = label(view, "Sun", "#D9F2E6", 13), neb = label(view, "new nebula", "#D9F2E6", 16); neb.style.cssText += ";left:50%;top:auto;bottom:10px;transform:translateX(-50%)";
   let lastStep = -1;
   function frame(now){
@@ -204,10 +205,11 @@ function tab4(){
       star.off(); burst.off(); cloud.off(); sun.off(); EL.forEach(e => e.s.visible = false); PL.forEach(p => { p.ring.visible = p.ball.visible = false; hide(p.el); }); LL.forEach(hide); hide(sunLab); neb.style.display = "none";
       if (step === 0) { const s = mixn(.6, 1, k), rs = [120, 95, 72, 50, 28].map(r => r * s); star.set(170, K.red, rs.map((r, i) => [r, [LC.H, LC.He, ECOL.C, ECOL.O, LC.Fe][i]]));
         [108, 83, 61, 39, 0].forEach((r, i) => place(view, LL[i], r ? new THREE.Vector3(r * s, 7, 0) : new THREE.Vector3(11 * s, 11 * s, 0))); }
-      if (step === 1) { burst.set(mixn(30, 230, k), mixn(1, .15, k)); EL.forEach(e => { e.s.visible = true; e.s.scale.setScalar(16); e.s.position.copy(e.d).multiplyScalar(mixn(10, 220, k) * e.p.d); }); }
-      if (step === 2) { cloud.set(180, 1, 1, k * .4); EL.forEach(e => { e.s.visible = true; e.s.scale.setScalar(14); e.s.position.copy(e.d).multiplyScalar(mixn(220, 150, k) * e.p.d).applyAxisAngle(UP, k * .4); }); neb.style.display = ""; }
+      key4.style.display = step >= 1 && step <= 3 ? "" : "none";
+      if (step === 1) { burst.set(mixn(30, 230, k), mixn(1, .15, k)); EL.forEach(e => { e.s.visible = true; e.s.scale.setScalar(24); e.s.position.copy(e.d).multiplyScalar(mixn(10, 220, k) * e.p.d); }); }
+      if (step === 2) { cloud.set(180, 1, 1, k * .4); EL.forEach(e => { e.s.visible = true; e.s.scale.setScalar(22); e.s.position.copy(e.d).multiplyScalar(mixn(220, 150, k) * e.p.d).applyAxisAngle(UP, k * .4); }); neb.style.display = ""; }
       if (step === 3) { cloud.set(mixn(150, 20, k), mixn(1, .15, k), mixn(1, 0, Math.max(0, k * 1.6 - .6)), k * 3); sun.set(mixn(4, 11, k), K.sun, mixn(6, 16.5, k), .5);
-        if (k > .5) { const kk = (k - .5) * 2; PL.forEach(p => { p.ring.visible = p.ball.visible = true; const ang = now / (1600 + p.i * 900) + p.i; p.ball.position.set(Math.cos(ang) * p.a, 0, Math.sin(ang) * p.a); p.ball.scale.setScalar(Math.max(.05, kk)); p.ring.material.opacity = .3 * kk; place(view, p.el, p.ball.position, 0, -12); });
+        if (k > .5) { const kk = (k - .5) * 2; PL.forEach(p => { p.ring.visible = p.ball.visible = true; const ang = now / (1600 + p.i * 900) + p.i; p.ball.position.set(Math.cos(ang) * p.a, 0, -Math.sin(ang) * p.a); p.ball.scale.setScalar(Math.max(.05, kk)); p.ring.material.opacity = .3 * kk; place(view, p.el, p.ball.position, 0, -12); });
           place(view, sunLab, new THREE.Vector3(0, 0, 0), 0, 24); } }
       if (step !== 4) view.renderer.render(sc, view.cam); }
     requestAnimationFrame(frame);

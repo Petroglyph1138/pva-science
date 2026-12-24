@@ -68,7 +68,7 @@ function tab1(){
         cloud.material.opacity = .9 - .78 * dk;
         glow.visible = p > .1; glowMat.color.set(fusion ? "#FFD66B" : "#FF6B3D"); glowMat.opacity = (.25 + .7 * heat) * (1 - .45 * dk); glow.scale.setScalar(40 + 260 * heat);
         star.visible = fusion; star.scale.setScalar(1 + 1.4 * dk); star.renderOrder = 2;
-        arrows.forEach(({ar, d, shaft, head}) => { ar.visible = p < .9; const r = 250 * shrink + 40, L = Math.max(20, 62 * shrink); ar.position.copy(d).multiplyScalar(r);
+        arrows.forEach(({ar, d, shaft, head}) => { ar.visible = p < .9 && Math.abs(d.dot(camera.position.clone().normalize())) < .8;   /* an arrow seen end-on looks like a blob */ const r = 250 * shrink + 40, L = Math.max(20, 62 * shrink); ar.position.copy(d).multiplyScalar(r);
           shaft.scale.y = L; shaft.position.y = L / 2; head.position.y = L + 9; });
         lab.style.display = p < .9 ? "" : "none";
         const y = yaw * Math.PI / 180, pt = pitch * Math.PI / 180, D = 760 * (.5 + .5 * shrink);
@@ -205,6 +205,7 @@ function tab3(){
       IN.forEach(a => setArrow(a, a.userData.d.clone().multiplyScalar(R + 18 + g * 7), a.userData.d.clone().multiplyScalar(R + 8), 2 + g * .5));
       OUT.forEach(a => setArrow(a, a.userData.d.clone().multiplyScalar(cr + 4), a.userData.d.clone().multiplyScalar(cr + 8 + f * 6), 2 + f * .5));
       const y = o.yaw * RAD, p = o.pitch * RAD, D = 760; cam.position.set(D * Math.cos(p) * Math.sin(y), D * Math.sin(p), D * Math.cos(p) * Math.cos(y)); cam.lookAt(0, 0, 0);
+      const cd = cam.position.clone().normalize(); IN.concat(OUT).forEach(a => { a.visible = Math.abs(a.userData.d.dot(cd)) < .8; });   // an arrow seen end-on looks like a blob
       renderer.render(scene, cam);
     }
     requestAnimationFrame(frame);
@@ -245,6 +246,7 @@ function tab4(){
       const y = o.yaw * RAD, p = o.pitch * RAD, D = 680; cam.position.set(D * Math.cos(p) * Math.sin(y), D * Math.sin(p), D * Math.cos(p) * Math.cos(y)); cam.lookAt(0, -10, 0);
       st.place(L.star, P(236, 50), cam, "star (a tiny point)", 0, 0, "left"); st.place(L.eye, P(240, 392), cam, "your eye", 0, 0, "left");
       st.place(L.warm, P(12, 120), cam, lvl > 0 ? "warmer air" : null, 0, 0, "left"); st.place(L.cool, P(100, 120), cam, lvl > 0 ? "cooler air" : null, 0, 0, "left");
+      L.warm.style.transform = "translate(12px,12px)"; L.cool.style.transform = "translate(104px,12px)";   // a fixed key in the corner, so it never lands on the wrong color of pocket
       renderer.render(scene, cam);
     }
     requestAnimationFrame(frame);
@@ -275,18 +277,18 @@ function tab5(){
     g.fillStyle = gr; g.fillRect(0, 62, 128, 4); const gv = g.createLinearGradient(64, 0, 64, 128); gv.addColorStop(0, "rgba(255,246,218,0)"); gv.addColorStop(.5, "rgba(255,246,218,1)"); gv.addColorStop(1, "rgba(255,246,218,0)"); g.fillStyle = gv; g.fillRect(62, 0, 4, 128);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); sp.position.copy(SPOS); scene.add(sp); return sp; })();
   const sdot = glowSprite("#FFFFFF"); sdot.position.copy(SPOS); scene.add(sdot);
-  const pg = glowSprite("#BFE3F5"); pg.position.copy(PPOS); pg.scale.setScalar(26); scene.add(pg);
-  const pdisk = new THREE.Mesh(new THREE.CircleGeometry(3.4, 32), new THREE.MeshBasicMaterial({color: "#CDE8F8", transparent: true})); pdisk.position.copy(PPOS); pdisk.lookAt(0, 0, 0); scene.add(pdisk);
+  const pg = glowSprite("#BFE3F5"); pg.position.copy(PPOS); pg.scale.setScalar(46); scene.add(pg);
+  const pdisk = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshBasicMaterial({color: "#CDE8F8", transparent: true})); pdisk.position.copy(PPOS); pdisk.lookAt(0, 0, 0); scene.add(pdisk);
   const L = {s: st.lab("color:#D9F2E6;font-size:16px"), p: st.lab("color:#D9F2E6;font-size:16px"), s2: st.lab("color:#FF8C42;font-size:16px"), p2: st.lab("color:#FF8C42;font-size:16px")};
-  const o = {yaw: 0, pitch: 9, yawT: 0, pitchT: 9}; orbitDrag(cv, o, {y0: -180, y1: 180, p0: 2, p1: 60, sign: -1}); st.resize();
+  const o = {yaw: 0, pitch: 9, yawT: 0, pitchT: 9}; orbitDrag(cv, o, {y0: -22, y1: 22, p0: 4, p1: 24, sign: -1});   /* keep both the star and the planet in view */ st.resize();
   const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Drag the sky to look around."; st.wrap.after(hint);
   const HUES = ["#FFF3D6", "#D6E8FF", "#FFE0C2", "#FFFFFF"];
   function frame(t){
     if (onTab("t5")) { o.ease();
       const lvl = +$("air4").value, T = ph4, k = lvl / 10, w = wob(T, 1) * .5 + wob(T, 4.2) * .5, sb = Math.max(.15, 1 - k * (.55 + .45 * w));
       const hue = lvl ? HUES[Math.floor((T / 90) % 4)] : HUES[0];
-      sg.material.color.set(hue); sg.material.opacity = sb; sg.scale.setScalar(2 * (30 * sb + 8)); sdot.material.color.set(hue); sdot.scale.setScalar(6 + 5 * sb);
-      spike.visible = sb > .6; spike.material.opacity = (sb - .5) * 1.6; spike.scale.setScalar(48 * sb * .8);
+      sg.material.color.set(hue); sg.material.opacity = sb; sg.scale.setScalar(3.2 * (30 * sb + 8)); sdot.material.color.set(hue); sdot.scale.setScalar(7 + 7 * sb);
+      spike.visible = sb > .6; spike.material.opacity = (sb - .5) * 1.6; spike.scale.setScalar(80 * sb * .8);
       const pb = 1 - (lvl >= 9 ? .05 * (1 + wob(T, 2.7)) : 0); pdisk.material.opacity = pb; pg.material.opacity = .45 * pb;
       bmat.opacity = lvl ? .35 + .1 * Math.sin(T / 160) : .45;
       const y = o.yaw * RAD, p = o.pitch * RAD; cam.position.set(0, 6, 0); cam.lookAt(Math.sin(y) * Math.cos(p) * 10, 6 + Math.sin(p) * 10, -Math.cos(y) * Math.cos(p) * 10);
@@ -323,16 +325,16 @@ function tab6(){
   const arrow = arrowMesh("#FF8C42"); scene.add(arrow);
   const L = {title: st.lab("left:16px;top:16px;transform:none;color:#9CC0B0;font-size:13px"), earth: st.lab(""), sun: st.lab("color:#FFD66B"), ref: st.lab("color:#9CC0B0;font-weight:400;font-size:12px"),
     giant: st.lab(""), far: st.lab("color:#FF8C42;font-size:14px"), t10: st.lab("color:#9CC0B0;font-weight:400;font-size:12px"), t100: st.lab("color:#9CC0B0;font-weight:400;font-size:12px")};
-  L.title.textContent = "HOW FAR AWAY? (distances not to scale) · drag to turn";
-  const o = {yaw: 0, pitch: 12, yawT: 0, pitchT: 12}; orbitDrag(cv, o, {y0: -70, y1: 70, p0: -10, p1: 75}); st.resize();
+  L.title.textContent = "HOW FAR AWAY? (distances not to scale)";
+  const o = {yaw: 0, pitch: 12, yawT: 0, pitchT: 12}; orbitDrag(cv, o, {y0: -14, y1: 14, p0: 4, p1: 24}); st.resize();   // a ruler: it only tips a little, so it stays in its strip
   function frame(){
     if (onTab("t6")) { o.ease();
-      const dc = d5cur, gx = X(Math.max(1, dc)); L.title.textContent = st.W < 430 ? "HOW FAR AWAY? (not to scale)" : "HOW FAR AWAY? (distances not to scale) · drag to turn"; L.title.style.fontSize = st.W < 430 ? "10px" : "13px"; giant.position.x = gx; sunL.position.x = gx;
+      const dc = d5cur, gx = X(Math.max(1, dc)); L.title.textContent = st.W < 430 ? "HOW FAR AWAY? (not to scale)" : "HOW FAR AWAY? (distances not to scale)"; L.title.style.fontSize = st.W < 430 ? "10px" : "13px"; giant.position.x = gx; sunL.position.x = gx;
       setArrow(arrow, new THREE.Vector3(52 - 300, 34, 0), new THREE.Vector3(gx - 20, 34, 0), 2.6);
       const y = o.yaw * RAD, p = o.pitch * RAD, D = 440; cam.position.set(D * Math.cos(p) * Math.sin(y), D * Math.sin(p), D * Math.cos(p) * Math.cos(y)); cam.lookAt(0, 6, 0);
       const V = (x, yy) => new THREE.Vector3(x, yy, 0);
       st.place(L.earth, V(40 - 300, -26), cam, "Earth"); st.place(L.sun, V(X(1), -66), cam, "Sun-like star"); st.place(L.ref, V(X(1), -82), cam, "reference: 1×");
-      st.place(L.giant, V(gx, -36), cam, "giant star"); st.place(L.far, V(Math.max(110 - 300, (52 - 300 + gx) / 2), 48), cam, Math.round(dc) + "× as far");
+      st.place(L.giant, V(gx, -36), cam, "giant star", gx - X(1) < 70 ? 62 : 0, gx - X(1) < 70 ? 14 : 0); st.place(L.far, V(Math.max(110 - 300, (52 - 300 + gx) / 2), 48), cam, Math.round(dc) + "× as far");
       st.place(L.t10, V(X(10), -18), cam, "10×"); st.place(L.t100, V(X(100), -18), cam, "100×");
       renderer.render(scene, cam);
     }

@@ -230,8 +230,9 @@ function start(){
     $("r1").textContent = deg < 5 ? "Seen from Earth" : deg > 85 ? "Seen from the side" : "Turning: " + deg + "°";
     const near = P.near, far = P.far;
     const st = deg < 5 ? "From Earth, the stars of " + (/Dipper/.test(P.f.name) ? "the " : "") + P.f.name + " look like neighbors in one flat picture. Turn the view to see how far away each one really is."
-      : P.key === "ori" ? "Orion's stars are not neighbors at all. " + nm(near.n) + " is about " + near.d + " light-years away, but " + nm(far.n) + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth."
-      : (P.key === "dip" ? "The Big Dipper" : P.f.name) + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + nm(near.n) + ") to about " + far.d.toLocaleString() + " (" + nm(far.n) + "). They look side by side only because they are in the same direction from Earth.";
+      : P.key === "ori" ? "Orion's stars are not neighbors at all. " + nm(near.n) + " is about " + near.d + " light-years away, but " + nm(far.n) + " is about " + far.d.toLocaleString() + ". They only look side by side because we see them in the same direction from Earth. A light-year is how far light travels in one year, about 6 trillion miles."
+      : P.key === "dip" ? "Five of the Big Dipper's stars really are neighbors: they are about 80 light-years away and move through space together. Dubhe and Alkaid are farther away and are not part of that group. A light-year is how far light travels in one year, about 6 trillion miles."
+      : P.f.name + "'s stars range from about " + near.d.toLocaleString() + " light-years (" + nm(near.n) + ") to about " + far.d.toLocaleString() + " (" + nm(far.n) + "). They look side by side only because they are in the same direction from Earth. A light-year is how far light travels in one year, about 6 trillion miles.";
     if ($("st1").textContent !== st) $("st1").textContent = st;
   }
 

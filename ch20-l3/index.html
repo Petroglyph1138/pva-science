@@ -161,6 +161,7 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
     </div>
    </div>
    <div class="when" style="margin:8px 0 4px;font-weight:650;color:var(--ink)">Light curve: how much light the star gives off at each wavelength</div>
+   <div class="when" style="margin:0 0 4px">Wavelength is the length of one light wave. Blue waves are short, red waves are long.</div>
    <canvas id="g1" width="1000" height="200" aria-label="Graph of the star's light at each wavelength"></canvas>
   </div>
  </div>
@@ -202,8 +203,8 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
     <button aria-pressed="false" data-v="sun">The Sun</button>
    </div>
    <canvas id="c3" width="1000" height="230" style="margin-top:8px" aria-label="A spectrometer: starlight enters a telescope, passes through a narrow slit, and a prism spreads it into a spectrum on a detector"></canvas>
-   <div class="row" style="margin-top:8px"><button class="act" id="scan3">Scan the spectrum</button><span class="when" id="st3"></span></div>
-   <label style="margin-top:10px">Which elements are in this star? Line up the fingerprints, then check the ones that match.</label>
+   <div class="row" style="margin-top:8px"><button class="act" id="scan3">Scan the spectrum</button><span class="when" id="st3">Press Scan the spectrum to spread out this star's light.</span></div>
+   <label style="margin-top:10px">Which elements' fingerprints show up in this star's light? Tick an element to draw guide lines up to the star's spectrum. Keep the ones where every line hits a dark gap.</label>
    <div class="checks" id="el3">
     <label><input type="checkbox" value="H"> Hydrogen</label>
     <label><input type="checkbox" value="He"> Helium</label>
@@ -271,7 +272,7 @@ input.vert{writing-mode:vertical-lr;direction:rtl;width:30px;height:100%;margin:
     <div class="stage" id="n5" style="margin-top:2px"></div>
     <div class="when" style="margin-top:10px">Total brightness compared with the Sun</div>
     <div class="meter"><i id="m5"></i></div>
-    <div class="ticks"><span style="left:0">1/10,000</span><span style="left:44.4%">the Sun</span><span class="end" style="left:100%">100,000×</span></div>
+    <div class="ticks"><span style="left:0">1/10,000</span><span style="left:44.4%">the Sun</span><span class="end" style="left:100%">100,000× or more</span></div>
     <div class="readout" id="r5"></div>
     <div class="cap" id="x5"></div>
    </div>
@@ -392,23 +393,26 @@ function draw1(now){
      : peakW > 750 ? "This star's peak is in invisible infrared light. Its visible light is strongest at the red end, so it looks orange-red. "
      : peakW < 560 && peakW > 460 ? "The peak is in the middle of the rainbow, so the star gives off plenty of every color. All the colors mixed together look white, with a hint of yellow. "
      : "The peak is inside visible light, toward the " + (peakW < 500 ? "blue" : "red") + " end. ")
-     + "Each square meter of this star's surface gives off about " + (per >= 10 ? Math.round(per).toLocaleString() : per >= 1 ? per.toFixed(1) : "1/" + Math.round(1 / per)) + (per >= 1 ? " times as much light as" : " as much light as") + " the same patch of the Sun.";
+     + ("Each square meter of this star's surface gives off about " + (per >= 10 ? Math.round(per).toLocaleString() : per >= 1 ? per.toFixed(1) : "1/" + Math.round(1 / per)) + (per >= 1 ? " times as much light as" : " as much light as") + " the same patch of the Sun.").replace("about 1.0 times as much light as", "about the same amount of light as");
 }
 
 // ---------- 2. Prism and wavelength ----------
 const c2 = $("c2"), x2 = c2.getContext("2d"), w2 = $("w2"), xw = w2.getContext("2d"), s2 = $("s2");
-const SCR = {x: 700, y0: 40, y1: 300}; // screen where spectrum lands: violet at top (y0+...)
-const yOfW = (w) => SCR.y0 + 20 + (w - 380) / 320 * (SCR.y1 - SCR.y0 - 40);
+const SCR = {x: 700, y0: 40, y1: 300}; // screen where the spectrum lands. The prism's point is up, so every color bends DOWN toward the thick base:
+// red bends least (top), violet bends most (bottom). Science review 2026-12-24.
+const yOfW = (w) => SCR.y0 + 20 + (700 - w) / 320 * (SCR.y1 - SCR.y0 - 40);
+const NAME_AT = [[395, "violet"], [437, "indigo"], [477, "blue"], [530, "green"], [576, "yellow"], [612, "orange"], [665, "red"]];
 s2.addEventListener("input", () => dirty = true); $("cmp2").addEventListener("change", () => dirty = true);
 c2.addEventListener("click", e => { const r = c2.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 1000, y = (e.clientY - r.top) / r.height * 330;
-  if (x > 560) { const w = 380 + (y - SCR.y0 - 20) / (SCR.y1 - SCR.y0 - 40) * 320; s2.value = clamp(Math.round(w), 380, 700); dirty = true; } });
+  if (x > 560) { const w = 700 - (y - SCR.y0 - 20) / (SCR.y1 - SCR.y0 - 40) * 320; s2.value = clamp(Math.round(w), 380, 700); dirty = true; } });
 function wave(ctx, y0, lam, col, amp, lw, x0, x1){ ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); for (let x = x0; x <= x1; x += 2) { const y = y0 - amp * Math.sin((x - x0) / lam * 2 * Math.PI); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
 function draw2(now){
   if (!dirty) return; dirty = false;
   const w = +s2.value, ctx = x2; ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, 1000, 330);
   // beam
-  ctx.strokeStyle = "#F4F8FF"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(40, 190); ctx.lineTo(330, 175); ctx.stroke();
-  txt(ctx, "white light", 140, 160, COL.head, 16);
+  ctx.strokeStyle = "#F4F8FF"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(40, 300); ctx.lineTo(340, 178); ctx.stroke();
+  ctx.setLineDash([6, 8]); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(244,248,255,.45)"; ctx.beginPath(); ctx.moveTo(410, 172); ctx.lineTo(SCR.x, 54); ctx.stroke(); ctx.setLineDash([]);
+  txt(ctx, "white light", 150, 222, COL.head, 16); txt(ctx, "straight path", 560, 92, COL.muted, 12, "center", false);
   // prism
   ctx.beginPath(); ctx.moveTo(300, 280); ctx.lineTo(460, 280); ctx.lineTo(380, 60); ctx.closePath(); ctx.fillStyle = "rgba(207,230,242,.28)"; ctx.fill(); ctx.strokeStyle = "#CFE6F2"; ctx.lineWidth = 2; ctx.stroke();
   txt(ctx, "prism", 380, 305, COL.head, 16);
@@ -416,20 +420,20 @@ function draw2(now){
   for (let ww = 380; ww <= 700; ww += 4) { const y = yOfW(ww); ctx.beginPath(); ctx.moveTo(410, 172); ctx.lineTo(SCR.x, y - 3); ctx.lineTo(SCR.x, y + 3); ctx.closePath(); ctx.fillStyle = rgb(wlRGB(ww), .55); ctx.fill(); }
   for (let ww = 380; ww <= 700; ww += 1) { ctx.fillStyle = rgb(wlRGB(ww)); ctx.fillRect(SCR.x, yOfW(ww) - 1, 60, 2.2); }
   ctx.strokeStyle = "#F4F8FF"; ctx.lineWidth = 3; ctx.strokeRect(SCR.x - 2, yOfW(w) - 7, 64, 14);
-  [[400, "violet"], [440, "indigo"], [470, "blue"], [530, "green"], [580, "yellow"], [605, "orange"], [665, "red"]].forEach(([ww, n]) => txt(ctx, n, SCR.x + 72, yOfW(ww) + 5, n === wlName(w) ? "#FFFFFF" : COL.muted, 14, "left", n === wlName(w)));
+  NAME_AT.forEach(([ww, n]) => txt(ctx, n, SCR.x + 72, yOfW(ww) + 5, n === wlName(w) ? "#FFFFFF" : COL.muted, 14, "left", n === wlName(w)));
   txt(ctx, "spectrum", SCR.x + 30, 30, COL.accent, 16);
-  txt(ctx, "Violet bends the most;", 880, 290, COL.muted, 12, "center", false); txt(ctx, "red bends the least.", 880, 306, COL.muted, 12, "center", false);
+  txt(ctx, "Every color bends down, toward the thick part of the prism. Violet bends the most; red bends the least.", 990, 322, COL.muted, 12, "right", false);
   // wave panel
   const c = rgb(wlRGB(w)), lam = w / 700 * 220, X0 = 40, X1 = 960; xw.fillStyle = COL.bg; xw.fillRect(0, 0, 1000, 260);
-  if ($("cmp2").checked && w < 690) { wave(xw, 185, 700 / 700 * 220, "rgba(232,85,58,.55)", 38, 3, X0, X1); txt(xw, "red light, about 700 nm", X1, 256, "rgba(232,85,58,.9)", 13, "right", false); }
+  if ($("cmp2").checked && w < 690) { wave(xw, 185, 700 / 700 * 220, "rgba(232,85,58,.55)", 38, 3, X0, X1); txt(xw, "the longest red light, about 700 nm", X1, 256, "rgba(232,85,58,.9)", 17, "right", false); }
   wave(xw, 90, lam, c, 48, 4, X0, X1);
   xw.strokeStyle = COL.head; xw.lineWidth = 2; const yb = 20; xw.beginPath(); xw.moveTo(X0 + lam * .25, yb + 8); xw.lineTo(X0 + lam * .25, yb); xw.lineTo(X0 + lam * 1.25, yb); xw.lineTo(X0 + lam * 1.25, yb + 8); xw.stroke();
-  txt(xw, "1 wavelength", X0 + lam * .75, yb - 4, COL.head, 13);
-  if ($("cmp2").checked && w < 690) { xw.beginPath(); xw.moveTo(X0 + 165, 236); xw.lineTo(X0 + 165, 244); xw.lineTo(X0 + 385, 244); xw.lineTo(X0 + 385, 236); xw.strokeStyle = "rgba(232,85,58,.9)"; xw.stroke(); txt(xw, "1 wavelength", X0 + 275, 258, "rgba(232,85,58,.95)", 12); }
+  txt(xw, "1 wavelength", X0 + lam * .75, yb - 4, COL.head, 17);
+  if ($("cmp2").checked && w < 690) { xw.beginPath(); xw.moveTo(X0 + 165, 236); xw.lineTo(X0 + 165, 244); xw.lineTo(X0 + 385, 244); xw.lineTo(X0 + 385, 236); xw.strokeStyle = "rgba(232,85,58,.9)"; xw.stroke(); txt(xw, "1 wavelength", X0 + 275, 259, "rgba(232,85,58,.95)", 16); }
   $("r2").textContent = wlName(w)[0].toUpperCase() + wlName(w).slice(1) + " · about " + w + " nm";
   const n = Math.round(1e6 / w);
   $("x2").textContent = (w > 640 ? "Red light has the longest wavelength we can see. " : w < 425 ? "Violet light has the shortest wavelength we can see. " : "") +
-    `A nanometer (nm) is one billionth of a meter, so about ${n.toLocaleString()} of these waves would fit across one millimeter.` + (w < 690 && $("cmp2").checked ? ` The waves are ${(700 / w).toFixed(2)} times closer together than red light's.` : "");
+    `A nanometer (nm) is one billionth of a meter, so about ${n.toLocaleString()} of these waves would fit across one millimeter.` + (wlName(w) !== "red" && $("cmp2").checked ? ` About ${(700 / w).toFixed(1)} of these ${wlName(w)} waves fit in the space of one of the longest red waves.` : "");
 }
 
 // ---------- 3. Star fingerprints (spectrometer) ----------
@@ -437,14 +441,14 @@ const LINES = {H: [656.3, 486.1, 434.0, 410.2], He: [447.1, 471.3, 492.2, 501.6,
 const ENAME = {H: "hydrogen", He: "helium", Na: "sodium", Ca: "calcium", Fe: "iron"};
 const SRC = {m1: {T: 20000, el: ["H", "He"], d: "a hot blue star"}, m2: {T: 9300, el: ["H"], d: "a white star"}, m3: {T: 3300, el: ["Na", "Ca", "Fe"], d: "a cool orange-red star"}, sun: {T: 5500, el: ["H", "Na", "Ca", "Fe"], d: "the Sun"}};
 const c3 = $("c3"), x3 = c3.getContext("2d"), sp3 = $("sp3"), xs = sp3.getContext("2d");
-let scan3 = 1, scanT0 = 0, scanning = false;
+let scan3 = 0, scanT0 = 0, scanning = false;
 const src3 = seg("src3", () => { scan3 = 0; scanning = false; $("fb3").textContent = ""; $("fb3").className = "fb"; document.querySelectorAll("#el3 input").forEach(i => i.checked = false); $("st3").textContent = "New star. Press Scan."; dirty = true; });
 $("scan3").addEventListener("click", () => { scanning = true; scanT0 = performance.now(); scan3 = 0; $("st3").textContent = "Scanning…"; });
 document.querySelectorAll("#el3 input").forEach(i => i.addEventListener("change", () => dirty = true));
 $("chk3").addEventListener("click", () => { const s = SRC[src3.get()], pick = [...document.querySelectorAll("#el3 input:checked")].map(i => i.value);
   const miss = s.el.filter(e => !pick.includes(e)), extra = pick.filter(e => !s.el.includes(e)), fb = $("fb3");
   if (scan3 < 1) { fb.className = "fb no"; fb.textContent = "Scan the spectrum first."; return; }
-  if (!miss.length && !extra.length) { fb.className = "fb ok"; fb.textContent = "Match! This is " + s.d + ", and it has " + s.el.map(e => ENAME[e]).join(", ").replace(/, ([^,]*)$/, " and $1") + "."; }
+  if (!miss.length && !extra.length) { fb.className = "fb ok"; fb.textContent = "Match! This is " + s.d + ". Its light shows the lines of " + s.el.map(e => ENAME[e]).join(", ").replace(/, ([^,]*)$/, " and $1") + ". All stars are mostly hydrogen and helium. In cooler or hotter stars some elements' lines don't show, even though the element is there."; }
   else { fb.className = "fb no"; fb.textContent = (extra.length ? "Not all of " + extra.map(e => ENAME[e]).join(", ") + "'s lines show up as dark lines in the star. " : "") + (miss.length ? "Some dark lines are still not matched. Look for an element whose lines all line up." : ""); } });
 const WX = (w) => 120 + (w - 380) / 320 * 840;
 function draw3(now){
@@ -458,9 +462,9 @@ function draw3(now){
   ctx.fillStyle = "#9CC0B0"; ctx.fillRect(420, 70, 8, 38); ctx.fillRect(420, 122, 8, 38); txt(ctx, "slit", 424, 185, COL.head, 14);
   ctx.strokeStyle = rgb(col, .9); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(380, 115); ctx.lineTo(540, 115); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(520, 165); ctx.lineTo(620, 165); ctx.lineTo(570, 60); ctx.closePath(); ctx.fillStyle = "rgba(207,230,242,.28)"; ctx.fill(); ctx.strokeStyle = "#CFE6F2"; ctx.lineWidth = 2; ctx.stroke(); txt(ctx, "prism", 570, 190, COL.head, 14);
-  for (let w = 380; w <= 700; w += 5) { const y = 40 + (w - 380) / 320 * 150; ctx.beginPath(); ctx.moveTo(590, 118); ctx.lineTo(830, y - 2); ctx.lineTo(830, y + 2.5); ctx.closePath(); ctx.fillStyle = rgb(wlRGB(w), .45); ctx.fill(); }
-  ctx.fillStyle = "#2B3D4F"; ctx.fillRect(832, 30, 26, 170);
-  for (let w = 380; w <= 700; w += 1) { const y = 40 + (w - 380) / 320 * 150; ctx.fillStyle = s.el.some(e => LINES[e].some(l => Math.abs(l - w) < .8)) ? "#000" : rgb(wlRGB(w)); ctx.fillRect(836, y, 18, 1.6); }
+  for (let w = 380; w <= 700; w += 5) { const y = 118 + (700 - w) / 320 * 80; ctx.beginPath(); ctx.moveTo(590, 118); ctx.lineTo(830, y - 2); ctx.lineTo(830, y + 2.5); ctx.closePath(); ctx.fillStyle = rgb(wlRGB(w), .45); ctx.fill(); }
+  ctx.fillStyle = "#2B3D4F"; ctx.fillRect(832, 108, 26, 100);
+  for (let w = 380; w <= 700; w += 1) { const y = 118 + (700 - w) / 320 * 80; ctx.fillStyle = s.el.some(e => LINES[e].some(l => Math.abs(l - w) < .8)) ? "#000" : rgb(wlRGB(w)); ctx.fillRect(836, y, 18, 1); }
   txt(ctx, "detector", 845, 220, COL.head, 14);
   txt(ctx, "A real spectrometer spreads the light out much wider, so thin dark lines are easy to see. →", 990, 18, COL.muted, 12, "right", false);
   if (!dirty) return; dirty = false;
@@ -525,7 +529,8 @@ const pre5 = seg("pre5", v => { goal5 = [vR5(PRE5[v][0]), vT5(PRE5[v][1])]; });
 [s5r, s5t].forEach(s => s.addEventListener("input", () => { goal5 = null; pre5.clear(); dirty = true; }));
 s5r.value = Math.round(vR5(1)); s5t.value = Math.round(vT5(5500));
 const FIELD5 = Array.from({length: 120}, () => ({x: RS() * 1000, y: RS() * 400, s: RS() * 1.2 + .3, a: RS() * .5 + .15}));
-const fmtX = (x) => x >= 10 ? Math.round(x).toLocaleString() : x >= 1 ? x.toFixed(1) : "1/" + Math.round(1 / x).toLocaleString();
+const fmtBig = (x) => x >= 1e9 ? "about " + (x / 1e9).toPrecision(2).replace(/\.0$/, "") + " billion" : x >= 1e6 ? "about " + Math.round(+(x / 1e6).toPrecision(2)).toLocaleString() + " million" : null;
+const fmtX = (x) => fmtBig(x) ? fmtBig(x) : x >= 10 ? Math.round(x).toLocaleString() : x >= 1 ? x.toFixed(1) : "1/" + Math.round(1 / x).toLocaleString();
 function draw5(now){
   if (goal5 && lastT5) { const dt = Math.min(50, now - lastT5); [s5r, s5t].forEach((s, i) => { const d = goal5[i] - s.value; s.value = +s.value + Math.sign(d) * Math.min(Math.abs(d), dt * .7); });
     if (Math.abs(goal5[0] - s5r.value) < .5 && Math.abs(goal5[1] - s5t.value) < .5) { s5r.value = goal5[0]; s5t.value = goal5[1]; goal5 = null; } dirty = true; }
@@ -534,13 +539,13 @@ function draw5(now){
   x5.fillStyle = COL.bg; x5.fillRect(0, 0, 1000, 400);
   FIELD5.forEach(p => { x5.globalAlpha = p.a; disk(x5, p.x, p.y, p.s, "#DCE6F0"); }); x5.globalAlpha = 1;
   // Sun for scale (left), star (right); radius squeezed: 28 px * R^0.42
-  const sunR = 28, r = Math.max(1.5, sunR * Math.pow(R, .42)), cx = 640, cy = 200;
+  const sunR = 28, rTrue = Math.max(1.5, sunR * Math.pow(R, .42)), r = Math.min(rTrue, 170), cx = 640, cy = 200;
   glow(x5, 150, cy, sunR * 2.2, rgb(starRGB(5500)), .5); disk(x5, 150, cy, sunR, rgb(starRGB(5500))); txt(x5, "the Sun", 150, cy + sunR + 30, COL.head, 15); txt(x5, "for comparison", 150, cy + sunR + 48, COL.muted, 12, "center", false);
   const gl = clamp(1.4 + Math.log10(Math.max(lum, 1e-4)) * .35, .6, 3.2);
   glow(x5, cx, cy, Math.max(r * 1.6, 18) * gl, rgb(col), clamp(.25 + Math.log10(Math.max(lum, 1e-4)) * .12, .08, .75));
   disk(x5, cx, cy, Math.min(r, 600), rgb(col));
   if (r < 6) { x5.strokeStyle = COL.muted; x5.lineWidth = 1.5; x5.beginPath(); x5.arc(cx, cy, 16, 0, 7); x5.stroke(); }
-  txt(x5, r > 175 ? "" : "this star", cx, Math.min(cy + r + 30, 390), COL.head, 15);
+  txt(x5, rTrue > 170 ? "this star (far bigger than shown)" : "this star", cx, Math.min(cy + r + 30, 390), COL.head, 15);
   $("n5").textContent = (R >= 1 ? fmtX(R) + " times as wide as the Sun" : fmtX(R) + " as wide as the Sun") + " · " + fmtC(C) + " (" + starColorWord(C) + ")";
   $("m5").style.width = clamp((Math.log10(lum) + 4) / 9 * 100, 1, 100) + "%";
   $("r5").textContent = lum >= .95 && lum <= 1.05 ? "As bright as the Sun" : fmtX(lum) + (lum >= 1 ? " times as bright as the Sun" : " as bright as the Sun");
@@ -553,6 +558,6 @@ function draw5(now){
 function loop(t){ if (active === "t1") draw1(t); else lastT1 = 0; if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); if (active === "t5") draw5(t); else lastT5 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="l3-3d.js?v=2"></script>
+<script type="module" src="l3-3d.js?v=3"></script>
 </body>
 </html>

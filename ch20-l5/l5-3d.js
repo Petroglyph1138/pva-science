@@ -104,7 +104,7 @@ function tab3(){
   labs.forEach((el, i) => { el.style.pointerEvents = "auto"; el.style.cursor = "pointer"; el.addEventListener("click", () => document.querySelector('#k3 [data-v="' + i + '"]').click()); });
   document.querySelectorAll("#k3 button").forEach(b => b.addEventListener("click", () => { sel = +b.dataset.v; sun.setSel(sel); view.dirty = true; }));
   let yaw = 38, pitch = 24, yawT = 38, pitchT = 24;
-  dragger(view.cv, (dx, dy) => { yawT -= dx * .4; pitchT = Math.max(-60, Math.min(80, pitchT + dy * .3)); });
+  dragger(view.cv, (dx, dy) => { yawT = Math.max(-8, Math.min(74, yawT - dx * .4)); pitchT = Math.max(2, Math.min(48, pitchT + dy * .3)); });   /* review 2026-12-24: the cut face and its labels always stay in view */
   view.onResize = (W, H) => { camera.aspect = W / H; camera.updateProjectionMatrix(); };
   function frame(){
     if (isOn("t3")) {
@@ -154,7 +154,7 @@ function tab4(){
   const zl = [label(view, "core", "#7A4A00", 13), label(view, "radiative zone", "#7A4A00", 13), label(view, "convective zone", "#5A1E00", 12)];
   zl.forEach(el => { el.style.textShadow = "none"; });
   let yaw = 32, pitch = 22, yawT = 32, pitchT = 22, lastU = -1;
-  dragger(view.cv, (dx, dy) => { yawT -= dx * .4; pitchT = Math.max(-60, Math.min(80, pitchT + dy * .3)); });
+  dragger(view.cv, (dx, dy) => { yawT = Math.max(-8, Math.min(74, yawT - dx * .4)); pitchT = Math.max(2, Math.min(48, pitchT + dy * .3)); });   /* review 2026-12-24: the cut face and its labels always stay in view */
   view.onResize = (W, H) => { camera.aspect = W / H; camera.updateProjectionMatrix(); };
   function frame(t){
     if (isOn("t4")) {

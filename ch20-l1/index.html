@@ -112,7 +112,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
    <div class="readout" id="r1">Core: about −260 °C</div>
    <div class="status" id="st1">A huge, cold cloud of gas and dust. Most of the gas is hydrogen.</div>
    <div class="think"><b>Think:</b> What pulls the gas and dust together? What happens to the center as the clump gets squeezed? At what point does the protostar become a true star?</div>
-   <small>Model, not to scale. Real stars take hundreds of thousands of years to form.</small>
+   <small>Model, not to scale. A real star like the Sun takes tens of millions of years to form.</small>
   </div>
  </div>
 </section>
@@ -139,6 +139,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
    <label for="g3">Gravity pulling in</label><input id="g3" type="range" min="1" max="10" value="5">
    <label for="f3">Energy from fusion pushing out</label><input id="f3" type="range" min="1" max="10" value="5">
    <div class="status" id="st3">Balanced: the star keeps its round shape and shines steadily.</div>
+   <small>The push is the pressure of the very hot gas inside the star. Fusion keeps that gas hot.</small>
    <div class="think"><b>Think:</b> What happens when gravity is stronger than the push from fusion? What happens when the push is stronger? (Key Fact 4)</div>
   </div>
  </div>
@@ -146,14 +147,14 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 <!-- 4 -->
 <section id="t4">
  <div class="panel">
-  <div class="pair">
-   <figure><canvas id="c6" width="420" height="420" aria-label="Starlight bending as it passes through moving air on its way to your eye"></canvas><figcaption>Through the air: the light bends this way and that</figcaption></figure>
-   <figure><canvas id="c7" width="420" height="420" aria-label="What you see when you look up: the star twinkles"></canvas><figcaption>What you see when you look up</figcaption></figure>
-  </div>
   <label for="air6">How mixed up is the air? (warm and cool pockets)</label>
   <input id="air6" type="range" min="0" max="10" value="5" aria-describedby="air6v">
   <div class="scale"><span>steady air</span><span>some pockets</span><span>lots of pockets</span></div>
   <div class="readout" id="air6v">Air: some pockets</div>
+  <div class="pair">
+   <figure><canvas id="c6" width="420" height="420" aria-label="Starlight bending as it passes through moving air on its way to your eye"></canvas><figcaption>Through the air: the light bends this way and that</figcaption></figure>
+   <figure><canvas id="c7" width="420" height="420" aria-label="What you see when you look up: the star twinkles"></canvas><figcaption>What you see when you look up</figcaption></figure>
+  </div>
  </div>
  <div class="panel" style="margin-top:20px">
   <div class="hrow"><h2>Why do stars twinkle?</h2><button class="watch" data-video="twinkle">Watch the video</button></div>
@@ -252,7 +253,7 @@ function draw1(t){
 const c2 = $("c2"), x2 = c2.getContext("2d");
 let atoms = [], made = 0, bursts = [], drag = null, inZone = 0;
 const ZONE = {x: 300, y: 220, r: 70};
-function reset2(){ const R = rng(3); atoms = Array.from({length: 12}, (_, i) => { const a = i * .5236, d = 150 + R() * 40; return {x: 300 + Math.cos(a) * d, y: 220 + Math.sin(a) * d * .85, vx: (R() - .5) * .4, vy: (R() - .5) * .4, inz: false}; }); made = 0; bursts = []; update2(); }
+function reset2(){ const R = rng(3); atoms = Array.from({length: 12}, (_, i) => { const a = i * .5236, d = 150 + R() * 40; return {x: 300 + Math.cos(a) * d, y: 220 + Math.sin(a) * d * .85, vx: 0, vy: 0, inz: false}; }); made = 0; bursts = []; update2(); }
 function update2(){ $("r2").textContent = "Helium made: " + made + " · Energy bursts: " + made; }
 c2.addEventListener("pointerdown", e => { const p = canvasPoint(c2, e); drag = atoms.find(a => !a.inz && Math.hypot(a.x - p.x, a.y - p.y) < 22) || null; if (drag) c2.setPointerCapture(e.pointerId); });
 c2.addEventListener("pointermove", e => { if (!drag) return; const p = canvasPoint(c2, e); drag.x = p.x; drag.y = p.y; });
@@ -287,7 +288,7 @@ function draw2(t){
 // ---------- 3. Balancing act ----------
 const c3 = $("c3"), x3 = c3.getContext("2d"); let rad = 110;
 function draw3(t){
-  const g = +$("g3").value, f = +$("f3").value, target = Math.max(28, Math.min(190, 110 * Math.pow(f / g, 1.1)));
+  const g = +$("g3").value, f = +$("f3").value, target = Math.max(55, Math.min(175, 110 * Math.pow(f / g, .55)));
   rad += (target - rad) * .04;
   x3.fillStyle = COL.bg; x3.fillRect(0, 0, 600, 440); const cx = 300, cy = 220;
   glow(x3, cx, cy, rad * 1.35, COL.sun, .35); x3.fillStyle = COL.sun; x3.beginPath(); x3.arc(cx, cy, rad, 0, 7); x3.fill();
@@ -410,7 +411,7 @@ requestAnimationFrame(loop);
   const VIDEOS={
     birth:{title:'Watch: How a star is born',src:'media/L1_StarBirth.mp4',vtt:'media/L1_StarBirth.vtt',poster:'media/L1_StarBirth_poster.jpg',
       label:'Animation: a cloud of gas and dust collapses into a spinning disk, a new star ignites, and its light clears away the leftover gas. Then two real photos of young stars, HL Tau and HH 30.',
-      credit:"Artist's view, sped up: real star birth takes hundreds of thousands of years. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al."},
+      credit:"Artist's view, sped up: a real star like the Sun takes tens of millions of years to form. Animation made with Adobe Firefly, with jets and gas-clearing added for accuracy. Narration voice: Kokoro. Photos at the end: ALMA (ESO/NAOJ/NRAO) and ESA/Webb, NASA &amp; CSA, Tazaki et al."},
     fusion:{title:'Watch: Fusion in the core',src:'media/L1_T2_Fusion.mp4',vtt:'media/L1_T2_Fusion.vtt',poster:'media/L1_T2_Fusion_poster.jpg',
       label:'Animation: the camera flies into the Sun and down to its core, where hydrogen atoms crash together and four join into one helium atom, giving off energy. Then the camera pulls back out into space.',
       credit:"Simplified model, not to scale: in real stars, four hydrogen nuclei become one helium nucleus in several steps. Views of the Sun made with Adobe Firefly (artist's view); the core is drawn as a model. Narration voice: Kokoro."},
@@ -461,6 +462,6 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l1-3d.js?v=3"></script>
+<script type="module" src="l1-3d.js?v=4"></script>
 </body>
 </html>

@@ -224,11 +224,11 @@ function draw1(){
   x1.save(); x1.beginPath(); x1.rect(330, 300, 270, 160); x1.clip(); glow(x1, 620, base + 30, 280, "#FFB46B", .35); x1.fillStyle = "#FFB46B"; x1.beginPath(); x1.arc(640, base + 40, 200, 0, 7); x1.fill(); x1.restore();
   tag(x1, "a giant", 520, 372, "#3A2200", 15); tag(x1, "many times bigger", 520, 392, "#3A2200", 12);
   $("r1").textContent = "Light from " + (prox ? "Proxima Centauri" : "the Sun") + " takes " + t + " to reach you";
-  const st = prox ? (u < .02 ? "This is Proxima Centauri, the closest star to the Sun, 4.24 light-years away. It is a red dwarf, so small and dim that you need a telescope to see it. Its neighbors Alpha Centauri A and B are a little farther, 4.37 light-years, and from Earth they look like one bright star."
+  const st = prox ? (u < .02 ? "This is Proxima Centauri, the closest star to the Sun, 4.24 light-years away. (A light-year is how far light travels in one year, about 6 trillion miles.) It is a red dwarf, so small and dim that you need a telescope to see it. Its neighbors Alpha Centauri A and B are a little farther, 4.37 light-years, and from Earth they look like one bright star."
       : u > .97 ? "Now Proxima Centauri is as close to us as the Sun. Even this close, it looks much smaller and dimmer than the Sun: it is less than one-sixth as wide and gives off less than 1% of the Sun's light. The Sun is a medium star. Proxima is a small one."
       : "As you fly closer, Proxima Centauri grows from a faint point into a small red ball. It has not changed. It only looks bigger and brighter because you are closer.")
     : u < .02 ? "This is the Sun from Earth. It looks huge and bright because it is close: its light reaches us in about 8 minutes. About 109 Earths could line up across its face."
-    : u > .97 ? "Now the Sun is as far away as the next closest star, more than 4 light-years. It shrinks to a tiny point, just like the stars you see at night. The Sun is a star; it is just much closer to us."
+    : u > .97 ? "Now the Sun is as far away as the next closest star, more than 4 light-years. (A light-year is how far light travels in one year, about 6 trillion miles.) It shrinks to a tiny point, just like the stars you see at night. The Sun is a star; it is just much closer to us."
     : "The farther away it is, the smaller and dimmer it looks, like a streetlight a mile away compared with one across the street. The Sun itself has not changed.";
   if ($("st1").textContent !== st) $("st1").textContent = st;
 }
@@ -256,7 +256,7 @@ function draw2(t){
   x2.fillStyle = "#FFF4C8"; x2.beginPath(); x2.arc(p1[0], p1[1], rs, 0, 7); x2.fill(); x2.fillStyle = COL.red; x2.beginPath(); x2.arc(p2[0], p2[1], rs * .75, 0, 7); x2.fill();
   tag(x2, u > .85 ? "looks like one star" : "two stars orbiting", 500, 352, COL.muted, 12); tag(x2, u > .85 ? "from far away" : "each other", 500, 368, COL.muted, 12);
   $("r2").textContent = u > .85 ? "Binary star: looks like one dot" : "Binary star: two stars";
-  const st = u < .02 ? "Many stars live in clusters, close together, or come in pairs. A binary star is two stars that orbit each other. The Sun is unusual: it is far from other stars. Zoom out from the binary star."
+  const st = u < .02 ? "Many stars live in clusters, close together, or come in pairs. A binary star is two stars that orbit each other. The Sun is a single star: it has no partner, and its nearest neighbor is more than 4 light-years away. (A light-year is how far light travels in one year, about 6 trillion miles.) Zoom out from the binary star."
     : u > .85 ? "From far away, the two stars blur into one dot. Many pairs look like one star from Earth. Alpha Centauri, the closest star system to us, looks like one bright point but is really two stars circling each other, with a third, smaller star nearby."
     : "As you zoom out, the two stars seem to get closer together. They are still orbiting each other.";
   if ($("st2").textContent !== st) $("st2").textContent = st;
@@ -329,13 +329,13 @@ function draw4(t){
   $("r4").textContent = lab;
   const st = [ "In the core, gravity squeezes hydrogen atoms together so they fuse into helium. Each fusion gives off a tiny bit of energy, and the Sun fuses about 600 million tons of hydrogen every second.",
     "In the radiative zone, the gas is packed so tightly that light can't travel straight. It bounces in every direction, like walking through a crowded hallway. This part of the trip takes many thousands of years.",
-    "In the convective zone, hot gas rises, gives off energy near the top, cools and sinks again. These convection currents carry the energy up much faster than light could.",
+    "In the convective zone, hot gas rises, gives off energy near the top, cools and sinks again. These convection currents carry the energy up much faster than the bouncing light moved through the radiative zone.",
     "The energy leaves the Sun's surface as light. Crossing space to Earth takes only about 8 minutes. The sunlight on your face started its trip in the core long before you were born."][stage];
   if ($("st4").textContent !== st) $("st4").textContent = st;
 }
 function loop(t){ if (active === "t1") draw1(); if (active === "t2") draw2(t); if (active === "t3") draw3(t); if (active === "t4") draw4(t); else last4 = 0; requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 </script>
-<script type="module" src="l5-3d.js?v=2"></script>
+<script type="module" src="l5-3d.js?v=3"></script>
 </body>
 </html>

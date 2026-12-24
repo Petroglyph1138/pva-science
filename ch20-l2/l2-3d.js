@@ -81,7 +81,7 @@ function tab3(){
           const Rc = lerp(230, 150, Math.min(1, F)), kk = Math.sqrt(1 - b.u * b.u), rc = Rc * b.d * kk, rd = (.12 + .88 * b.d) * lerp(150, 215, k), r = lerp(rc, rd, flatK);
           const a = b.a + (F < 1 ? spin * .08 * F : spin * 1.4 / Math.sqrt(Math.max(r, 20) / 60));
           const ysph = b.u * Rc * b.d * .85, ydisk = b.h * 14 * (1 - .6 * b.d);
-          pos.set([Math.cos(a) * r, lerp(ysph, ydisk, flatK), Math.sin(a) * r], i * 3); }
+          pos.set([Math.cos(a) * r, lerp(ysph, ydisk, flatK), -Math.sin(a) * r], i * 3); }   // the cloud turns the same way the planets will orbit: counterclockwise seen from above
         geo.attributes.position.needsUpdate = true; gasMat.opacity = F < 2 ? .85 : lerp(.85, .15, F - 2); }
       // the Sun
       const hasSun = F >= 1 && s.pn === undefined, rpx = (s.r || 0) * AU;
@@ -95,7 +95,7 @@ function tab3(){
       light.color.set(sc);
       // the planetary nebula shells
       shells.forEach((m, i) => { m.visible = s.pn !== undefined; if (m.visible) { // Colin 2026-12-20: thin round shells that start where the red giant's surface was, drift out and fade away (no solid blob, no sudden pop)
-        const r = 160 + s.pn * 85 + i * 16; m.scale.setScalar(r); m.material.uniforms.op.value = Math.pow(1 - s.pn, 1.3) * Math.min(1, s.pn * 8 + .35); } });
+        const r = 130 + s.pn * 62 + i * 13;   /* stays inside the picture */ m.scale.setScalar(r); m.material.uniforms.op.value = .5 * Math.pow(1 - s.pn, 1.3) * Math.min(1, s.pn * 8 + .35); } });
       // orbits and planets
       const pAlpha = F < 1.4 ? 0 : Math.min(1, (F - 1.4) / 1.2);
       planets.forEach((p, i) => {

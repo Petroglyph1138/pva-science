@@ -106,7 +106,7 @@ function tab4(){
         camera.lookAt(0, 0, 0);
         view.renderer.render(scene, camera);
         place(view, camera, earthLab, earth.position.clone().addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), -30));
-        place(view, camera, nightLab, earth.position.clone().addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 44).addScaledVector(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), 30));
+        place(view, camera, nightLab, earth.position.clone().addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 22).addScaledVector(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), 40));
         place(view, camera, sunLab, new THREE.Vector3(0, 0, 0));
       }
     }
