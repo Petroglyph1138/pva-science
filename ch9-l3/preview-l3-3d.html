@@ -137,7 +137,7 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
 <!-- 1 -->
 <section id="t1" class="on">
  <div class="wrap">
-  <div class="panel"><canvas id="c1" class="paper" width="600" height="440" aria-label="A compass with velocity arrows: the arrow's length shows the speed and the way it points shows the direction"></canvas>
+  <div class="panel"><canvas id="r1v" class="only3d" width="600" height="372" style="display:none"></canvas><canvas id="c1" class="paper" width="600" height="440" aria-label="A compass with velocity arrows: the arrow's length shows the speed and the way it points shows the direction"></canvas>
    <div class="row" id="row1" hidden><button class="act" id="p1">Play</button><button class="act ghost" id="b1">Start over</button></div></div>
   <div class="panel">
    <h2>Velocity arrows</h2>
@@ -152,7 +152,7 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
    <div class="readout" id="r1"></div>
    <div id="dor1" hidden></div>
    <div class="status" id="st1"></div>
-   <div class="think"><b>Think:</b> Arrows A and B: what is the same, and what is different? Did Jerod's velocity change when he turned? Why must Toni's answer include a direction? (Key Facts 4, 5 and 6)</div>
+   <div class="think"><b>Think:</b> <span id="th1"></span></div>
    <small>Velocity is a vector: it has a size (the speed) and a direction. We draw it as an arrow.</small>
   </div>
  </div>
@@ -160,7 +160,7 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
 <!-- 2 -->
 <section id="t2">
  <div class="wrap">
-  <div class="panel"><canvas id="c2" class="day" width="600" height="440" aria-label="Top: a bike or race car speeding up, with a blue velocity arrow and a speedometer. Bottom: a velocity staircase, one step for each second, showing how much faster it gets every second."></canvas>
+  <div class="panel"><canvas id="r2v" class="only3d" width="600" height="204"></canvas><canvas id="d2v" width="118" height="118" hidden></canvas><canvas id="c2" class="day" width="600" height="440" aria-label="Top: a bike or race car speeding up, with a blue velocity arrow and a speedometer. Bottom: a velocity staircase, one step for each second, showing how much faster it gets every second."></canvas>
    <div class="row"><button class="act" id="p2">Play</button><button class="act ghost" id="n2">Next second</button><button class="act ghost" id="b2">Start over</button><span class="tnow" id="tn2"></span></div>
    <div class="status" id="st2"></div>
   </div>
@@ -182,7 +182,7 @@ button.act.ghost{background:var(--page);color:var(--ink);border:1px solid var(--
    </div>
    <div id="dor2"></div>
    <div class="think"><b>Think:</b> In the race car launch, find the acceleration: (27.8 m/s − 0 m/s) ÷ 2.6 s. Then use "You control it": what happens to the acceleration if you keep the same change in velocity but take twice as long? (Key Fact 3)<br><b>For your notes:</b> "The velocity changed by ___ m/s in ___ s, so every second it changed by ___ m/s. The acceleration is ___ m/s²."</div>
-   <small>Model: the speed-up (or slow-down) is shown as steady, so every second changes the velocity by the same amount. Race car numbers from the reading: 0 to 100 km/h (27.8 m/s) in about 2.6 s.</small>
+   <small>The blue arrow and the dial use a new scale for each example, so compare arrows only within one example. Model: the speed-up (or slow-down) is shown as steady, so every second changes the velocity by the same amount. Race car numbers from the reading: 0 to 100 km/h (27.8 m/s) in about 2.6 s.</small>
   </div>
  </div>
 </section>
@@ -344,8 +344,9 @@ function f1top(ctx, x, y, ang, body, sc){
 
 // ---------- 1. Velocity arrows ----------
 const c1 = $("c1"), x1 = hiDPI(c1), DIRS = {N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0]}, DNAME = {N: "north", E: "east", S: "south", W: "west"};
-let t1 = 0, last1 = 0, run1 = false, dor1 = null; const LEN1 = {jerod: 8, toni: 6};
-const ex1 = seg("k1", (v) => { t1 = 0; run1 = false; $("own1").style.display = v === "own" ? "" : "none"; $("row1").hidden = !LEN1[v]; $("dor1").hidden = v !== "toni";
+let t1 = 0, last1 = 0, run1 = false, dor1 = null; const LEN1 = {jerod: 8, toni: 18};   // seconds, at real speed
+const THINK1 = {own: "Change only the direction. What changed, and what stayed the same? Then try the other examples to answer Key Facts 4, 5 and 6.", ab: "Arrows A and B: what is the same, and what is different?", jerod: "Did Jerod's velocity change when he turned? How do you know?", toni: "Why must the answer for Toni's dog include a direction?"};
+const ex1 = seg("k1", (v) => { t1 = 0; run1 = false; $("own1").style.display = v === "own" ? "" : "none"; $("row1").hidden = !LEN1[v]; $("dor1").hidden = v !== "toni"; setText("th1", THINK1[v]);
   if (v === "toni" && !dor1) dor1 = makeDorito($("dor1"), {title: "What is the dog's velocity?", start: "First find the speed: distance divided by time.", lines: [["distance", "÷", "time"], ["36 m", "÷", "18 s"], ["2 m/s"], ["2 m/s east"]],
     say: ["Put in the numbers.", "Divide: 2 meters for each second. That is the speed.", "Add the direction. Speed plus direction is velocity."]}); }), dir1 = seg("d1");
 function compass(ctx, cx, cy, r){   // one grid line for every 1 m/s, so an arrow's tip lands on the line for its speed
@@ -358,10 +359,13 @@ function compass(ctx, cx, cy, r){   // one grid line for every 1 m/s, so an arro
   [["N", 0, -1], ["E", 1, 0], ["S", 0, 1], ["W", -1, 0]].forEach(([n2, a, b]) => tag(ctx, n2, cx + a * (r + 18), cy + b * (r + 18) + 5, COL.ink, 16)); }
 $("p1").addEventListener("click", () => { if (t1 >= LEN1[ex1()]) t1 = 0; run1 = !run1; });
 $("b1").addEventListener("click", () => { t1 = 0; run1 = false; });
+setText("th1", THINK1.own);
+const jDir = (t) => PVA3D.t1 && Math.abs(t * 4 - 16) < 2.36 ? "turning" : t < 4 ? "west" : "north";   // the 3D corner is a curve, 4.7 m long
 function draw1(now){
   x1.setTransform(DPR, 0, 0, DPR, 0, 0);
   const dt = last1 ? Math.min(.05, (now - last1) / 1000) : 0; last1 = now;
-  const ex = ex1(); if (run1) { t1 = Math.min(LEN1[ex], t1 + dt); if (t1 >= LEN1[ex]) run1 = false; } if (LEN1[ex]) setText("p1", run1 ? "Pause" : t1 >= LEN1[ex] ? "Play again" : "Play"); x1.fillStyle = "#FFFFFF"; x1.fillRect(0, 0, 600, 440);
+  const ex = ex1(), near = !!PVA3D.t1; if (run1) { t1 = Math.min(LEN1[ex], t1 + dt); if (t1 >= LEN1[ex]) run1 = false; } if (LEN1[ex]) setText("p1", run1 ? "Pause" : t1 >= LEN1[ex] ? "Play again" : "Play"); if (near) PVA3D.t1({ex, t: t1, T: LEN1[ex], moving: run1, info: ex === "toni" ? "Time: " + fmt(t1, 1) + " s, distance: " + fmt(2 * t1, 1) + " m east" : "Jerod: 4 m/s, " + jDir(t1), vel: dor1 && dor1.step >= 3 ? "2 m/s east" : "? m/s east"});
+  x1.fillStyle = "#FFFFFF"; x1.fillRect(0, 0, 600, 440);
   const S = 180 / 8;   // pixels per m/s: matches the compass grid (one line per 1 m/s)
   if (ex === "own") {
     const sp = +$("s1").value, d = dir1(), [ux, uy] = DIRS[d]; $("l1").textContent = "Speed: " + sp + " m/s";
@@ -382,18 +386,18 @@ function draw1(now){
     if (!half) arrow(x1, sx - leg - 56, sy - leg * .4, 0, -sp * S, COL.navy, 5, "north, " + sp + " m/s", [sx - leg - 56, sy - leg * .4 + 26]);
     x1.fillStyle = COL.ink; x1.beginPath(); x1.arc(px, py, 9, 0, 7); x1.fill(); arrow(x1, px, py, half ? -sp * S : 0, half ? 0 : -sp * S, half ? COL.blue : COL.navy, 4);
     tag(x1, "Jerod", px + (half ? 0 : 34), py + (half ? -18 : 4), COL.ink, 13, half ? "center" : "left");
-    setText("r1", half ? "Jerod: " + sp + " m/s west" : "Jerod: " + sp + " m/s north");
-    setText("st1", t1 === 0 ? "Press Play. Jerod rides west, then turns north without changing his speed. Does his velocity change?" : half ? "Jerod rides west at a steady " + sp + " m/s. Watch what happens at the corner." : "Jerod turned north without changing his speed. His speed stayed the same, but his direction changed, so his velocity changed. (Speed in this model: " + sp + " m/s.)");
+    const jd = jDir(t1); setText("r1", jd === "turning" ? "Jerod: " + sp + " m/s, turning" : "Jerod: " + sp + " m/s " + jd);
+    setText("st1", t1 === 0 ? "Press Play. Jerod rides west, then turns north without changing his speed. Does his velocity change?" : jd === "turning" ? "Jerod is turning. His speed is still " + sp + " m/s, but his direction is changing. Watch the arrow." : half ? "Jerod rides west at a steady " + sp + " m/s. Watch what happens at the corner." : "Jerod turned north without changing his speed. His speed stayed the same, but his direction changed, so his velocity changed. (Speed in this model: " + sp + " m/s.)");
   } else {
-    const T = 6, u = Math.min(1, t1 / T), done = dor1 && dor1.step >= 3, y = 230, L = 70, R = 530, x = L + (R - L) * u, sec = 18 * u, m = 36 * u;
+    const T = LEN1.toni, u = Math.min(1, t1 / T), done = dor1 && dor1.step >= 3, y = 230, L = 70, R = 530, x = L + (R - L) * u, sec = 18 * u, m = 36 * u;
     x1.fillStyle = "#9CC48F"; x1.fillRect(40, y + 14, 520, 40);
     for (let k = 0; k <= 36; k += 6) { const X = L + (R - L) * k / 36; x1.fillStyle = COL.ink; x1.fillRect(X - 1, y + 14, 2, 10); tag(x1, k + " m", X, y + 70, COL.soft, 12, "center", "600"); }
     x1.fillStyle = "#8B5E34"; rr(x1, x - 16, y - 6, 32, 16, 7); x1.fill(); x1.beginPath(); x1.arc(x + 16, y - 4, 8, 0, 7); x1.fill(); x1.fillRect(x - 14, y + 8, 4, 8); x1.fillRect(x + 8, y + 8, 4, 8);
-    arrow(x1, x, y - 40, 2 * S, 0, COL.blue, 5, done ? "2 m/s east" : "? m/s east", [Math.min(x + S, 545), y - 62]);
+    if (t1 > 0 && t1 < T) arrow(x1, x, y - 40, 2 * S, 0, COL.blue, 5, done ? "2 m/s east" : "? m/s east", [Math.min(x + S, 545), y - 62]);
     tag(x1, "W", 30, y + 4, COL.soft, 15); tag(x1, "E", 572, y + 4, COL.soft, 15);
-    tag(x1, "Time: " + fmt(sec, 1) + " s     Distance: " + fmt(m, 1) + " m east", 300, 120, COL.ink, 17); tag(x1, "shown 3 times faster", 300, 330, COL.soft, 13, "center", "600");
+    tag(x1, "Time: " + fmt(sec, 1) + " s     Distance: " + fmt(m, 1) + " m east", 300, 120, COL.ink, 17);
     setText("r1", done ? "Velocity: 2 m/s east" : "36 m east in 18 s");
-    setText("st1", done ? "The direction is part of the answer, because velocity is speed in a direction." : "Toni's dog runs 36 meters east in 18 seconds. Press Play to watch, then work out its velocity.");
+    setText("st1", done ? "The direction is part of the answer, because velocity is speed in a direction." : "Toni's dog goes 36 meters east in 18 seconds. Press Play to watch, then work out its velocity.");
   }
 }
 
@@ -429,7 +433,9 @@ function steps2(keep){
   const o = {title: "What is the " + who + "'s acceleration?", start: "Change in velocity, divided by time.", lines: [["(end − start)", "÷", "time"], ["(" + nice(v1) + " m/s − " + nice(v0) + " m/s)", "÷", nice(T) + " s"], [nice(dv) + " m/s", "÷", nice(T) + " s"], [nice(a) + " m/s²"]], work: [[0, 2], [0, 0], [0, 2]],
     say: ["Put in the numbers from the sliders.", "Subtract: " + (none ? "no change in velocity." : "the " + who + " got " + nice(Math.abs(dv)) + " m/s " + (up ? "faster" : "slower") + " in all."), every]};
   if (dor2) dor2.set(o, keep); else dor2 = makeDorito($("dor2"), o); }
-$("gc2").addEventListener("click", () => {
+let tried2 = "";   // the setup whose answer the scholar has checked or worked out
+const key2 = () => { const q = vals2(); return [q.v0, q.v1, q.T].join(); };
+$("gc2").addEventListener("click", () => { if (!isNaN(parseFloat($("g2").value))) tried2 = key2();
   const g = parseFloat(String($("g2").value).replace("−", "-")), {dv, T, a} = vals2(), near = (x, y) => Math.abs(x - y) <= .06 + Math.abs(y) * .005;
   let msg;
   if (isNaN(g)) msg = "Type a number first. A good guess is fine!";
@@ -454,11 +460,13 @@ function dial2(ctx, cx, cy, r, v, vmax){
   ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = COL.ink; ctx.lineWidth = 2; ctx.stroke();
   const A0 = Math.PI * .8, A1 = Math.PI * 2.2, ang = (f) => A0 + (A1 - A0) * f;
   ctx.strokeStyle = COL.blue; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r - 7, A0, ang(Math.max(0, Math.min(1, v / vmax)))); ctx.stroke();
-  const nd = vmax % 3 === 0 ? 3 : (vmax % 5 === 0 && vmax > 10 ? 5 : 2) * (vmax === 8 ? 2 : 1); for (let k = 0; k <= nd; k++) { const an = ang(k / nd); tag(ctx, nice(vmax * k / nd), cx + Math.cos(an) * (r - 20), cy + Math.sin(an) * (r - 20) + 4, COL.soft, 9 / FS, "center", "600"); }
-  const an = ang(Math.max(0, Math.min(1, v / vmax))); ctx.strokeStyle = COL.red; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * (r - 10), cy + Math.sin(an) * (r - 10)); ctx.stroke();
-  tag(ctx, fmt(v, 1), cx, cy + r * .55, COL.blue, 14 / FS); tag(ctx, "m/s", cx, cy + r * .55 + 12, COL.soft, 9 / FS, "center", "600"); }
+  const nd = vmax % 3 === 0 ? 3 : (vmax % 5 === 0 && vmax > 10 ? 5 : 2) * (vmax === 8 ? 2 : 1); if (FS === 1) for (let k = 0; k <= nd; k++) { const an = ang(k / nd); tag(ctx, nice(vmax * k / nd), cx + Math.cos(an) * (r - 20), cy + Math.sin(an) * (r - 20) + 4, COL.soft, 9 / FS, "center", "600"); }
+  const an = ang(Math.max(0, Math.min(1, v / vmax))), nl = r * .5; ctx.strokeStyle = COL.red; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(an) * nl, cy + Math.sin(an) * nl); ctx.stroke();
+  tag(ctx, fmt(v, 1), cx, cy + r * .55, COL.blue, FS > 1 ? 24 / FS : 14); tag(ctx, "m/s", cx, cy + r * .55 + (FS > 1 ? 17 : 12), COL.soft, (FS > 1 ? 15 : 9) / FS, "center", "600"); }
+const xd2 = hiDPI($("d2v"));
 function draw2(now){
-  x2.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const near = !!PVA3D.t2; if (near && c2.height !== 258 * DPR) { c2.height = 258 * DPR; c2.style.marginTop = "8px"; c2.className = "paper"; }   // the 3D scene replaces the top of the picture
+  x2.setTransform(DPR, 0, 0, DPR, 0, near ? -182 * DPR : 0);
   const dt = last2 ? Math.min(.05, (now - last2) / 1000) : 0; last2 = now;
   const {v0, v1, T, dv, a} = vals2(), rate = Math.min(1, T / 6);
   if (run2) { t2 = Math.min(T, t2 + dt * rate); if (stop2 !== null && t2 >= stop2) { t2 = stop2; run2 = false; stop2 = null; $("p2").textContent = "Play"; } if (t2 >= T) { run2 = false; $("p2").textContent = "Play again"; } }
@@ -466,6 +474,7 @@ function draw2(now){
   const vmax = [6, 8, 10, 12, 15, 20, 25, 30].find(m => m >= Math.max(v0, v1) - 1e-9) || 30, nd = vmax % 3 === 0 ? 3 : (vmax % 5 === 0 && vmax > 10 ? 5 : 2) * (vmax === 8 ? 2 : 1);
   setText("tn2", "Time: " + fmt(t, 1) + " s" + (rate < 1 ? "  (slow motion)" : ""));
   // scene
+  if (near) { PVA3D.t2({who, d, v, vmax, t, lights: ex2 === "car", info: "velocity: " + fmt(v, 1) + " m/s"}); xd2.setTransform(DPR, 0, 0, DPR, 0, 0); xd2.clearRect(0, 0, 118, 118); dial2(xd2, 59, 59, 57, v, vmax); x2.clearRect(0, 180, 600, 260); } else {
   skyGrad(x2, 600, 120); cloud(x2, 70, 34, .5); cloud(x2, 300, 26, .45);
   fillPat(x2, "grass", grassT, 0, 120, 600, 60, 0);
   if (who === "car") { fillPat(x2, "asphalt", asphaltT, 0, 128, 600, 44, 0); for (let i = 0; i < 600; i += 30) { x2.fillStyle = (i / 30) % 2 ? "#D63031" : "#F5F5F5"; x2.fillRect(i, 124, 30, 4); x2.fillRect(i, 172, 30, 4); } }
@@ -477,7 +486,7 @@ function draw2(now){
   else bike2(x2, ox, 138, 1, d * 0.9);
   const pv = 120 / vmax, ax = Math.max(X0 - 20, Math.min(ox - 20, 360 - 150 * (FS - 1)));
   tag(x2, "velocity: " + fmt(v, 1) + " m/s", ax, 52, COL.blue, 13, "left"); arrow(x2, ax, 72, v * pv, 0, COL.blue, 6);
-  dial2(x2, 545, 64, 46, v, vmax);
+  dial2(x2, 545, 64, 46, v, vmax); }
   // velocity staircase
   const cx0 = 70, cx1 = 580, cyB = 400, cyT = 214;
   x2.fillStyle = "#FFFFFF"; rr(x2, 10, 188, 580, 246, 12); x2.fill();
@@ -498,11 +507,12 @@ function draw2(now){
       if (N <= 6 || k === 1 || k === Math.min(N, Math.floor(t + 1e-6))) tag(x2, (dvk >= 0 ? "+" : "") + nice(dvk), X + bw / 2 + 3, (prev[1] + py(vk)) / 2 + 4, COL.ok, 12, "left");
       if (Math.abs(part - 1) > 1e-6) tag(x2, "in " + nice(part) + " s", X + bw / 2 + 3, (prev[1] + py(vk)) / 2 + 17, COL.ok, 10 / FS, "left", "600"); }
     prev = [X - bw / 2, py(vk)]; }
-  const done = t >= T - 1e-6, A = nice(Math.abs(a)), dir = dv >= 0 ? "faster" : "slower";
+  if (dor2 && dor2.step >= 3) tried2 = key2(); const told = tried2 === key2(), done = t >= T - 1e-6, A = nice(Math.abs(a)), dir = dv >= 0 ? "faster" : "slower";
   setText("st2", t < 1e-6 ? "Press Play or \"Next second\". Watch the blue arrow and the staircase: every second, the velocity changes by the same amount."
-    : done ? (Math.abs(dv) < 1e-9 ? "The velocity stayed at " + nice(v0) + " m/s the whole time. No change in velocity means no acceleration." : "In " + nice(T) + " s the velocity went from " + nice(v0) + " to " + nice(v1) + " m/s. Every second it got " + A + " m/s " + dir + ", so the acceleration is " + (Math.abs(Math.round(a * 10) / 10 - a) > 1e-6 ? "about " : "") + nice(a) + " m/s².")
+    : done ? (Math.abs(dv) < 1e-9 ? "The velocity stayed at " + nice(v0) + " m/s the whole time. No change in velocity means no acceleration." : "In " + nice(T) + " s the velocity went from " + nice(v0) + " to " + nice(v1) + " m/s. " + (told ? "Every second it got " + A + " m/s " + dir + ", so the acceleration is " + (Math.abs(Math.round(a * 10) / 10 - a) > 1e-6 ? "about " : "") + nice(a) + " m/s²." : "How much did it change each second? Try the question."))
     : Math.abs(dv) < 1e-9 ? "Every bar is the same height: the velocity is not changing."
-    : "Each green number shows how much the velocity changed in that second: " + (dv >= 0 ? "+" : "−") + A + " m/s every time." + (Math.abs(N - T) > 1e-6 ? " (The last step is smaller because it covers only " + nice(T - N + 1) + " s.)" : ""));
+    : t < Math.min(1, T) - 1e-6 ? "Watch: the first step appears at " + nice(Math.min(1, T)) + " second" + (T < 1 ? "s" : "") + "."
+    : "Each green number shows how much the velocity changed in that second. " + (told ? "It is " + (dv >= 0 ? "+" : "−") + A + " m/s every time." : "Are they the same?") + (Math.abs(N - T) > 1e-6 ? " (The last step is smaller because it covers only " + nice(T - N + 1) + " s.)" : ""));
 }
 $("n2").addEventListener("click", () => { const {T} = vals2(); if (t2 >= T - 1e-6) t2 = 0; stop2 = Math.min(T, Math.floor(t2 + 1e-6) + 1); run2 = true; $("p2").textContent = "Pause"; });
 setEx2("bike");
@@ -559,6 +569,7 @@ function stadium(s){   // s in [0, PER): returns x, y, heading (radians, screen)
   s -= Math.PI * R; if (s < L) return [cx + L / 2 - s, cy - R, Math.PI];
   s -= L; if (s < Math.PI * R) { const a = -Math.PI / 2 - s / R; return [cx - L / 2 + R * Math.cos(a), cy + R * Math.sin(a), Math.PI - s / R]; }
   s -= Math.PI * R; return [cx - L / 2 + s, cy + R, 0]; }
+const head4 = (a) => { const q = a / (Math.PI / 2); return Math.abs(q - Math.round(q)) > .1 ? "turning" : HEAD(a); };   // in a bend, no single compass word fits
 let run4 = false, last4 = 0; const v4 = seg("v4"); PVA3D.lap4 = {stadium, PER, ST};
 $("b4").addEventListener("click", () => { $("s4").value = 0; run4 = false; });
 $("p4").addEventListener("click", () => { if (+$("s4").value >= 1000) $("s4").value = 0; run4 = !run4; });
@@ -571,7 +582,7 @@ function draw4(now){
   const u = +$("s4").value / 1000, s = u * PER, [x, y, a] = stadium(s), {cx, cy, L, R} = ST;
   // straight-line distance back to the start line
   const dx = x - cx, dy = y - (cy + R), dist = Math.hypot(dx, dy), M = 5807 / PER;   // scale to a real lap length
-  if (PVA3D.t4) PVA3D.t4({u, above: v4() === "above", heading: u >= .9999 || u < .005 ? "east" : HEAD(a), away: Math.round(dist * M).toLocaleString("en-US") + " m"}); else {
+  if (PVA3D.t4) PVA3D.t4({u, above: v4() === "above", heading: u >= .9999 || u < .005 ? "east" : head4(a), away: Math.round(dist * M).toLocaleString("en-US") + " m"}); else {
   x4.fillStyle = "#F5F7FA"; x4.fillRect(0, 0, 600, 440); x4.save(); rr(x4, 14, 14, 572, 360, 14); x4.clip(); fillPat(x4, "grass", grassT, 0, 0, 600, 400, 0);
   for (let i = 0; i < 600; i += 48) { x4.fillStyle = (i / 48) % 2 ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.04)"; x4.fillRect(i, 0, 48, 400); } x4.restore();
   x4.strokeStyle = "#FFFFFF"; x4.lineWidth = 30; x4.beginPath(); x4.moveTo(cx - L / 2, cy + R); x4.lineTo(cx + L / 2, cy + R); x4.arc(cx + L / 2, cy, R, Math.PI / 2, -Math.PI / 2, true); x4.lineTo(cx - L / 2, cy - R); x4.arc(cx - L / 2, cy, R, -Math.PI / 2, Math.PI / 2, true); x4.stroke();
@@ -587,7 +598,7 @@ function draw4(now){
   tag(x4, "dashed line = how far from the start line", 300, 424, COL.purple, 13);
   }
   $("l4").textContent = "Time into the lap: " + Math.round(u * 104.5) + " s";
-  setText("m4s", "200 km/h, steady"); setText("m4d", u >= .9999 || u < .005 ? "east" : HEAD(a)); setText("m4g", Math.round(s * M).toLocaleString("en-US") + " m");
+  setText("m4s", "200 km/h, steady"); setText("m4d", u >= .9999 || u < .005 ? "east" : head4(a)); setText("m4g", Math.round(s * M).toLocaleString("en-US") + " m");
   setText("m4f", (u >= .9999 ? 0 : Math.round(dist * M)).toLocaleString("en-US") + " m");
   const inTurn = (s > L / 2 && s < L / 2 + Math.PI * R) || (s > L * 1.5 + Math.PI * R && s < L * 1.5 + 2 * Math.PI * R);
   setText("r4", u >= .9999 ? "Back at the start line: 0 m away" : inTurn ? "In a turn: velocity changing" : "On a straight: velocity steady");
@@ -650,5 +661,6 @@ requestAnimationFrame(loop);
 })();
 </script>
 <script type="module" src="l3-3d.js?v=5"></script>
+<script type="module" src="l3-move-3d.js?v=2"></script>
 </body>
 </html>
