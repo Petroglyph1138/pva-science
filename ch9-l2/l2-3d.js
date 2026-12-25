@@ -38,11 +38,11 @@ function setup1(){
   bake(S); scene.add(S);
   const R = rng(23), T = []; const clear = (x, z, m) => { for (let i = 0; i < N; i += 5) if (Math.hypot(P[i][0] - x, P[i][1] - z) < m) return false; return !(z > z0 + 6 && z < z0 + 34 && Math.abs(x - x0) < 170) && !(z < z0 - 12 && z > z0 - 44 && Math.abs(x - x0 + 18) < 115); };
   for (let i = 0; i < 3000 && T.length < 230; i++) { const x = (R() - .5) * 900, z = (R() - .5) * 460 - 20; if (clear(x, z, 15)) T.push([x, z, 1.1 + R() * 1.1]); } trees(T, scene);
-  const car = raceCar("#E8590C", "44"); scene.add(car.g);
+  const car = raceCar("#D40000", "44"); scene.add(car.g);
   const cam = new THREE.PerspectiveCamera(50, 2, .3, 1600), top = new THREE.OrthographicCamera(-318, 318, 159, -159, 1, 900); top.position.set(0, 500, 0); top.up.set(0, 0, -1); top.lookAt(0, 0, 0); top.updateMatrixWorld();
   view.onResize = () => { cam.aspect = view.W / view.H; }; view.resize();
   const inset = document.createElement("div"); inset.className = "inset"; inset.innerHTML = "<span style='top:50%;left:44%;transform:translate(-50%,-50%);border-radius:5px'>From above</span>"; inset.style.cssText = "top:8px;bottom:auto"; view.host.insertBefore(inset, view.svg);
-  const tV = makeLabel(view, "big"), tS = makeLabel(view), dot = svgEl(view, "circle", {r: 5.5, fill: "#E8590C", stroke: "#fff", "stroke-width": 2}), sh = light.sun.shadow, SUN = V(-16, 30, 18);
+  const tV = makeLabel(view, "big"), tS = makeLabel(view), dot = svgEl(view, "circle", {r: 5.5, fill: "#D40000", stroke: "#fff", "stroke-width": 2}), sh = light.sun.shadow, SUN = V(-16, 30, 18);
   const shadows = (big, x, z) => { const q = big ? 330 : 40, c = sh.camera; if (c.right !== q) { Object.assign(c, {left: -q, right: q, top: q, bottom: -q, near: 1, far: big ? 1200 : 90}); c.updateProjectionMatrix(); sh.normalBias = big ? .5 : .06; } light.sun.position.copy(SUN).multiplyScalar(big ? 16 : 1).add(V(x, 0, z)); light.sun.target.position.set(x, 0, z); };
   PVA3D.t1 = ({i, kmh, state, above}) => {   // i = how far around the lap, in steps of the path (0 to N)
     if (!view.W) return; const W = view.W, H = view.H, r = view.renderer, small = W < 460, p = at(i), d = dirAt(i);

@@ -2,7 +2,7 @@
 // The page's main script still runs the buttons, the clock, the distance map, the graph and the words. If WebGL is missing, the flat pictures stay.
 import {THREE, webglOK, tex, textTex, std, M, mesh, rbox, box, cyl, rod, bake, rng, makeView, makeLabel, svgEl, project, daylight, ground, trees, sedan, raceCar, person} from "../lib/pva-world.js?v=4";
 import {strip, board, checks, parkPath, countryRoad, raceStraight, forestTrail} from "../lib/pva-sets.js?v=1";
-import {cyclist, walker, strideOf, runOf} from "../lib/pva-move.js?v=3";
+import {cyclist, walker, strideOf, runOf} from "../lib/pva-move.js?v=4";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PHONE = innerWidth < 700;
 // ---------- Tab 2: a close-up that rides along ----------
@@ -10,10 +10,10 @@ function setup2(){
   const view = makeView($("c2"), PHONE ? .56 : .42, "A close-up that rides along with the bike, car or race car at its real speed");
   const scene = new THREE.Scene(), light = daylight(view, scene, {near: 45, far: 210, size: 14}); ground(1600, 900, tex.grass(170, 95), 300, -.05, -200, scene); 
   const G = {walk: new THREE.Group(), car: new THREE.Group(), f1: new THREE.Group()}; Object.values(G).forEach(g => scene.add(g)); parkPath(G.walk, -30, 110); countryRoad(G.car); raceStraight(G.f1, -60, 700);
-  // the movers: orange is the one we measure, blue is the one beside it
+  // the movers: orange (red for Hamilton) is the one we measure, blue is the one beside it
   const two = (make) => ["#E8590C", "#1C6FC4"].map((c, i) => { const m = make(c, i); scene.add(m.g); return m; });
   const drv = (m, shirt) => { const p = person({pose: "sit", arms: "wheel", shirt}); p.position.set(-.32, .5, -.38); m.g.add(p); return m; };
-  const MV = {walk: two((c, i) => cyclist(c, i ? {skin: "#8D5A3B"} : {})), car: two((c, i) => drv(sedan(c), i ? "#E9ECEF" : "#2F9E44")), f1: two((c, i) => raceCar(c, i ? "7" : "44"))};
+  const MV = {walk: two((c, i) => cyclist(c, i ? {skin: "#8D5A3B"} : {})), car: two((c, i) => drv(sedan(c), i ? "#E9ECEF" : "#2F9E44")), f1: two((c, i) => raceCar(i ? c : "#D40000", i ? "7" : "44"))};
   const SET = {walk: {lane: -1.55, z: [-2.7, 1.1], h: 2.3, cam: [.5, 1.35, 5.4], look: [.55, .92, 0], cam2: [2.5, 2.1, 4.7], look2: [.35, .7, -.75], n: 12, front: .95, ly: .05}, car: {lane: -3.6, z: [-5.6, 2], h: 3.6, cam: [1, 2, 10.5], look: [1.1, 1.05, 0], cam2: [6, 4.2, 9.2], look2: [.7, .4, -1.7], n: 14, front: 2.2, ly: .05}, f1: {lane: -3.6, z: [-10, 3.4], h: 4, cam: [1.2, 2.1, 11], look: [1.3, .95, 0], cam2: [6.5, 4.6, 9.6], look2: [.8, .2, -1.7], n: 16, front: 2.8, ly: .05}};
   const A = {}; for (const k in SET) { const S = SET[k], w = {s: board("START", "#1864AB", S.z[0] - .3, S.h, G[k]), c0: checks(...S.z, G[k], S.n)}; w.s.position.x = w.c0.position.x = 0; A[k] = w; }
   const cam = new THREE.PerspectiveCamera(34, 2, .1, 700); view.onResize = () => { cam.aspect = view.W / view.H; }; view.resize();

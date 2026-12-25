@@ -3,7 +3,7 @@
 // If WebGL is missing, the flat pictures stay.
 import {THREE, webglOK, clamp, tex, textTex, std, M, mesh, rbox, box, rod, bake, rng, makeView, makeLabel, svgEl, project, daylight, ground, trees, house, raceCar} from "../lib/pva-world.js?v=4";
 import {strip, mapped, checks, board, parkPath, raceStraight} from "../lib/pva-sets.js?v=1";
-import {cyclist, dog, DOG_STRIDE} from "../lib/pva-move.js?v=3";
+import {cyclist, dog, DOG_STRIDE} from "../lib/pva-move.js?v=4";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PHONE = innerWidth < 700, BLUE = "#1C7ED6", NAVY = "#14213D";
 // a flat arrow drawn over the picture, pointing right: x, y = its tail, len = its length in pixels
@@ -47,7 +47,7 @@ function setup2(){
   const view = makeView($("r2v"), PHONE ? .56 : .34, "A bike rider or a race car speeding up or slowing down, with a blue velocity arrow and a speedometer");
   const scene = new THREE.Scene(), light = daylight(view, scene, {near: 45, far: 200, size: 13}); ground(1000, 700, tex.grass(110, 77), 150, -.05, -150, scene);
   const G = {bike: new THREE.Group(), car: new THREE.Group()}; Object.values(G).forEach(g => scene.add(g)); parkPath(G.bike, -30, 150); raceStraight(G.car, -60, 360);
-  const b = cyclist("#E8590C"), c = raceCar("#E8590C", "44"); G.bike.add(b.g); G.car.add(c.g); const F = {bike: .95, car: 2.8};
+  const b = cyclist("#E8590C"), c = raceCar("#D40000", "44"); G.bike.add(b.g); G.car.add(c.g); const F = {bike: .95, car: 2.8};
   [["bike", -2.7, 1.1, 2.3, 12], ["car", -10, 3.4, 4, 16]].forEach(([k, z0, z1, h, n]) => { checks(z0, z1, G[k], n).position.x = F[k]; if (k === "bike") board("START", "#1864AB", z0 - .3, h, G[k]).position.x = F[k]; });
   // the five start lights, on the far side of the track
   const lamp = std("#3A0E0E", .4, 0, {emissive: "#FF2A1C", emissiveIntensity: 0}), L = new THREE.Group(); [-1.9, 1.9].forEach(x => rod([x, 0, 0], [x, 3.1, 0], .06, M.dark, L)); mesh(rbox(4.3, .95, .3, .06), M.black, 0, 3.2, 0, L); bake(L); for (let k = -2; k <= 2; k++) mesh(new THREE.SphereGeometry(.29, 20, 14), lamp, k * .8, 3.2, .16, L); L.position.set(F.car + .6, 0, -10.9); G.car.add(L);

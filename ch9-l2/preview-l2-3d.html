@@ -127,7 +127,7 @@ button:disabled{opacity:.45;cursor:default}
    <div class="row" style="margin-top:10px"><button class="act" id="p1">Play (4× speed)</button><button class="act" id="b1">Start over</button><div class="seg only3d" id="v1" role="group" aria-label="Choose a camera view" style="margin:0 0 0 auto"><button aria-pressed="true" data-v="above">From above</button><button aria-pressed="false" data-v="behind">Behind the car</button></div></div>
    <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><label for="s1" id="l1" style="margin:0;white-space:nowrap;min-width:11.5em">Time into the lap</label>
    <input id="s1" style="margin:0;flex:1;min-width:0" type="range" min="0" max="87319" value="0"></div>
-   <div class="key"><span>Trail color:</span><span><i style="background:#2F9E44"></i>speeding up</span><span><i style="background:#1C7ED6"></i>constant speed</span><span><i style="background:#E03131"></i>slowing down</span></div>
+   <div class="key"><span>Trail color:</span><span><i style="background:#2F9E44"></i>speeding up</span><span><i style="background:#1C7ED6"></i>constant speed</span><span><i style="background:#D97F00"></i>slowing down</span></div>
    <canvas id="g1" width="600" height="138" style="border:0;border-radius:0" aria-label="A graph of the car's speed along the lap, with a dashed line for the average speed so far"></canvas></div>
   <div class="panel">
    <div class="hrow"><h2>One lap, two speeds</h2><button class="watch" data-video="graph">Watch the video</button></div>
@@ -225,7 +225,7 @@ button:disabled{opacity:.45;cursor:default}
 "use strict";
 const $ = (id) => document.getElementById(id);
 const F = "\"Segoe UI\", Inter, Roboto, Arial, sans-serif";
-const COL = {bg:"#0B1B2B", head:"#D9F2E6", muted:"#9CC0B0", ink:"#1C2733", soft:"#5B6B7B", grid:"#E3E8EE", accent:"#E8590C", blue:"#1C7ED6", ok:"#2F9E44", track:"#3A4654", red:"#C92A2A"};
+const COL = {bg:"#0B1B2B", head:"#D9F2E6", muted:"#9CC0B0", ink:"#1C2733", soft:"#5B6B7B", grid:"#E3E8EE", accent:"#E8590C", blue:"#1C7ED6", ok:"#2F9E44", track:"#3A4654", red:"#C92A2A", ham:"#D40000"};   // ham = Hamilton's car, Ferrari red
 const PVA3D = {};   // l2-3d.js fills this in: PVA3D.t1(state) draws the 3D picture instead of the flat one
 let active = "t1";
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
@@ -376,7 +376,7 @@ const T1 = (() => { const t = [0]; for (let i = 1; i <= N1; i++) t.push(t[i - 1]
 const ACC1 = V1.map((v, i) => (V1[(i + 1) % N1] - V1[(i - 1 + N1) % N1]) / (2 * DS) * v);   // m/s²
 const STATE1 = (() => { const st = ACC1.map(a => a > 1 ? "up" : a < -1 ? "down" : "steady");   // a flicker of "steady" between braking and speeding up joins the part after it
   for (let i = 0; i < N1;) { let j = i; while (j < N1 && st[j] === st[i]) j++; if (st[i] === "steady" && j - i < 24 && i > 0 && j < N1) st.fill(st[j], i, j); i = j; } return st; })();
-const SCOL = {up: "#2F9E44", steady: "#1C7ED6", down: "#E03131"};
+const SCOL = {up: "#2F9E44", steady: "#1C7ED6", down: "#D97F00"};
 PVA3D.lap = {PATH, START, STATE: STATE1, COLORS: SCOL};
 let run1 = false, last1 = 0;
 $("p1").addEventListener("click", () => { if (+$("s1").value >= 87319) $("s1").value = 0; run1 = !run1; $("p1").textContent = run1 ? "Pause" : "Play (4× speed)"; });
@@ -402,7 +402,7 @@ function draw1(now){
   const sp = PATH[START]; x1.fillStyle = "#FFFFFF"; x1.fillRect(sp[0] - 3, sp[1] - 12, 6, 24); tag(x1, "start / finish", sp[0], sp[1] + 30, COL.ink, 12);
   // car
   const p = PATH[(S1.i + START) % N1], q = PATH[(S1.i + 3 + START) % N1], ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
-  f1top(x1, p[0], p[1], ang, COL.accent, .2);
+  f1top(x1, p[0], p[1], ang, COL.ham, .2);
   // speed readout bubble, like the TV graphic
   x1.fillStyle = "rgba(11,27,43,.86)"; rr(x1, 448, 22, 128, 56, 10); x1.fill();
   tag(x1, Math.round(kmh) + "", 512, 58, "#FFFFFF", 26); tag(x1, "km/h right now", 512, 72, "#9CC0B0", 11, "center", "600");
@@ -469,7 +469,7 @@ function draw2(now){
     { const lb = (trip2 === "walk" ? "" : "average, ") + "each " + fmt(chunkT, trip2 === "f1" ? 1 : 0) + " " + (T.tu === "hours" ? "hour" : "s") + ": " + fmt(D / chunks, trip2 === "f1" ? 0 : 1).replace(/\.0$/, "") + " " + T.unitD, lx = X0 + 6;
       q2.font = "bold " + 13 * FS + "px " + F; const lw = q2.measureText(lb).width; q2.fillStyle = "rgba(255,255,255,.85)"; rr(q2, lx - 6, y - 51 - up - 12 * FS, lw + 12, 5 + 17 * FS, 8); q2.fill();
       tag(q2, lb, lx, y - 50 - up, COL.accent, 13, "left"); } }
-  const X = L + (R - L) * ph2; if (near && beside) drawObj(q2, T.icon, X, y - 7, COL.blue); drawObj(q2, T.icon, X, y + (near && beside ? 14 : 10), COL.accent);
+  const X = L + (R - L) * ph2; if (near && beside) drawObj(q2, T.icon, X, y - 7, COL.blue); drawObj(q2, T.icon, X, y + (near && beside ? 14 : 10), trip2 === "f1" ? COL.ham : COL.accent);
   if (up) { drawObj(q2, T.icon, X, y + 10 - up, COL.blue); if (X < 430) tag(q2, "0 " + uD + " apart", X + 40, y - 12, COL.blue, 14, "left", "bold", true); else tag(q2, "0 " + uD + " apart", X - 40, y - 12, COL.blue, 14, "right", "bold", true); }
   tag(q2, "start", L, y + 90, COL.ink, 13); tag(q2, "finish", Math.min(R, 552), y + 90, COL.ink, 13); near ? tag(q2, (FS > 1 ? "" : "map: ") + (FS > 1 && trip2 === "car" ? "1 hour = 2 s" : T.note.replace("Shown ", "")), 586, y - 48, COL.ink, 12, "right", "600", true) : tag(q2, T.note, 300, 386, COL.ink, 13, "center", "600", true);
   const info = "Time: " + fmt(Tm * ph2, trip2 === "walk" ? 0 : 1) + " " + T.tu + ", distance: " + fmt(D * ph2, 0) + " " + (T.du === "miles" && Math.round(D * ph2) === 1 ? "mile" : T.du); setText("tn2", "Map: " + info.replace("Time", "time"));
@@ -663,7 +663,7 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
-<script type="module" src="l2-3d.js?v=6"></script>
-<script type="module" src="l2-move-3d.js?v=3"></script>
+<script type="module" src="l2-3d.js?v=7"></script>
+<script type="module" src="l2-move-3d.js?v=4"></script>
 </body>
 </html>
