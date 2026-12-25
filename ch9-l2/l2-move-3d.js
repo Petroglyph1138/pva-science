@@ -39,7 +39,7 @@ function setup3(){
   const tT = makeLabel(view, "big"), tW = makeLabel(view, "big"); tW.el.style.color = "#B8460A"; let ph = 0, last = 0, sv = 0;
   PVA3D.t3 = ({d, v, word}) => { if (!view.W) return; sv = word === "finished" ? sv * .86 : v; /* comes to a stand at the end */ if (d < last) ph = 0; else ph += (d - last) / strideOf(v); last = d;   // each stride covers its real length, so feet don't slide
     w.g.position.set(d, .01, 0); w.set(ph, sv); cam.position.set(d + .5, 1.25, PHONE ? 6 : 5.4); cam.lookAt(d + .5, .98, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); light.follow(d, -1); view.renderer.render(scene, cam);
-    tT.set("Distance: " + d.toFixed(0) + " m", 0, 18); tW.set(word || (v < .15 ? "stopped" : runOf(v) > .5 ? "running" : "walking"), view.W, 18); };
+    const cy = PHONE ? view.H - 16 : 18; tT.set("Distance: " + d.toFixed(0) + " m", 0, cy); tW.set(word || (v < .15 ? "stopped" : runOf(v) > .5 ? "running" : "walking"), view.W, cy); };
 }
 
 // ---------- Tab 4: the mountain biker whose ride made the graph ----------

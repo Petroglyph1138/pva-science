@@ -7,7 +7,7 @@ import {cyclist, dog, DOG_STRIDE} from "../lib/pva-move.js?v=5";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PHONE = innerWidth < 700, BLUE = "#1C7ED6", NAVY = "#14213D";
 // a flat arrow drawn over the picture, pointing right: x, y = its tail, len = its length in pixels
-function arrowOver(view, color){ const p = svgEl(view, "path", {fill: color, stroke: "#fff", "stroke-width": 2, "stroke-linejoin": "round"}); return {set(x, y, len){ const k = view.k, h = Math.min(18 * k, len), w = 4 * k; p.style.display = len < 2 ? "none" : ""; p.setAttribute("d", `M${x} ${y - w}H${x + len - h}V${y - w * 2.7}L${x + len} ${y}L${x + len - h} ${y + w * 2.7}V${y + w}H${x}Z`); }, hide(){ p.style.display = "none"; }}; }
+function arrowOver(view, color){ const p = svgEl(view, "path", {fill: color, stroke: "#fff", "stroke-width": 2, "stroke-linejoin": "round"}); return {set(x, y, len){ const k = view.k * Math.min(1, len / (30 * view.k)), h = 18 * k, w = 4 * k; /* a short arrow is small all over */ p.style.display = len < 3 ? "none" : ""; p.setAttribute("d", `M${x} ${y - w}H${x + len - h}V${y - w * 2.7}L${x + len} ${y}L${x + len - h} ${y + w * 2.7}V${y + w}H${x}Z`); }, hide(){ p.style.display = "none"; }}; }
 
 // ---------- Tab 1 ----------
 const LEG = 16, R1 = 3, ARC = R1 * Math.PI / 2;   // Jerod rides west, takes a corner with a 3 m radius half way, then rides north
@@ -57,7 +57,7 @@ function setup2(){
   PVA3D.t2 = ({who, d, v, vmax, t, lights, info}) => { if (!view.W) return; const W = view.W, bike = who === "bike"; G.bike.visible = bike; G.car.visible = !bike; L.visible = lights; lamp.emissiveIntensity = t > 0 ? 0 : 2.2;
     down += ((v < .15 ? 1 : 0) - down) * (t === 0 ? 1 : .18); bike ? (b.g.position.x = d, b.set(d, d / 4.4, down)) : (c.g.position.x = d, c.spin(d));
     bike ? (cam.position.set(d + .8, 1.45, PHONE ? 5.6 : 5.2), cam.lookAt(d + .8, 1.12, 0)) : (cam.position.set(d + 1.6, 2.3, 11), cam.lookAt(d + 1.6, 1.35, 0)); cam.updateMatrixWorld(); light.follow(d, -1); view.renderer.render(scene, cam);
-    const p = project(view, cam, V(d, bike ? 1.98 : 2.15, 0)); const len = v / vmax * W * .32; len > 15 * view.k ? ar.set(p.x, p.y, len) : ar.hide(); tV.set(info, 0, 18); };
+    const p = project(view, cam, V(d, bike ? 1.98 : 2.15, 0)); const len = v / vmax * W * .32; ar.set(p.x, p.y, len); tV.set(info, 0, 18); };
 }
 
 if (webglOK()) { document.body.classList.add("has3d"); [["t1", setup1], ["t2", setup2]].forEach(([k, f]) => { try { f(); } catch (e) { console.error(e); delete PVA3D[k]; } }); }
