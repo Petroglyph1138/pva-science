@@ -2,7 +2,7 @@
 // The page's main script still runs the buttons, the clock, the distance map, the graph and the words. If WebGL is missing, the flat pictures stay.
 import {THREE, webglOK, tex, textTex, std, M, mesh, rbox, box, cyl, rod, bake, rng, makeView, makeLabel, svgEl, project, daylight, ground, trees, sedan, raceCar, person} from "../lib/pva-world.js?v=4";
 import {strip, board, checks, parkPath, countryRoad, raceStraight, forestTrail} from "../lib/pva-sets.js?v=1";
-import {cyclist, walker, strideOf, runOf} from "../lib/pva-move.js?v=4";
+import {cyclist, walker, strideOf, runOf} from "../lib/pva-move.js?v=5";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PHONE = innerWidth < 700;
 // ---------- Tab 2: a close-up that rides along ----------

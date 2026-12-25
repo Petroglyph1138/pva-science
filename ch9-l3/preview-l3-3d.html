@@ -397,7 +397,7 @@ function draw1(now){
     tag(x1, "W", 30, y + 4, COL.soft, 15); tag(x1, "E", 572, y + 4, COL.soft, 15);
     tag(x1, "Time: " + fmt(sec, 1) + " s     Distance: " + fmt(m, 1) + " m east", 300, 120, COL.ink, 17);
     setText("r1", done ? "Velocity: 2 m/s east" : "36 m east in 18 s");
-    setText("st1", done ? "The direction is part of the answer, because velocity is speed in a direction." : "Toni's dog goes 36 meters east in 18 seconds. Press Play to watch, then work out its velocity.");
+    setText("st1", done ? "The direction is part of the answer, because velocity is speed in a direction." : "Toni's dog trots 36 meters east in 18 seconds. Press Play to watch, then work out its velocity.");
   }
 }
 
@@ -661,6 +661,6 @@ requestAnimationFrame(loop);
 })();
 </script>
 <script type="module" src="l3-3d.js?v=6"></script>
-<script type="module" src="l3-move-3d.js?v=3"></script>
+<script type="module" src="l3-move-3d.js?v=4"></script>
 </body>
 </html>

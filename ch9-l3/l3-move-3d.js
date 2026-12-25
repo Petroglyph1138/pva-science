@@ -1,9 +1,9 @@
-// Ch9 L3 in 3D (three.js): Tab 1 (Jerod's turn on his bike, Toni's dog on a walk) and the scene above the velocity staircase on Tab 2.
+// Ch9 L3 in 3D (three.js): Tab 1 (Jerod's turn on his bike, Toni's dog trotting) and the scene above the velocity staircase on Tab 2.
 // The page's main script still runs the buttons, the clock and the words, and hands each picture its state through PVA3D.
 // If WebGL is missing, the flat pictures stay.
 import {THREE, webglOK, clamp, tex, textTex, std, M, mesh, rbox, box, rod, bake, rng, makeView, makeLabel, svgEl, project, daylight, ground, trees, house, raceCar} from "../lib/pva-world.js?v=4";
 import {strip, mapped, checks, board, parkPath, raceStraight} from "../lib/pva-sets.js?v=1";
-import {cyclist, dog, DOG_STRIDE} from "../lib/pva-move.js?v=4";
+import {cyclist, dog, DOG_STRIDE} from "../lib/pva-move.js?v=5";
 
 const $ = (id) => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), PHONE = innerWidth < 700, BLUE = "#1C7ED6", NAVY = "#14213D";
 // a flat arrow drawn over the picture, pointing right: x, y = its tail, len = its length in pixels
@@ -13,7 +13,7 @@ function arrowOver(view, color){ const p = svgEl(view, "path", {fill: color, str
 const LEG = 16, R1 = 3, ARC = R1 * Math.PI / 2;   // Jerod rides west, takes a corner with a 3 m radius half way, then rides north
 function jerodAt(s){ const s0 = LEG - ARC / 2; if (s <= s0) return [R1 + s0 - s, 0, Math.PI, 0]; if (s < s0 + ARC) { const a = (s - s0) / R1; return [R1 - R1 * Math.sin(a), -R1 * (1 - Math.cos(a)), Math.PI - a, Math.sin((s - s0) / ARC * Math.PI)]; } return [0, -R1 - (s - s0 - ARC), Math.PI / 2, 0]; }
 function setup1(){
-  const c1 = $("c1"), view = makeView($("r1v"), PHONE ? .72 : .62, "Jerod riding his bike round a corner, or Toni's dog walking past distance signs"); view.host.style.display = "none";
+  const c1 = $("c1"), view = makeView($("r1v"), PHONE ? .72 : .62, "Jerod riding his bike round a corner, or Toni's dog trotting past distance signs"); view.host.style.display = "none";
   const cam = new THREE.PerspectiveCamera(34, 1.6, .1, 500); view.onResize = () => { cam.aspect = view.W / view.H; };
   // Jerod's street corner
   const J = new THREE.Scene(), Jl = daylight(view, J, {near: 40, far: 170, size: 13}); ground(700, 700, tex.grass(75, 75), 0, -.05, 0, J);
