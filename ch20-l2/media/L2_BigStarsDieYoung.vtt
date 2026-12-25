@@ -1,0 +1,342 @@
+WEBVTT
+
+1
+00:00:00.800 --> 00:00:03.273
+Is being bigger always better?
+
+2
+00:00:03.523 --> 00:00:07.343
+How long do you think a large star will live, compared to our Sun?
+
+3
+00:00:11.600 --> 00:00:15.369
+To find out, let's talk about a star's power source.
+
+4
+00:00:15.519 --> 00:00:17.519
+Let's talk about its fuel!
+
+5
+00:00:19.369 --> 00:00:23.698
+But before we do, let's start with something we see every day...
+
+6
+00:00:24.048 --> 00:00:24.885
+Cars!
+
+7
+00:00:27.035 --> 00:00:30.527
+Welcome to an old race track that hardly gets used anymore.
+
+8
+00:00:30.777 --> 00:00:35.067
+It has seen better days, but it's perfect for our experiment.
+
+9
+00:00:36.217 --> 00:00:39.739
+Let's compare three vehicles; racers, if you will.
+
+10
+00:00:39.839 --> 00:00:41.169
+A family sedan.
+
+11
+00:00:41.269 --> 00:00:43.186
+A big red SUV.
+
+12
+00:00:43.286 --> 00:00:45.603
+And a Top Fuel drag racer!
+
+13
+00:00:45.703 --> 00:00:50.477
+Each one will have exactly the same amount of fuel in its tank: 12 gallons.
+
+14
+00:00:50.577 --> 00:00:52.791
+No more, no less.
+
+15
+00:00:53.641 --> 00:00:55.787
+How long do you think each one will last?
+
+16
+00:00:55.937 --> 00:01:00.464
+That depends on how many gallons it has, times how long one gallon lasts.
+
+17
+00:01:00.614 --> 00:01:07.254
+That's a linear equation, just like in algebra: y = mx + b.
+
+18
+00:01:07.404 --> 00:01:09.375
+x is the number of gallons.
+
+19
+00:01:09.525 --> 00:01:13.266
+m is the rate: how long one gallon lasts.
+
+20
+00:01:13.416 --> 00:01:16.320
+y is how long the fuel lasts.
+
+21
+00:01:16.470 --> 00:01:21.555
+And b = 0, because with no fuel, it doesn't run at all.
+
+22
+00:01:23.105 --> 00:01:28.022
+Let's get this race underway. Ready... set...
+
+23
+00:01:28.272 --> 00:01:28.936
+Go!
+
+24
+00:01:29.122 --> 00:01:32.241
+Whoa! Look at that drag racer go!
+
+25
+00:01:36.722 --> 00:01:39.925
+And... it's out of fuel already!
+
+26
+00:01:43.722 --> 00:01:48.619
+A drag racer's engine gulps about 90 gallons of fuel a minute,
+
+27
+00:01:48.869 --> 00:01:52.283
+so 12 gallons is gone in about 8 seconds.
+
+28
+00:01:52.533 --> 00:01:56.652
+It's super fast, but it has terrible fuel mileage!
+
+29
+00:01:57.902 --> 00:02:02.932
+Now look at the SUV and sedan. They are still going.
+
+30
+00:02:02.952 --> 00:02:05.974
+For the sake of time, let's speed things up a bit.
+
+31
+00:02:14.502 --> 00:02:17.322
+Uh-oh. The SUV is starting to sputter.
+
+32
+00:02:17.342 --> 00:02:18.912
+It's running on fumes!
+
+33
+00:02:19.662 --> 00:02:24.488
+This big, heavy SUV is powerful, but it burns fuel fast.
+
+34
+00:02:24.738 --> 00:02:27.641
+One gallon lasts only about 10 minutes.
+
+35
+00:02:27.891 --> 00:02:36.691
+In y = mx + b, m = 10 minutes per gallon, x = 12 gallons, and b = 0.
+
+36
+00:02:36.941 --> 00:02:40.308
+Substitute 10 for m and 12 for x.
+
+37
+00:02:40.558 --> 00:02:44.570
+Multiply: 10 × 12 = 120.
+
+38
+00:02:44.820 --> 00:02:49.685
+Add 0: y = 120 minutes of run time.
+
+39
+00:02:49.935 --> 00:02:53.559
+That's only 2 hours before it needs a fill-up at the gas station.
+
+40
+00:02:54.909 --> 00:03:01.369
+As for the sedan's smaller-sized structure, it just keeps going... and going...
+
+41
+00:03:02.809 --> 00:03:05.926
+Finally, the sedan runs dry.
+
+42
+00:03:06.909 --> 00:03:10.106
+One gallon lasts the sedan about 30 minutes.
+
+43
+00:03:10.306 --> 00:03:19.560
+In y = mx + b, m = 30 minutes per gallon, x = 12 gallons, and b = 0.
+
+44
+00:03:19.760 --> 00:03:23.849
+Substitute 30 for m and 12 for x.
+
+45
+00:03:24.049 --> 00:03:28.513
+Multiply: 30 × 12 = 360.
+
+46
+00:03:28.713 --> 00:03:34.031
+Add 0: y = 360 minutes of run time.
+
+47
+00:03:34.231 --> 00:03:38.273
+That's 6 hours on the road before it runs out of fuel.
+
+48
+00:03:38.473 --> 00:03:41.757
+That's much better than the SUV and drag racer!
+
+49
+00:03:43.107 --> 00:03:45.713
+All 3 had the same amount of fuel,
+
+50
+00:03:46.166 --> 00:03:53.618
+but each ran for different amounts of time: 8 seconds, 2 hours, and 6 hours.
+
+51
+00:03:53.687 --> 00:03:56.767
+How long fuel lasts depends on two things:
+
+52
+00:03:57.017 --> 00:04:00.067
+how much you have, and how fast you burn it.
+
+53
+00:04:00.317 --> 00:04:05.675
+In y = mx + b, every racer had the same x.
+
+54
+00:04:05.925 --> 00:04:09.316
+The rate, m, made all the difference.
+
+55
+00:04:10.966 --> 00:04:12.829
+Stars work the same way!
+
+56
+00:04:12.979 --> 00:04:16.345
+A star's fuel is the hydrogen in its core.
+
+57
+00:04:17.995 --> 00:04:25.719
+Imagine our Sun has 1 tank of hydrogen, and that one tank lasts about 10 billion years.
+
+58
+00:04:25.969 --> 00:04:34.886
+Using the same equation: m = 10 billion years per tank, x = 1 tank, and b = 0.
+
+59
+00:04:35.136 --> 00:04:39.676
+Substitute 10 billion for m and 1 for x.
+
+60
+00:04:39.926 --> 00:04:44.785
+Multiply: 10 billion × 1 = 10 billion.
+
+61
+00:04:45.035 --> 00:04:49.877
+Add 0: y = 10 billion years.
+
+62
+00:04:51.327 --> 00:04:56.775
+This big star has 15 times more fuel: 15 tanks.
+
+63
+00:04:57.125 --> 00:05:00.579
+But gravity has an enormous effect on its fuel use.
+
+64
+00:05:00.929 --> 00:05:05.996
+It squeezes the star's core so hard that the core gets super hot.
+
+65
+00:05:06.346 --> 00:05:11.609
+It burns one tank of hydrogen in only 750,000 years.
+
+66
+00:05:11.959 --> 00:05:22.243
+Same equation: m = 750,000 years per tank, x = 15 tanks, and b = 0.
+
+67
+00:05:22.593 --> 00:05:27.771
+Substitute 750,000 for m and 15 for x.
+
+68
+00:05:28.121 --> 00:05:35.819
+Multiply: 750,000 × 15 = 11,250,000.
+
+69
+00:05:36.169 --> 00:05:43.525
+Add 0: y = 11,250,000 years.
+
+70
+00:05:43.875 --> 00:05:50.019
+About 11 million years. That's millions, not billions!
+
+71
+00:05:51.669 --> 00:05:52.483
+That's it?
+
+72
+00:05:52.733 --> 00:05:58.949
+10 billion divided by 750,000 is about 13,000.
+
+73
+00:05:59.199 --> 00:06:03.972
+So it burns each tank about 13,000 times faster.
+
+74
+00:06:04.222 --> 00:06:10.386
+It swells into a red supergiant... and boom! Supernova!
+
+75
+00:06:10.636 --> 00:06:13.988
+Meanwhile, our Sun keeps right on shining.
+
+76
+00:06:15.438 --> 00:06:19.108
+What about a star 40 times the Sun?
+
+77
+00:06:20.958 --> 00:06:28.597
+Imagine it has 40 tanks of hydrogen, and each one lasts only 125,000 years.
+
+78
+00:06:28.947 --> 00:06:38.366
+Same equation: m = 125,000 years per tank, x = 40 tanks, and b = 0.
+
+79
+00:06:38.716 --> 00:06:44.120
+Substitute 125,000 for m and 40 for x.
+
+80
+00:06:44.470 --> 00:06:50.604
+Multiply: 125,000 × 40 = 5,000,000.
+
+81
+00:06:50.954 --> 00:06:55.815
+Add 0: y = 5,000,000 years.
+
+82
+00:06:56.165 --> 00:06:58.982
+5 million years.
+
+83
+00:06:59.332 --> 00:07:05.175
+The very biggest stars, like this one, last only a few million years.
+
+84
+00:07:09.425 --> 00:07:13.546
+In the case of a star, is being bigger better?
+
+85
+00:07:14.296 --> 00:07:17.043
+After watching this, what do you think?
+
