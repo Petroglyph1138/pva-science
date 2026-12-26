@@ -70,6 +70,7 @@ function say1(){ const f = heard(t1), done = t1 >= T1, both = seen1.driver >= T1
   else if (f > 1.06) { r = "Pitch: higher"; s = t1 < 2.8 ? "The ambulance is coming. Watch its waves spread out." : "The ambulance is coming. The waves reach Noor bunched up."; }
   else if (f > .95) { r = "Pitch: dropping"; s = "It is passing now. Listen to the pitch."; }
   else { r = "Pitch: lower"; s = "The ambulance is driving away. The waves reach Noor stretched out."; }
+  if (snd1 === "real" && on1) { r = r.replace("Pitch:", "Change from the motion:"); s = "This siren goes up and down by itself. Use the steady note to hear the Doppler effect clearly."; }
   put("r1", r); put("s1", s); put("play1", on1 ? "Pause" : done ? "Play again" : t1 ? "Keep going" : "Play"); }
 function sound1(){ if (!voice) return; const f = ears === "driver" ? 1 : heard(t1), loud = ears === "driver" ? .5 : .1 + .75 / (1 + Math.pow(V1 * (t1 - PASS1) / 45, 2)); (voice.hz ? voice.src.frequency : voice.src.playbackRate).setTargetAtTime(f * (voice.hz || 1), AC.currentTime, .015); voice.g.gain.setTargetAtTime(loud * (voice.hz ? .22 : .6), AC.currentTime, .04); }
 function pause1(){ on1 = false; silence(); if (live === step1) stop(); }
@@ -91,7 +92,7 @@ function draw2(){
     ring(g, sx - m * lam * age, y, r, `rgba(190,225,255,${clamp(1 - r / (w * .72), .32, .95).toFixed(2)})`, 2.5); }
   slab(g, sx - 30, y - 11, 50, 22, 4, "#FBFAF5"); g.fillStyle = "#7FA3B8"; g.fillRect(sx + 9, y - 9, 5, 18); g.fillStyle = "#E03131"; g.fillRect(sx - 3, y - 8, 6, 16);
   if (v2 > 0) arrow(g, sx + 26, y + 17, sx + 34 + v2 * 1.6, y + 17, GOLD, 3);
-  const mark = (a, b, col) => { line(g, a, y, b, y, col, 5); line(g, a, y - 10, a, y + 10, col, 2.5); line(g, b, y - 10, b, y + 10, col, 2.5); }, A = 1 + ph2, F = 4 + ph2;   // the same two waves the rulers show
+  const mark = (a, b, col) => { line(g, a, y, b, y, col, 5); line(g, a, y - 10, a, y + 10, col, 2.5); line(g, b, y - 10, b, y + 10, col, 2.5); }, A = 1 + ph2, F = (w < 420 ? 3 : 4) + ph2;   // the same two waves the rulers show
   mark(sx - (1 + m) * lam * A, sx - (1 + m) * lam * (A + 1), RED); mark(sx + (1 - m) * lam * F, sx + (1 - m) * lam * (F + 1), BLUE);
   const who = (x, on, s) => { disc(g, x, y + 46, 11, on ? GOLD : "#D9E3EC"); if (on) ring(g, x, y + 46, 18, GOLD, 3); text(g, s, clamp(x, 34, w - 36), y + 82, {a:"center", s:14, b:1}); };
   who(w - 34, spot2 === "front", "In front"); who(34, spot2 === "back", "Behind"); g.restore();
@@ -134,7 +135,7 @@ function draw3(){
   text(g, "A star standing still", 14, y1 - 36, {b:1, s:14}); star(g, 50, y1, 15); wave(g, 78, ex - 24, y1, lam0, "#DDE6EE", ct / lam0 * 2 * Math.PI); earth(g, ex, y1, 18); text(g, "Earth", ex, y1 + 36, {a:"center", s:13});
   text(g, s < 0 ? "A star moving toward Earth" : "A star moving away from Earth", 14, y2 - 40, {b:1, s:14}); star(g, sx, y2, 15); arrow(g, sx, y2 + 32, sx - s * 34, y2 + 32, GOLD, 3); earth(g, ex, y2, 18);
   if (p3 > 0) { const lam = lam0 * (1 + s * SV), front = Math.min(ex - 24, s0 + 28 + ct); g.beginPath(); for (let x = sx + 28; x <= front; x += 1.5) g.lineTo(x, y2 + 13 * Math.sin((s0 + 28 + ct - x) / lam * 2 * Math.PI)); g.strokeStyle = s < 0 ? BLUE : RED; g.lineWidth = 3; g.lineJoin = "round"; g.stroke(); }
-  else text(g, w < 420 ? "Predict, then press Play" : "Its light waves: predict, then press Play", (sx + ex) / 2, y2 + 5, {a:"center", s:14, c:PALE});
+  else text(g, ex - sx < 200 ? "Predict first" : ex - sx < 340 ? "Predict, then press Play" : "Its light waves: predict, then press Play", (sx + ex) / 2, y2 + 5, {a:"center", s:14, c:PALE});
   const top = h * .665, sh = clamp(h * .12, 34, 56), x = 16, sw = w - 32; text(g, e > 0 ? "The moving star's light, spread into its colors" : "Light from the star standing still, in its colors", x, top - 18, {b:1, s:14}); const X = spectrum(g, x, top, sw, sh, s * .045 * e);
   text(g, "violet: shortest waves", x, top + sh + 18, {s:13, c:PALE}); text(g, "red: longest waves", x + sw, top + sh + 18, {s:13, a:"right", c:PALE}); text(g, "White marks: the dark lines of a star standing still", x, top + sh + 38, {s:13, c:PALE});
   if (e > .9) arrow(g, X(560) - s * 26, top + sh / 2, X(560) + s * 26, top + sh / 2, "#0B1B2B", 4);
@@ -161,7 +162,7 @@ function draw4(){
     text(g, "Their light. White marks: no shift", 12, t0, {b:1, s:13}); if (w > 420) text(g, "red end", w - 12, t0, {s:13, c:PALE, a:"right"});
     G4.forEach((o, i) => { const yy = t0 + 14 + row * i; text(g, o.n, 12, yy + sh / 2 + 5, {b:1, s:13, c:i === sel4 ? GOLD : "#E9F1F8"}); if (saw4[i]) spectrum(g, sx, yy, sw, sh, o.v / 299792); else { g.setLineDash([4, 4]); g.strokeStyle = "#5F7489"; g.lineWidth = 1; g.strokeRect(sx, yy, sw, sh); g.setLineDash([]); } });
     const gx = 88, gy = gy0, gw = w - gx - 26, gb = h - 42, gX = (d) => gx + gw * d / 900, gY = (v) => gb - (gb - gy) * v / 20000; line(g, gx, gy, gx, gb, "#7E93A7", 1.5); line(g, gx, gb, gx + gw, gb, "#7E93A7", 1.5);
-    text(g, "speed (km/s)", gx + 8, gy + 13, {s:13, c:PALE}); [10000, 20000].forEach(v => line(g, gx, gY(v), gx + gw, gY(v), "#48627A", 1)); if (h >= 400) text(g, "20,000", gx - 10, gY(20000) + 5, {a:"right", s:12.5, c:PALE}); text(g, "10,000", gx - 10, gY(10000) + 5, {a:"right", s:12.5, c:PALE}); text(g, "0", gx - 10, gb + 4, {a:"right", s:12.5, c:PALE});
+    text(g, "speed (km/s)", gx + 8, gy + 13, {s:13, c:PALE}); [10000, 20000].forEach(v => line(g, gx, gY(v), gx + gw, gY(v), "#48627A", 1)); text(g, "20,000", gx - 10, gY(20000) + 5, {a:"right", s:12.5, c:PALE}); text(g, "10,000", gx - 10, gY(10000) + 5, {a:"right", s:12.5, c:PALE}); text(g, "0", gx - 10, gb + 4, {a:"right", s:12.5, c:PALE});
     text(g, "distance (millions of light-years)", gx + gw, h - 6, {a:"right", s:13, c:PALE}); [200, 400, 600, 800].forEach(d => { line(g, gX(d), gb, gX(d), gb + 5, "#7E93A7", 1.5); text(g, d, gX(d), gb + 18, {a:"center", s:12.5, c:PALE}); });
     if (saw4.every(Boolean)) line(g, gX(0), gY(0), gX(800), gY(G4[2].v), GOLD, 2, [6, 5]);
     G4.forEach((o, i) => { if (saw4[i]) { disc(g, gX(o.d), gY(o.v), 7, i === sel4 ? GOLD : ORANGE); text(g, o.n, gX(o.d) - 11, gY(o.v) - 7, {a:"right", s:13, b:1}); } });
@@ -208,7 +209,7 @@ function draw5(){
   text(g, o.n, x0, y + r + 32, {a:"center", b:1, s:15}); earth(g, x1, y, r * .85); text(g, "Earth, today", x1, y + r + 32, {a:"center", b:1, s:15});
   const a = x0 + r + 18, b = x1 - r - 8, x = a + (b - a) * p5; line(g, a, y, b, y, "#5F7489", 2, [3, 6]); if (p5 > 0) { line(g, a, y, x, y, "#FFE08A", 3); disc(g, x, y, 7, "#FFF3C4"); }
   text(g, p5 === 0 ? "Its light is ready to leave" : p5 < 1 ? "The light is traveling. Time passing:" : "The light arrived. The trip took", w / 2, h * .74, {a:"center", s:15, c:PALE});
-  if (p5 > 0) { const [n, u] = o.c, v = n * p5, s = n >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1).replace(/\.0$/, ""); text(g, (p5 < 1 ? "" : i5 === 5 ? "more than " : "about ") + s + " " + u, w / 2, h * .74 + 36, {a:"center", s:26, b:1, c:"#FFE08A"}); }
+  if (p5 > 0) { const [n, u] = o.c, v = n * p5, s = n >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(1).replace(/\.0$/, ""); text(g, (p5 < 1 ? "" : i5 === 5 ? "more than " : "about ") + s + " " + u, w / 2, h * .74 + 36, {a:"center", s:w < 420 ? 22 : 26, b:1, c:"#FFE08A"}); }
 }
 function say5(){ const o = O5[i5], ok = p5 >= 1, n = got5.size; press("obj5", i5); put("d5", o.d); put("t5", ok ? o.t : "Send its light to find out"); put("s5", ok ? o.s : `We see ${o.say} by the light that reaches us. When did that light leave?`);
   put("cnt5", !n ? "" : n < 3 ? `${n} of 3 objects done` : `${n} objects done. Is the table on your sheet full?`); put("send5", ok ? "Send it again" : "Send its light"); }
@@ -220,7 +221,7 @@ $("send5").onclick = () => { p5 = 0; say5(); run((dt) => { p5 = Math.min(1, p5 +
 const tabs = [...document.querySelectorAll("[role=tab]")], DRAW = [draw1, draw2, draw3, draw4, draw5];
 const SHOW = [() => { draw1(); say1(); }, () => { draw2(); say2(); name2(); }, () => { if (!done3) p3 = 0; draw3(); say3(); }, () => { if (z4 < 1) z4 = 0; show4(); }, () => { if (p5 < 1) p5 = 0; draw5(); say5(); }];
 let tab = 0;
-function show(i){ stop(); if (on1) pause1(); hush2(); tab = i; tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; $("p" + (j + 1)).hidden = i !== j; }); SHOW[i](); }
+function show(i){ stop(); if (on1) pause1(); hush2(); tab = i; put("now", `Tab ${i + 1} of 5: ${tabs[i].querySelector(".t").textContent}`); tabs.forEach((t, j) => { t.setAttribute("aria-selected", i === j); t.tabIndex = i === j ? 0 : -1; $("p" + (j + 1)).hidden = i !== j; }); SHOW[i](); }
 tabs.forEach((t, i) => { t.onclick = () => show(i); t.onkeydown = (e) => { const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if (d) { const n = (i + d + tabs.length) % tabs.length; tabs[n].focus(); show(n); } }; });
 addEventListener("resize", () => DRAW[tab]());
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (on1) { pause1(); say1(); } if (tab === 1) { hush2(); draw2(); } } });
