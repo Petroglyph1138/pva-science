@@ -53,16 +53,20 @@ th{background:var(--page);font-size:14px;width:36%}
 .objs button{border:1px solid #B9C4CF;background:#fff;border-radius:10px;min-height:42px;padding:4px 6px;font-size:14px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
 .objs button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#now{display:none}
 @media (max-width:820px){
  .wrap{grid-template-columns:minmax(0,1fr)} canvas{height:340px}
  header{padding-top:5px} .sub{display:none}
  [role=tablist]{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px 0 8px}
  [role=tab]{border:1px solid var(--line);border-radius:10px;padding:4px;min-height:44px}
- [role=tab] .n{margin:0;width:26px;height:26px;font-size:14px}
- [role=tab] .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  [role=tab][aria-selected=true]{background:var(--accent-soft);border-color:var(--accent)}
 }
 @media (pointer:coarse),(max-width:820px){.seg button,.act,.objs button,[role=tab]{min-height:44px} input[type=range]{height:44px}}
+@media (max-width:560px){
+ [role=tab] .n{margin:0;width:26px;height:26px;font-size:14px}
+ [role=tab] .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #now{display:block;font-weight:650;font-size:14.5px;padding:0 0 7px}
+}
 </style>
 </head>
 <body>
@@ -77,6 +81,7 @@ th{background:var(--page);font-size:14px;width:36%}
   <button role="tab" id="tab4" aria-controls="p4" aria-selected="false" tabindex="-1"><span class="n">4</span><span class="t">Faraway galaxies</span></button>
   <button role="tab" id="tab5" aria-controls="p5" aria-selected="false" tabindex="-1"><span class="n">5</span><span class="t">Looking back in time</span></button>
  </div>
+ <div id="now" aria-hidden="true"></div>
 </div></header>
 <main><div class="inner">
 
