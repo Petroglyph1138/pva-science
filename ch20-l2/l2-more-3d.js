@@ -217,4 +217,19 @@ function tab4(){
   requestAnimationFrame(frame);
 }
 
-if (webglOK()) { tab1(); tab2(); tab4(); }
+// ======================================================================
+// Tab 6: design your own test. The same star pictures as Tab 1, made the first time the tab is opened.
+// ======================================================================
+function tab6(){
+  let vs = null; const o = orbitState(20, 14);
+  function frame(){
+    if (isOn("t6")) {
+      if (!vs) { $("d6").hidden = false; vs = ["ca6", "cb6"].map(id => { const w = makeView($(id), "", false); o.bind(w.cv); return [w, StageScene(w)]; }); T6.st.three = true; }
+      o.ease(); const w = T6.st.view();
+      [w.a, w.b].forEach((q, i) => { const [vw, fn] = vs[i]; fn(q.s, q.f, T6.st.now); o.apply(vw); vw.renderer.render(vw.scene, vw.cam); }); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+if (webglOK()) { tab1(); tab2(); tab4(); if ($("t6")) tab6(); }

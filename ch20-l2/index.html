@@ -81,7 +81,7 @@ small{display:block;color:var(--soft);font-size:13px;margin-top:12px}
 .gauge i{display:block;height:100%;background:var(--blue)}
 </style>
 <style>
-/* How long will the fuel last? (Tab 5) */
+/* How long will the fuel last? (Tab 1) */
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px} .hrow h2{margin:0}
 .fbox{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 4px;background:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
 .ftop{font-size:18px;font-weight:700;line-height:1.35} .ftop span,.flive span{white-space:nowrap}
@@ -172,18 +172,65 @@ button.act.ghost:hover{background:#EEF2F4}
 .vcard small{margin-top:8px}
 .vcard details{margin-top:8px;font-size:12px;color:var(--soft)} .vcard summary{cursor:pointer;font-weight:600} .vcard details p{margin:4px 0 0;max-height:84px;overflow:auto}
 </style>
+<style>
+/* Tab 6: design your own test (2026-12-27) */
+/* six tabs on one line */
+@media (min-width:701px) and (max-width:1000px){nav{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:640px) and (min-width:1001px){header{padding-top:10px}.sub{margin-bottom:6px}}
+@media (min-width:1001px){nav button{padding:12px 9px 11px;font-size:14px}nav button .n{margin-right:6px}}
+@media (min-width:1001px) and (max-width:1130px){nav button{padding:12px 5px 11px;font-size:13px}nav button .n{width:20px;height:20px;margin-right:5px}}
+.t6{display:grid;grid-template-columns:minmax(0,320fr) minmax(0,310fr) minmax(0,450fr);gap:14px;align-items:stretch}
+.t6 .panel{padding:12px 14px}
+.t6 h2{font-size:18px;margin:0 0 4px}
+.t6 p{margin:0 0 6px;font-size:15px;line-height:1.4}
+.t6 .steps6{display:flex;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.t6 .steps6 button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--page);color:var(--soft);font:700 14px inherit;font-family:inherit;cursor:pointer;padding:0}
+.t6 .steps6 button.done{color:var(--ink);background:#EEF2F4}
+.t6 .steps6 button[aria-current=step]{background:var(--accent);border-color:var(--accent);color:#fff}
+.t6 .steps6 button:disabled{cursor:default}
+.t6 .pick{display:grid;gap:5px;margin:4px 0 5px}
+.t6 .pick button,.t6 .mass button,.t6 .two button{border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:10px;padding:5px 11px;font:600 14px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.t6 .mass{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.t6 .mass button{border-radius:999px;padding:6px 11px}
+.t6 button[aria-pressed=true]{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.t6 .pick button:disabled,.t6 .mass button:disabled{opacity:.55;cursor:default}
+.t6 .two{display:grid;grid-template-columns:1fr auto auto;gap:6px 6px;align-items:center;font-size:14px;font-weight:600;margin:6px 0}
+.t6 .two button{padding:6px 10px;font-size:13px}
+.t6 input[type=text],.t6 textarea{width:100%;font:500 15px/1.4 inherit;font-family:inherit;color:var(--ink);padding:7px 10px;border:1px solid #8593A1;border-radius:8px;background:#fff}
+.t6 textarea{height:84px;resize:none}
+.t6 .say{font-size:15px;line-height:1.4;margin:6px 0 0;min-height:1.4em}
+.t6 label{margin:3px 0;font-size:14px}
+.t6 button.act{margin-top:6px} .t6 button.act:disabled{background:#C5CED7;color:#3E4B58;cursor:default}
+.t6 .star6{margin-top:4px} .t6 .star6 .nm{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:700;margin:0 0 3px} .t6 .clock,.t6 .star6 .nm span:last-child{color:#C2410C}.t6 h2:focus{outline:none}.t6 .think b{color:#1864AB}.t6 .star6 .nm span:last-child{;text-align:right}
+.t6 .clk6{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
+.t6 .clk6 .clock{font-size:17px} .t6 .clk6 button,.t6 .clk6>span{white-space:nowrap} .t6 .clk6 button{margin:0;padding:5px 10px;font-size:13px}
+.t6 table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.25;font-variant-numeric:tabular-nums}
+.t6 th{font-size:12px;color:var(--soft);text-align:left;font-weight:700;padding:3px 4px;border-bottom:2px solid var(--line)}
+.t6 td{padding:4px;border-bottom:1px solid var(--line)}
+.t6 td:first-child{white-space:nowrap}
+@media (min-width:1151px){.t6 td{white-space:nowrap}}
+.t6 tr.new td{background:var(--accent-soft)}
+.t6 .think{margin-top:8px;padding:7px 11px;font-size:14px;line-height:1.4}
+.t6 small{margin-top:6px;font-size:12px;line-height:1.35}
+#t6{margin-top:-6px;margin-bottom:-32px}
+.t6 .row{gap:6px} .t6 .row button.act{padding:8px 11px;font-size:14px}
+@media (max-width:880px){.t6{grid-template-columns:1fr 1fr}.t6 .res6{grid-column:1/-1}.t6 .pair6{display:grid;grid-template-columns:1fr 1fr;gap:8px}.t6 .star6 .nm{display:block}.t6 .star6 .nm span{display:block;text-align:left!important;min-height:1.5em}}
+@media (pointer:coarse){.t6 .pick button,.t6 .mass button,.t6 .two button,.t6 button.act{min-height:44px}.t6 .steps6 button{width:40px;height:40px}}
+@media (max-width:700px){.t6{grid-template-columns:minmax(0,1fr)}.t6 .race6{order:-1}.t6.early .race6{display:none}#t6{margin-top:0;margin-bottom:0}}
+</style>
 </head>
 <body>
 <header><div class="inner">
   <div class="eyebrow">Grade 6 Science · Chapter 20 · Lesson 2</div>
   <h1>The Life of a Star</h1>
-  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes. Then practice the fuel math in Tab 5.</div>
+  <div class="sub">Explore four models. Try each one, then answer the question under it in your notes. Then practice the fuel math in Tab 5. Done early? Design your own test in Tab 6.</div>
   <nav role="tablist">
     <button role="tab" aria-selected="true" data-t="t1"><span class="n">1</span>Life cycle race</button>
     <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>Running out of fuel</button>
     <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Where is the Sun now?</button>
     <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>We are made of starstuff</button>
     <button role="tab" aria-selected="false" data-t="t5"><span class="n">5</span>Practice: y = mx + b</button>
+    <button role="tab" aria-selected="false" data-t="t6"><span class="n">6</span>Design your own test</button>
   </nav>
 </div></header>
 <main><div class="inner">
@@ -192,7 +239,7 @@ button.act.ghost:hover{background:#EEF2F4}
  <div class="panel">
   <div class="row" style="justify-content:space-between">
    <div><div class="when">Time since both stars began to form</div><div class="clock" id="clk">10 thousand years</div></div>
-   <div class="row"><button class="act" id="p1">Play</button><button class="act" id="b1">Start over</button></div>
+   <div class="row"><button class="act" id="p1">Play</button><button class="act" id="b1">Start over</button><button style="margin:6px 0 0" class="watch" data-video="bigstars">Watch the video</button></div>
   </div>
   <input id="s1" type="range" min="0" max="1000" value="0" aria-label="Time">
   <div class="ticks"><span style="left:0">10 thousand</span><span style="left:31.7%">1 million</span><span style="left:63.5%">100 million</span><span class="end" style="left:100%">20 billion</span></div>
@@ -222,6 +269,48 @@ button.act.ghost:hover{background:#EEF2F4}
  <div class="panel" style="margin-top:20px">
   <div class="think"><b>Think:</b> Both stars start forming at the same time. Which one dies first? Why does a star with more fuel live a shorter life? Which star ends as a white dwarf, and which ends in a supernova? (Key Facts 1 and 4)</div>
   <small>Model, not to scale. Ages are rounded. A supernova really lasts only weeks, and a planetary nebula fades in tens of thousands of years; both are shown longer here so you can see them.</small>
+ </div>
+ <div class="panel" style="margin-top:20px" id="fuelbox">
+  <div class="hrow"><h2>How long will the fuel last?</h2></div>
+  <p style="margin:0 0 4px">A bigger star has more fuel, so why does it die first? Start with cars, then try the stars.</p>
+  <div class="wrap" style="margin-top:8px">
+   <div>
+    <label>Pick an example</label>
+    <div class="seg" id="fk">
+     <button aria-pressed="true" data-v="sedan">1. Family sedan</button>
+     <button aria-pressed="false" data-v="suv">2. Red SUV</button>
+     <button aria-pressed="false" data-v="drag">3. Drag racer</button>
+     <button aria-pressed="false" data-v="sun">4. The Sun</button>
+     <button aria-pressed="false" data-v="large">5. Large star (15 Suns)</button>
+     <button aria-pressed="false" data-v="huge">6. Very large star (40 Suns)</button>
+     <button aria-pressed="false" data-v="own">7. You control it</button>
+    </div>
+    <canvas id="fc" width="600" height="300" aria-label="Fuel tanks for the example you picked. Press Play to watch them empty one at a time."></canvas>
+    <div class="when" id="fcap" style="margin-top:6px"></div>
+    <div class="row"><button class="act" id="fp">Play</button><span class="clock" id="fclk" aria-live="off"></span></div>
+   </div>
+   <div>
+    <div class="fbox" aria-label="Rule: y equals m x plus b. y is how long it lasts, m is how long one tank lasts, x is the number of tanks, and b is 0">
+     <div class="ftop">y = <span class="fl">m</span><span class="fn">x</span> + b</div>
+     <div class="fkey">y = how long it lasts · <span class="fl">m</span> = <span class="fl" id="flw">how long one tank lasts</span> · <span class="fn">x</span> = <span class="fn" id="fnw">number of tanks</span> · b = 0 (no fuel, no time)</div>
+     <div class="flive" id="flv" aria-live="polite"></div>
+    </div>
+    <div id="fsl">
+     <div class="sl"><label for="fs1"><span class="fn" id="fs1n">Tanks</span>: <b id="fs1t"></b></label><input id="fs1" type="range" min="1" max="40" step="1" value="12"></div>
+     <div class="sl"><label for="fs2"><span class="fl" id="fs2n">One tank lasts</span>: <b id="fs2t"></b></label><input id="fs2" type="range" min="0" max="6" step="1" value="4"></div>
+    </div>
+    <div class="steps" id="fsp">
+     <div class="tryit" id="ftry"><label for="fg" id="fgl">Try it first</label>
+      <div class="row"><input id="fg" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fgf"> <span id="fgu"></span><button class="act" id="fgc">Check</button></div>
+      <div id="fgf" class="status" aria-live="polite"></div></div>
+     <ol class="stepl" id="fsl2"></ol>
+     <div class="row" id="fbtns"><button class="act" id="fsn">Show step 1</button><button class="act ghost" id="fsa">Show all steps</button></div>
+    </div>
+    <div class="status" id="fst"></div>
+   </div>
+  </div>
+  <div class="think"><b>Think:</b> The large star has 15 times more fuel than the Sun. Why does it still run out first? Use the words "how much fuel" and "how fast it burns" in your answer.</div>
+  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race above. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).<br>Photos: sedan by Firzafp, CC BY 4.0; Hummer H2 by Llann Wé², CC BY-SA 4.0; Top Fuel dragster by Mike Kalasnik, CC BY-SA 2.0; Rigel by Haktarfone, CC BY-SA 3.0 (all via Wikimedia Commons); Sun: NASA/SDO and the HMI science team; Pismis 24-1: NASA, ESA and J. Maíz Apellániz (IAA, Spain).</small>
  </div>
 </section>
 <!-- 2 -->
@@ -281,51 +370,8 @@ button.act.ghost:hover{background:#EEF2F4}
 <!-- 5 -->
 <section id="t5">
  <div class="row" style="margin-bottom:14px;gap:8px" aria-label="Jump to a part of this tab"><span class="when">Jump to:</span>
-  <button class="act ghost" onclick="document.getElementById('fuelbox').scrollIntoView({behavior:'smooth'})">1. Explore the fuel</button>
-  <button class="act ghost" onclick="document.getElementById('d5k').closest('.panel').scrollIntoView({behavior:'smooth'})">2. Watch one worked out</button>
-  <button class="act ghost" onclick="document.getElementById('q5q').closest('.panel').scrollIntoView({behavior:'smooth'})">3. Your turn</button></div>
- <div class="panel" style="margin-bottom:20px" id="fuelbox">
-  <div class="hrow"><h2>How long will the fuel last?</h2><button class="watch" data-video="bigstars">Watch the video</button></div>
-  <p style="margin:0 0 4px">A bigger star has more fuel, so why does it die first? Start with cars, then try the stars.</p>
-  <div class="wrap" style="margin-top:8px">
-   <div>
-    <label>Pick an example</label>
-    <div class="seg" id="fk">
-     <button aria-pressed="true" data-v="sedan">1. Family sedan</button>
-     <button aria-pressed="false" data-v="suv">2. Red SUV</button>
-     <button aria-pressed="false" data-v="drag">3. Drag racer</button>
-     <button aria-pressed="false" data-v="sun">4. The Sun</button>
-     <button aria-pressed="false" data-v="large">5. Large star (15 Suns)</button>
-     <button aria-pressed="false" data-v="huge">6. Very large star (40 Suns)</button>
-     <button aria-pressed="false" data-v="own">7. You control it</button>
-    </div>
-    <canvas id="fc" width="600" height="300" aria-label="Fuel tanks for the example you picked. Press Play to watch them empty one at a time."></canvas>
-    <div class="when" id="fcap" style="margin-top:6px"></div>
-    <div class="row"><button class="act" id="fp">Play</button><span class="clock" id="fclk" aria-live="off"></span></div>
-   </div>
-   <div>
-    <div class="fbox" aria-label="Rule: y equals m x plus b. y is how long it lasts, m is how long one tank lasts, x is the number of tanks, and b is 0">
-     <div class="ftop">y = <span class="fl">m</span><span class="fn">x</span> + b</div>
-     <div class="fkey">y = how long it lasts · <span class="fl">m</span> = <span class="fl" id="flw">how long one tank lasts</span> · <span class="fn">x</span> = <span class="fn" id="fnw">number of tanks</span> · b = 0 (no fuel, no time)</div>
-     <div class="flive" id="flv" aria-live="polite"></div>
-    </div>
-    <div id="fsl">
-     <div class="sl"><label for="fs1"><span class="fn" id="fs1n">Tanks</span>: <b id="fs1t"></b></label><input id="fs1" type="range" min="1" max="40" step="1" value="12"></div>
-     <div class="sl"><label for="fs2"><span class="fl" id="fs2n">One tank lasts</span>: <b id="fs2t"></b></label><input id="fs2" type="range" min="0" max="6" step="1" value="4"></div>
-    </div>
-    <div class="steps" id="fsp">
-     <div class="tryit" id="ftry"><label for="fg" id="fgl">Try it first</label>
-      <div class="row"><input id="fg" type="text" inputmode="decimal" autocomplete="off" aria-describedby="fgf"> <span id="fgu"></span><button class="act" id="fgc">Check</button></div>
-      <div id="fgf" class="status" aria-live="polite"></div></div>
-     <ol class="stepl" id="fsl2"></ol>
-     <div class="row" id="fbtns"><button class="act" id="fsn">Show step 1</button><button class="act ghost" id="fsa">Show all steps</button></div>
-    </div>
-    <div class="status" id="fst"></div>
-   </div>
-  </div>
-  <div class="think"><b>Think:</b> The large star has 15 times more fuel than the Sun. Why does it still run out first? Use the words "how much fuel" and "how fast it burns" in your answer.</div>
-  <small>Model: rounded numbers. A "tank" means all the fuel the Sun will burn in its core, so the Sun has 1 tank. Star lifetimes match the race in Tab 1. The sedan uses typical highway mileage, and the big SUV gets about 10 miles per gallon, like a Hummer H2; a Top Fuel drag racer burns about 90 gallons a minute (NHRA).<br>Photos: sedan by Firzafp, CC BY 4.0; Hummer H2 by Llann Wé², CC BY-SA 4.0; Top Fuel dragster by Mike Kalasnik, CC BY-SA 2.0; Rigel by Haktarfone, CC BY-SA 3.0 (all via Wikimedia Commons); Sun: NASA/SDO and the HMI science team; Pismis 24-1: NASA, ESA and J. Maíz Apellániz (IAA, Spain).</small>
- </div>
+  <button class="act ghost" onclick="document.getElementById('d5k').closest('.panel').scrollIntoView({behavior:'smooth'})">1. Watch one worked out</button>
+  <button class="act ghost" onclick="document.getElementById('q5q').closest('.panel').scrollIntoView({behavior:'smooth'})">2. Your turn</button><button style="margin:6px 0 0 auto" class="watch" data-video="bigstars">Watch the video</button></div>
  <div class="panel">
   <div class="hrow"><h2>Watch one worked out</h2>
    <div class="seg" id="d5k"><button aria-pressed="true" data-v="car">Car problem</button><button aria-pressed="false" data-v="star">Star problem</button></div></div>
@@ -373,6 +419,31 @@ button.act.ghost:hover{background:#EEF2F4}
  <div class="panel" style="margin-top:20px">
   <div class="think"><b>Think:</b> In every problem, b was 0. Why? What does 0 tanks of fuel give you? A giant star has many more tanks than the Sun. Use m to explain why it still runs out first.</div>
   <small>Model: rounded numbers, the same model as Tab 1. A "tank" is all the fuel the Sun will burn in its core, so a star with 15 times the Sun's mass has 15 tanks. Car times are for highway driving at 60 miles per hour, so one gallon lasts as many minutes as the car gets miles per gallon.</small>
+ </div>
+</section>
+<!-- 6 -->
+<section id="t6">
+ <div class="t6 early" id="g6">
+  <div class="panel">
+   <ol class="steps6" id="n6" aria-label="Steps of your test"></ol>
+   <div id="b6"></div>
+   <div class="say" id="m6" aria-live="polite"></div>
+  </div>
+  <div class="panel race6" id="r6">
+   <h2>The race <span class="when" style="font-weight:400" id="d6" hidden>Drag a star to turn both.</span></h2>
+   <div class="clk6"><span><span class="when">Time: </span><span class="clock" id="k6">not started</span></span><button class="act ghost" id="skip6" hidden>Skip ahead</button></div>
+   <div class="pair6">
+    <div class="star6"><div class="nm"><span>Star A: the Sun</span><span id="na6"></span></div><canvas id="ca6" width="760" height="320" aria-label="Star A, the Sun, at its current stage"></canvas></div>
+    <div class="star6"><div class="nm"><span id="tb6">Star B: you pick</span><span id="nb6"></span></div><canvas id="cb6" width="760" height="320" aria-label="Star B, the star you picked, at its current stage"></canvas></div>
+   </div>
+   <small>The clock speeds up as it runs. Compare the years, not the seconds.</small>
+  </div>
+  <div class="panel res6">
+   <h2>My results</h2>
+   <table><thead><tr><th scope="col">Mass</th><th scope="col">Fuel lasts about</th><th scope="col">How it ended</th><th scope="col">My guess</th></tr></thead><tbody id="tab6b"></tbody></table>
+   <div class="think"><b>Think:</b> Why should you change only one thing at a time? (Key Facts 1 and 4)</div>
+   <small>Model, not to scale. Rounded numbers, same model as Tabs 1 and 5. Early times are estimates. Supernovas and planetary nebulas are really much shorter.</small>
+  </div>
  </div>
 </section>
 </div></main>
@@ -716,8 +787,8 @@ const CARS = [
   {name:"family sedan", m:30, tank:12}, {name:"red SUV", m:10, tank:32}, {name:"pickup truck", m:15, tank:24},
   {name:"minivan", m:20, tank:20}, {name:"compact car", m:40, tank:10}, {name:"motorcycle", m:50, tank:4}, {name:"school bus", m:6, tank:60}];
 // Stars: same model as Tab 1. x = tanks (the star's mass in Suns), m = years one tank lasts.
-const SUNLIKE = [{x:1, m:1e10}, {x:2, m:1e9}, {x:3, m:2e8}, {x:4, m:8e7}, {x:5, m:4e7}];
-const GIANT = [{x:10, m:3e6}, {x:15, m:750000}, {x:20, m:400000}, {x:40, m:125000}];
+const SUNLIKE = [{x:1, m:1e10}, {x:2, m:5e8}, {x:3, m:1.2e8}, {x:4, m:4e7}, {x:5, m:2e7}];
+const GIANT = [{x:10, m:2e6}, {x:15, m:750000}, {x:20, m:400000}, {x:40, m:125000}];
 const RUNGS = ["Cars: a few gallons", "Cars: a full tank", "Sun-like stars", "Giant stars"];
 let lastKey = "";
 function makeCar(full){
@@ -910,11 +981,11 @@ $("q5a").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
 $("q5h").addEventListener("click", () => walk());
 $("q5next").addEventListener("click", newProblem);
 newProblem();
-window.pvaDorito = dorito; window.pvaLines = lines;   // the Tab 5 fuel box uses the same Dorito cards
+window.pvaDorito = dorito; window.pvaLines = lines;   // the Tab 1 fuel box uses the same Dorito cards
 })();
 </script>
 <script>
-/* How long will the fuel last? (Tab 5). Colin 2026-12-13: app first, the Ch20 L2 Tab 1 video mirrors this box. */
+/* How long will the fuel last? (Tab 1). Colin 2026-12-13: app first, the Ch20 L2 Tab 1 video mirrors this box. */
 (function(){
 const $ = (id) => document.getElementById(id);
 const CAR_STOPS = [10, 15, 20, 25, 30, 40, 60];                 // minutes one gallon lasts
@@ -1098,7 +1169,7 @@ function clockText(p){
   return cur.kind === "star" ? yearsWords(t).replace("about ", "") : minutesWords(t);
 }
 function draw(now){
-  if (!$("t5").classList.contains("on")) { requestAnimationFrame(draw); return; }
+  if (!$("t1").classList.contains("on")) { requestAnimationFrame(draw); return; }
   if (playing) { prog = Math.min(1, (now - t0) / 4000); if (prog >= 1) { playing = false; $("fp").textContent = "Play again"; } }
   const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
   const im = IMG[PHOTO[key] || (cur.kind === "star" ? "star15" : "sedan")];
@@ -1124,6 +1195,110 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 setSliders(); reset(); requestAnimationFrame(draw);
+})();
+</script>
+<script>
+/* Tab 6: design your own test. HUB request 2026-12-27; plan OK'd by Colin 2026-12-27.
+   Same star data as Tab 1 (LIVES) and Tab 5 (tanks x years per tank). Nothing is saved or sent. */
+(function(){
+const mk = (o) => { // a star between the ones in Tab 1: its giant stage starts when its fuel runs low
+  const big = o.m >= 8, g = o.fuel, L = [
+    {n: "Nebula", kind: "cloud", t: 1e4}, {n: "Protostar", kind: "proto", t: o.p, r: o.r * .75}, {n: "Main sequence", kind: "ms", t: o.s, r: o.r, c: o.c},
+    {n: big ? "Red supergiant" : "Red giant", kind: "giant", t: g, r0: o.r, r: o.R, c: COL.red}];
+  return L.concat(big ? [{n: "Supernova", kind: "sn", t: g * 1.09}, {n: "Neutron star", kind: "ns", t: g * 1.32}]
+                      : [{n: "Planetary nebula", kind: "pn", t: g * 1.18}, {n: "White dwarf", kind: "wd", t: g * 1.22}]); };
+const S = [
+  {id: "s", m: .2, name: "1/5 of the Sun", life: LIVES.small, fuel: 1e12, lasts: "1 trillion years", end: "still", out: "still shining, not ended"},
+  {id: "2", m: 2, fuel: 1e9, lasts: "1 billion years", p: 8e4, s: 1e7, r: 25, R: 128, c: "#F1F4FF", end: "wd"},
+  {id: "3", m: 3, fuel: 3.6e8, lasts: "360 million years", p: 6e4, s: 3e6, r: 27, R: 130, c: "#E3EBFF", end: "wd"},
+  {id: "5", m: 5, fuel: 1e8, lasts: "100 million years", p: 4e4, s: 1e6, r: 30, R: 134, c: "#D2E3FF", end: "wd"},
+  {id: "10", m: 10, fuel: 2e7, lasts: "20 million years", p: 3e4, s: 3e5, r: 34, R: 145, c: "#C6DEFF", end: "sn", out: "supernova, then neutron star"},
+  {id: "15", m: 15, life: LIVES.large, fuel: 1.1e7, lasts: "11 million years", end: "sn", out: "supernova, then neutron star"},
+  {id: "40", m: 40, life: LIVES.huge, fuel: 5e6, lasts: "5 million years", end: "sn", out: "supernova, then black hole"}];
+S.forEach(s => { s.name = s.name || s.m + " Suns"; s.life = s.life || mk(s); s.out = s.out || "white dwarf"; });
+const QS = [["life", "How does mass change how long a star lives?"], ["end", "How does mass change how a star ends?"], ["turn", "Is there a mass where the ending changes?"], ["own", "My own question"]];
+const GL = [["shorter", "Shorter than the Sun's life"], ["longer", "Longer than the Sun's life"]];
+const GE = [["wd", "It becomes a white dwarf"], ["sn", "It explodes in a supernova"], ["still", "It is still shining when the race stops"]];
+const GW = {shorter: "shorter life", longer: "longer life", wd: "white dwarf", sn: "supernova", still: "still shining"};
+const st = {guess: null, step: 1, max: 1, q: null, own: "", about: null, fair: {}, star: null, rows: [], say: "", v: 0, run: false, last: 0, now: 0};
+window.T6 = {st, S};
+const B = $("b6"), M = $("m6"), el = (t, a, x) => { const e = document.createElement(t); Object.assign(e, a || {}); if (x !== undefined) e.textContent = x; return e; };
+const say = (x) => { M.textContent = x || ""; };
+const kind = () => (st.q === "life" || (st.q === "own" && st.about === "life")) ? "life" : "end";
+const qText = () => st.q === "own" ? st.own.trim() : (QS.find(q => q[0] === st.q) || ["", ""])[1];
+function pick(box, items, cur, fn, cls){ const d = el("div", {className: cls || "pick"}); items.forEach(([v, x]) => { const b = el("button", {type: "button"}, x); b.dataset.v = v; b.setAttribute("aria-pressed", v === cur); b.onclick = () => { d.querySelectorAll("button").forEach(y => y.setAttribute("aria-pressed", y === b)); fn(v); }; d.append(b); }); box.append(d); return d; }
+const btn = (x, fn, cls) => { const b = el("button", {type: "button", className: "act" + (cls ? " " + cls : "")}, x); b.onclick = fn; return b; };
+function go(n){ st.step = n; st.max = Math.max(st.max, n, n >= 3 && ready() ? 5 : 0); render(); const h = B.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } }
+const has = () => st.star && st.rows.some(r => r.id === st.star);
+const lock = (n) => { if (st.max > n) { st.max = n; nav(); } };
+
+function nav(){ const n = $("n6"); n.innerHTML = "";
+  ["Pick a question", "Make it a fair test", "Predict", "Run it", "Say what you found"].forEach((x, i) => { const k = i + 1, li = el("li"), b = el("button", {type: "button", title: x}, String(k));
+    b.setAttribute("aria-label", "Step " + k + ": " + x); if (k === st.step) b.setAttribute("aria-current", "step"); else if (k <= st.max && (k !== 4 || has())) b.className = "done";
+    b.disabled = st.run || k > st.max || (k === 4 && !has()); b.onclick = () => go(k); li.append(b); n.append(li); });
+  $("g6").classList.toggle("early", st.step < 4); }
+const head = (x) => B.append(el("h2", {}, st.step + ". " + x));
+
+const VIEW = {
+  1(){ head("Pick a question"); const next = btn("Next", () => go(2)), more = el("div");
+    const ok = () => { next.hidden = st.q === "own" && st.about === "other"; next.disabled = !(st.q && (st.q !== "own" || (st.own.trim().length > 4 && (st.about === "life" || st.about === "end")))); if (next.disabled) lock(1);
+      if (st.q !== "own" || st.about !== "other") say(!st.q ? "Pick a question first." : st.q !== "own" ? "" : st.own.trim().length < 5 ? "Type your question." : !st.about ? "Now pick what it asks about." : ""); };
+    const own = () => { more.innerHTML = ""; if (st.q !== "own") return;
+      const i = el("input", {type: "text", id: "own6", placeholder: "Type your question here", maxLength: 110, value: st.own, autocomplete: "off"}); i.setAttribute("aria-label", "Type your question"); i.oninput = () => { st.own = i.value; ok(); }; more.append(i, el("label", {}, "What does it ask about mass?"));
+      const ab = (v) => { if (v !== st.about) { st.about = v; changed(); } say(v === "other" ? "Good question! This model can only test mass. Write yours in your notes, and try a question above." : ""); ok(); };
+      pick(more, [["life", "How long stars live"], ["end", "How stars end"], ["other", "Something else"]], st.about, ab, "mass"); if (st.about) ab(st.about); };
+    pick(B, QS, st.q, v => { if (v !== st.q) { st.q = v; changed(); } own(); ok(); }); B.append(more, next); own(); ok(); },
+  2(){ head("Make it a fair test"); B.append(el("p", {}, "Star A is always the Sun. What will you do to Star B?")); const next = btn("Next", () => go(3)), g = el("div", {className: "two"});
+    const T = [["mass", "Its mass"], ["start", "When it starts"], ["gas", "The gas it starts with"]];
+    const ok = () => { next.disabled = true; const c = T.filter(t => st.fair[t[0]] === "c").map(t => t[0]), all = T.every(t => st.fair[t[0]]);
+      if (c.length > 1) say("If two things change, how will you know which one did it? Change just one.");
+      else if (c.length === 1 && c[0] !== "mass") say("Good idea, but this model can only change a star's mass. Try that one.");
+      else if (all && !c.length) say("If nothing changes, there is nothing to compare. Change one thing.");
+      else if (all) { say("That's a fair test. Only the mass changes, so any difference comes from the mass."); next.disabled = false; } else say(c.length ? "Good. Now choose for the others." : "Choose Change or Keep the same for each one."); if (next.disabled) lock(2); };
+    T.forEach(([k, x]) => { g.append(el("span", {}, x)); const bs = [["c", "Change"], ["k", "Keep the same"]].map(([v, y]) => { const b = el("button", {type: "button"}, y); b.dataset.k = k; b.dataset.v = v; b.setAttribute("aria-label", x + ": " + y); b.setAttribute("aria-pressed", st.fair[k] === v); return b; });
+      bs.forEach(b => { b.onclick = () => { st.fair[k] = b.dataset.v; bs.forEach(y => y.setAttribute("aria-pressed", y === b)); ok(); }; }); g.append(...bs); });
+    B.append(g, next); ok(); },
+  3(){ head("Predict"); B.append(el("p", {}, "Pick a mass for Star B. (2 Suns means 2 times the Sun's mass.)")); const gbox = el("div");
+    const guess = () => { gbox.innerHTML = ""; if (!st.star) return; gbox.append(el("p", {}, (kind() === "life" ? "How long will it live?" : "How will it end?") + " Your guess starts the race."));
+      pick(gbox, kind() === "life" ? GL : GE, null, run); };
+    pick(B, S.map(s => [s.id, s.name]), st.star, v => { st.star = v; reset(); guess(); }, "mass"); B.append(gbox); guess(); say(left()); },
+  4(){ head(st.run ? "Watch the race" : "What happened?"); const s = S.find(x => x.id === st.star), r = st.rows.find(x => x.id === st.star);
+    B.append(el("p", {}, "My question: " + qText())); B.append(el("p", {}, "My guess: " + GW[st.guess])); if (st.run) { say(""); return; }
+    const late = st.star === "s" && st.guess === "wd", hit = r && st.guess === (kind() === "life" ? (s.fuel > 1e10 ? "longer" : "shorter") : s.end);
+    B.append(el("p", {}, (s.end === "still" ? "This star was still shining when the race stopped. Its fuel lasts about 1 trillion years." : "Its fuel lasted about " + s.lasts + ". " + (s.end === "wd" ? "It became a white dwarf." : "It exploded in a supernova and left a " + s.life[s.life.length - 1].n.toLowerCase() + ".")) + (kind() === "life" ? " The Sun's fuel lasts about 10 billion years." : "")));
+    B.append(el("p", {}, late ? "Not yet! Trillions of years from now, it will fade into a white dwarf." : hit ? "Your guess matched." : "Your guess didn't match. That's how scientists learn, too."));
+    const row = el("div", {className: "row"}); row.append(btn("Test another star", () => { st.star = null; reset(); go(3); }, ready() ? "ghost" : "")); if (ready()) row.append(btn("Say what you found", () => go(5))); B.append(row); say(left()); },
+  5(){ head("Say what you found"); B.append(el("p", {}, "My question: " + qText()));
+    B.append(el("label", {htmlFor: "say6"}, "My results show ___ because ___.")); const t = el("textarea", {id: "say6", maxLength: 400, value: st.say, placeholder: "My results show"}); t.oninput = () => { st.say = t.value; }; B.append(t);
+    say((st.q === "turn" ? "Between which two masses do stars start to explode? " : "As mass goes up, what happens to " + (kind() === "life" ? "how long a star lives? " : "the way a star ends? ")) + "Check the reading for the \"because\" part. Then copy your sentence into your notes. It isn't saved here.");
+    const row = el("div", {className: "row"}); row.append(btn("Test another star", () => { st.star = null; reset(); go(3); }, "ghost"), btn("Start a new test", () => { Object.assign(st, {step: 1, max: 1, q: null, own: "", about: null, fair: {}, star: null, rows: [], say: ""}); reset(); table(); render(); }, "ghost")); B.append(row); }
+};
+// ready to write: three stars, and for a question about endings, both small and large ones
+const small = () => st.rows.some(r => S.find(s => s.id === r.id).m < 8), large = () => st.rows.some(r => S.find(s => s.id === r.id).m > 8);
+function ready(){ return st.rows.length >= 3 && (kind() === "life" || (small() && large())); }
+function left(){ const n = 3 - st.rows.length; return n === 3 ? "Test at least 3 stars." : n > 0 ? "Test at least " + n + " more " + (n === 1 ? "star." : "stars.") : ready() ? "" : small() ? "Now try some stars with a lot more mass." : "Now try some stars with less mass."; }
+// a new question: walk through the steps again. Star rows stay, but guesses about the old question are cleared.
+function changed(){ st.max = 1; const ok = kind() === "life" ? ["shorter", "longer"] : ["wd", "sn", "still"]; st.rows.forEach(r => { if (!ok.includes(r.g)) r.g = null; }); st.star = null; reset(); nav(); }
+function render(){ B.innerHTML = ""; say(""); nav(); VIEW[st.step](); }
+function table(){ const t = $("tab6b"); t.innerHTML = ""; const rows = [{id: "sun", m: 1, name: "The Sun", lasts: "10 billion years", out: "white dwarf", g: "–"}, ...st.rows.map(r => Object.assign({}, S.find(s => s.id === r.id), {g: GW[r.g] || "–"}))].sort((a, b) => a.m - b.m);
+  rows.forEach(r => { const tr = el("tr", {className: r.id === st.star ? "new" : ""}); [r.id === "s" ? "1/5 Sun" : r.name, r.lasts, r.out, r.g].forEach(x => tr.append(el("td", {}, x))); t.append(tr); }); }
+function run(g){ st.guess = g; st.v = 0; st.last = 0; st.run = true; $("skip6").hidden = false; go(4); $("skip6").focus({preventScroll: true}); innerWidth <= 700 && $("r6").scrollIntoView({block: "start"}); }
+function finish(){ st.run = false; st.v = 1000; $("skip6").hidden = true; const old = st.rows.find(r => r.id === st.star); if (old) old.g = st.guess; else st.rows.push({id: st.star, g: st.guess}); if (ready()) st.max = 5; table(); go(4); }
+function reset(){ st.run = false; st.v = 0; $("skip6").hidden = true; const s = S.find(x => x.id === st.star); $("tb6").textContent = s ? "Star B: " + s.name : "Star B: you pick"; table(); }
+$("skip6").onclick = () => { if (st.run) finish(); };
+const xa = $("ca6").getContext("2d"), xb = $("cb6").getContext("2d");
+// giant, planetary nebula and supernova stages each stay on screen for about a second
+const LATE = {giant: 1.3, pn: 1, sn: 1};
+function pace(){ const w = st.view(), s = S.find(x => x.id === st.star); let r = 150;
+  [[LIVES.sun, w.a], [s.life, w.b]].forEach(([L, q]) => { const k = LATE[q.s.kind], n = L[q.i + 1]; if (k && n) r = Math.min(r, 1000 * Math.log10(n.t / q.s.t) / (T1 - T0) / k); }); return r; }
+st.view = () => { const t = tOf(st.v), s = S.find(x => x.id === st.star); return {t, a: stageAt(LIVES.sun, t), b: stageAt(s ? s.life : LIVES.sun, t), on: !!s}; };
+function draw(now){ if (active === "t6") { const dt = st.last ? Math.min(.05, (now - st.last) / 1000) : 0; st.last = now;
+    if (st.run) { st.now = now; st.v = Math.min(1000, st.v + dt * pace()); if (st.v >= 1000) finish(); }
+    const w = st.view(), on = st.run || st.v > 0, set = (id, x) => { if ($(id).textContent !== x) $(id).textContent = x; };
+    set("k6", on ? years(w.t) : "not started"); set("na6", on ? w.a.s.n : ""); set("nb6", on && w.on ? w.b.s.n : "");
+    if (!st.three) { drawStage(xa, 760, 320, w.a.s, w.a.f, st.now); drawStage(xb, 760, 320, w.b.s, w.b.f, st.now); } } else st.last = 0;
+  requestAnimationFrame(draw); }
+table(); render(); requestAnimationFrame(draw);
 })();
 </script>
 <div class="vmodal" id="vm" hidden role="dialog" aria-modal="true" aria-labelledby="vmt">
@@ -1176,6 +1351,6 @@ setSliders(); reset(); requestAnimationFrame(draw);
 })();
 </script>
 <script type="module" src="l2-3d.js?v=6"></script>
-<script type="module" src="l2-more-3d.js?v=4"></script>
+<script type="module" src="l2-more-3d.js?v=5"></script>
 </body>
 </html>
