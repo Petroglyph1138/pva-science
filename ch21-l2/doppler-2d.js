@@ -48,7 +48,7 @@ const wail = (p) => { const q = (p % 4.4 + 4.4) % 4.4 / .1, i = Math.min(44, Mat
 // the pitch one listener hears at time t, in hertz, for the sound that is chosen
 const hz1 = (t, who) => { const k = who === "driver" ? 1 : heard(t); return snd1 === "real" ? wail(pos1(t, who)) * k : 760 * k; };
 function draw1(){
-  const [g, w, h] = fit($("c1")), gh = Math.max(118, h * .29), sh = h - gh, road = sh * .66, k = w / (V1 * T1), drv = ears === "driver";
+  const [g, w, h] = fit($("c1")), three = !!window.D3, gh = three ? h : Math.max(118, h * .29), sh = h - gh, road = sh * .66, k = w / (V1 * T1), drv = ears === "driver";
   const cam = drv ? V1 * (t1 - PASS1) * k : 0, ax = w / 2 + V1 * (t1 - PASS1) * k - cam, nx = w / 2 - cam;   // with the driver's ears the view rides along with the ambulance
   g.save(); g.beginPath(); g.rect(0, 0, w, sh); g.clip();
   g.fillStyle = "#CFE6F5"; g.fillRect(0, 0, w, sh); g.fillStyle = "#A9CF9B"; g.fillRect(0, sh * .44, w, sh);
@@ -72,6 +72,7 @@ function draw1(){
   const curve = (who) => { const upto = seen1[who]; if (!upto) return; const now = who === ears; g.beginPath(); for (let i = 0; i <= 220; i++) { const t = upto * i / 220; g.lineTo(X(t), Y(hz1(t, who))); } g.strokeStyle = EAR[who]; g.lineWidth = now ? 4 : 2.5; g.lineJoin = "round"; g.setLineDash(now ? [] : [8, 5]); g.stroke(); g.setLineDash([]); };
   curve(drv ? "noor" : "driver"); curve(ears);
   let lx = R; ["driver", "noor"].forEach(who => { if (!seen1[who]) return; const s = who === "noor" ? "Noor" : "Driver"; text(g, s, lx, sh + 19, {a:"right", b:1, s:13, c:EAR[who]}); g.font = `700 13px ${FONT}`; lx -= g.measureText(s).width + 8; line(g, lx - 22, sh + 14, lx, sh + 14, EAR[who], 4); lx -= 36; });
+  if (three) window.D3.draw(t1, ears);
 }
 function say1(){ const f = heard(t1), done = t1 >= T1, both = seen1.driver >= T1 && seen1.noor >= T1, real = snd1 === "real"; let r, s;
   if (t1 === 0) { r = "Ready"; s = ears === "noor" ? "Noor stands on the sidewalk. Press Play, watch the waves and listen." : "The driver rides along with the siren. Will the driver hear the pitch drop?"; }
