@@ -106,6 +106,50 @@ body:not(.has3d) .only3d{display:none}.has3d .only3d{display:block}.has3d .seg.o
 button:disabled{opacity:.45;cursor:default}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 2px;font-size:14px;font-weight:600}.key i{display:inline-block;width:20px;height:8px;border-radius:4px;margin-right:6px;vertical-align:1px}
 </style>
+<style>
+/* Tab 5: design your own test (2026-12-27) */
+@media (min-width:1001px){nav button{padding:12px 9px 11px;font-size:14px}nav button .n{margin-right:6px}}
+@media (min-width:1001px) and (max-width:1100px){nav button{padding:12px 6px 11px;font-size:13px}}
+@media (max-height:640px) and (min-width:1001px){header{padding-top:10px}.sub{margin-bottom:6px}}
+#t5{margin-top:-8px;margin-bottom:-32px}
+.t5{display:grid;grid-template-columns:minmax(0,340fr) minmax(0,766fr);gap:14px;align-items:stretch}
+.t5 .panel{padding:10px 14px 8px}
+.t5 h2{font-size:18px;margin:0 0 4px}.t5 h2:focus{outline:none}
+.t5 .steps5 button:disabled{opacity:.7}.t5 #b5 p{overflow-wrap:anywhere}.t5 td:nth-child(3){padding-right:10px}
+.t5 p{margin:0 0 6px;font-size:15px;line-height:1.4}
+.t5 .steps5{display:flex;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.t5 .steps5 button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--page);color:var(--soft);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;padding:0}
+.t5 .steps5 button.done{color:var(--ink);background:#E4EAEE}
+.t5 .steps5 button[aria-current=step]{background:#C2410C;border-color:#C2410C;color:#fff;opacity:1}
+.t5 .pick{display:grid;gap:5px;margin:3px 0 5px}
+.t5 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
+.t5 .pick button,.t5 .chips button,.t5 .two button{border:1px solid #C5CED7;background:var(--page);color:var(--ink);border-radius:10px;padding:5px 11px;font-weight:600;font-size:14px;line-height:1.3;font-family:inherit;text-align:left;cursor:pointer}
+.t5 .chips button{border-radius:999px;padding:7px 9px}
+.t5 button[aria-pressed=true]{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.t5 .two{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:14px;font-weight:600;margin:6px 0}
+.t5 .two button{padding:6px 9px;font-size:13px}
+.t5 input[type=text],.t5 textarea{width:100%;font-weight:500;font-size:15px;line-height:1.4;font-family:inherit;color:var(--ink);padding:7px 10px;border:1px solid #8593A1;border-radius:8px;background:#fff}
+.t5 textarea{height:84px;resize:none}
+.t5 .say{font-size:15px;line-height:1.4;margin:6px 0 0;min-height:1.4em}
+.t5 label{margin:3px 0;font-size:14px}
+.t5 button.act{padding:8px 13px;font-size:14px}.t5 button.act:disabled{background:#C5CED7;color:#3E4B58;opacity:1}
+.t5 button.ghost{background:var(--page);color:var(--ink);border:1px solid #C5CED7}
+.t5 .row{gap:6px}
+.t5 .clk5{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;margin:4px 0 2px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.t5 .clk5 button{margin:0;padding:5px 11px;font-size:13px;white-space:nowrap}
+.t5 .duo{display:grid;grid-template-columns:minmax(0,390fr) minmax(0,340fr);gap:12px;align-items:start}
+.t5 table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}
+.t5 th{font-size:12px;color:var(--soft);text-align:left;font-weight:700;padding:2px 4px;border-bottom:2px solid var(--line);vertical-align:bottom}
+.t5 td{padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t5 td i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 12px/1 "Segoe UI",Arial,sans-serif}
+.t5 tr.new td{background:var(--accent-soft)}
+.t5 .think{margin-top:8px;padding:6px 10px;font-size:14px;line-height:1.35}.t5 .think b{color:#1864AB}
+.t5 small{margin-top:4px;font-size:12px;line-height:1.35}
+@media (max-width:1000px){.t5{grid-template-columns:minmax(0,1fr)}#t5{margin-top:0;margin-bottom:0}}
+@media (pointer:coarse){.t5 .pick button,.t5 .chips button,.t5 .two button,.t5 button.act{min-height:44px}.t5 .steps5 button{width:40px;height:40px}}
+@media (max-width:700px){.t5 .duo{grid-template-columns:minmax(0,1fr)}.t5.early .stage5{display:none}.t5 .tagl{font-size:12px!important}}
+@media (max-height:640px) and (min-width:1001px){#t5{margin-top:-14px}.t5 .panel{padding:7px 14px 5px}.t5 .steps5{margin-bottom:4px}.t5 .think{margin-top:5px;padding:4px 10px}}
+</style>
 </head>
 <body>
 <header><div class="inner">
@@ -117,6 +161,7 @@ button:disabled{opacity:.45;cursor:default}
     <button role="tab" aria-selected="false" data-t="t2"><span class="n">2</span>Speed = distance ÷ time</button>
     <button role="tab" aria-selected="false" data-t="t3"><span class="n">3</span>Make a distance-time graph</button>
     <button role="tab" aria-selected="false" data-t="t4"><span class="n">4</span>Read the graph</button>
+    <button role="tab" aria-selected="false" data-t="t5"><span class="n">5</span>Design your own test</button>
   </nav>
 </div></header>
 <main><div class="inner">
@@ -202,6 +247,28 @@ button:disabled{opacity:.45;cursor:default}
    <div class="status" id="st4"></div>
    <div class="row"><button class="act" id="n4">New ride</button></div>
    <div class="think"><b>Think:</b> How can you tell which of the two moving parts is slower without doing any math? Now use the same steps on the walk to the store in your notes. (Key Facts 5 and 7)</div>
+  </div>
+ </div>
+</section>
+<!-- 5 -->
+<section id="t5">
+ <div class="t5 early" id="g5">
+  <div class="panel">
+   <ol class="steps5" id="n5" aria-label="Steps of your test"></ol>
+   <div id="b5"></div>
+   <div class="say" id="m5" aria-live="polite"></div>
+  </div>
+  <div class="panel stage5" id="r5">
+   <canvas id="c5" class="paper" width="740" height="111" aria-label="A person moving along a 60 meter track"></canvas>
+   <div class="clk5"><span id="k5">Your trips will run here.</span><button class="act ghost" id="skip5" hidden>Skip ahead</button></div>
+   <div class="duo">
+    <canvas id="gr5" class="paper" width="390" height="216" role="img" aria-label="A distance-time graph with one line for each trip you run. The table lists the same trips."></canvas>
+    <div>
+     <table><thead><tr><th scope="col">Trip</th><th scope="col">Moving speed</th><th scope="col">Stop</th><th scope="col">Total distance</th><th scope="col">Total time</th><th scope="col">Average speed</th></tr></thead><tbody id="tb5"></tbody></table>
+    </div>
+   </div>
+   <div class="think" id="th5" style="visibility:hidden"><b>Think:</b> <span id="tx5">&nbsp;</span></div>
+   <small>Model: real people need a moment to change speed, so a real line would bend, as in Tab 3. Average speeds are rounded to the nearest tenth.</small>
   </div>
  </div>
 </section>
@@ -664,7 +731,136 @@ requestAnimationFrame(loop);
   v.addEventListener('emptied',()=>{ maxT=0; });
 })();
 </script>
+<script>
+/* Tab 5: design your own test. HUB request 2026-12-27; plan OK'd by Colin 2026-12-28 (UTC).
+   Every trip is 60 m with one moving speed and one stop at 30 m. Average speed = total distance / total time. Nothing is saved or sent. */
+(function(){
+const D = 60, MID = 30, BASE = 3, SPEEDS = [1.5, 2, 3, 4, 6], STOPS = [0, 5, 10, 15, 20], CAP = 6;
+const COLS = ["#343A40", "#1971C2", "#237A35", "#7048E8", "#C2255C", "#0B7285"];
+const total = (v, s) => D / v + s;
+const at = (v, s, t) => { const h = MID / v; return t <= h ? {d: v * t, v} : t < h + s ? {d: MID, v: 0} : t < total(v, s) ? {d: MID + v * (t - h - s), v} : {d: D, v: 0}; };
+const QS = [["stop", "How does a stop in the middle change the average speed?"], ["match", "Can two trips have the same average speed but different graphs?"], ["speed", "If I go twice as fast, how does the time change for the same distance?"], ["own", "My own question"]];
+const GS = {
+  stop: ["With a longer stop, the average speed will be:", [["low", "Lower"], ["same", "The same"], ["high", "Higher"]]],
+  match: ["Can their averages match if their graphs look different?", [["yes", "Yes"], ["no", "No"]]],
+  speed: ["If the speed is twice as fast, the time will be:", [["half", "Half as long"], ["same", "The same"], ["twice", "Twice as long"]]]};
+const THINK = {stop: "Why does a stop change the average speed but not the moving speed? (Key Facts 1, 2 and 5)", match: "How can two trips look so different and still have the same average speed? (Key Facts 1 and 5)", speed: "Why does doubling the speed cut the time in half? (Key Fact 3)"};
+const WANT = {stop: ["stop"], speed: ["speed"], match: ["speed", "stop"]};
+const ITEMS = [["speed", "Moving speed"], ["stop", "Length of the stop"], ["dist", "Distance"]];
+const fresh = () => ({step: 1, max: 1, key: null, q: null, own: "", about: null, fair: {}, guess: null, v: null, rows: [], n: 0, say: "", trip: null, t: 0, run: false, last: 0, sv: 0, note: ""});
+let st = fresh();
+window.T5 = {get st(){ return st; }, total, at, SPEEDS, STOPS};
+const B = $("b5"), M = $("m5"), el = (t, a, x) => { const e = document.createElement(t); Object.assign(e, a || {}); if (x !== undefined) e.textContent = x; return e; };
+const say = (x) => { M.textContent = x || ""; };
+const kind = () => st.q === "own" ? st.about : st.q;
+const key = () => st.q + "/" + kind();
+const qText = () => st.q === "own" ? st.own.trim() : (QS.find(q => q[0] === st.q) || ["", ""])[1];
+const gText = () => (GS[kind()][1].find(g => g[0] === st.guess) || ["", ""])[1];
+const btn = (x, fn, cls) => { const b = el("button", {type: "button", className: "act" + (cls ? " " + cls : "")}, x); b.onclick = fn; return b; };
+function pick(box, items, cur, fn, cls){ const d = el("div", {className: cls || "pick"}); items.forEach(([v, x]) => { const b = el("button", {type: "button", disabled: st.run}, x); b.dataset.v = v; b.setAttribute("aria-pressed", v === cur); b.onclick = () => { d.querySelectorAll("button").forEach(y => y.setAttribute("aria-pressed", y === b)); fn(v); }; d.append(b); }); box.append(d); return d; }
+function go(n){ st.step = n; st.max = Math.max(st.max, n); render(); const h = B.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); } }
+const lock = (n) => { if (st.max > n) st.max = n; nav(); };
+const twice = () => st.rows.some(a => st.rows.some(b => b.v === 2 * a.v));
+const ready = () => st.rows.length >= 3 && (kind() === "stop" ? st.rows.some(r => !r.s) : kind() === "speed" ? twice() : true);
+const pair = () => { for (const a of st.rows) for (const b of st.rows) if (a.n < b.n && a.t === b.t) return [a, b]; return null; };
+
+function nav(){ const n = $("n5"); n.innerHTML = "";
+  ["Pick a question", "Make it a fair test", "Predict", "Run your trips", "Say what you found"].forEach((x, i) => { const k = i + 1, li = el("li"), b = el("button", {type: "button", title: x}, String(k));
+    b.setAttribute("aria-label", "Step " + k + ": " + x); if (k === st.step) b.setAttribute("aria-current", "step"); else if (k <= st.max) b.className = "done";
+    b.disabled = st.run || k > st.max; b.onclick = () => go(k); li.append(b); n.append(li); });
+  $("g5").classList.toggle("early", st.step < 4);
+  const th = st.step >= 4 && ready() ? THINK[kind()] : ""; $("th5").style.visibility = th ? "" : "hidden"; if (th) $("tx5").textContent = th; }
+const head = (x) => B.append(el("h2", {}, st.step + ". " + x));
+
+const VIEW = {
+  1(){ head("Pick a question"); const more = el("div"), next = btn("Next", () => { if (key() !== st.key) { Object.assign(st, {key: key(), fair: {}, guess: null, v: null, rows: [], n: 0, say: "", note: "", trip: null, t: 0, max: 1}); table(); } go(2); });
+    const ok = () => { const typed = st.own.trim().length > 4; next.hidden = st.q === "own" && st.about === "other"; next.disabled = !(st.q && (st.q !== "own" || (typed && GS[st.about])));
+      if (next.disabled || key() !== st.key) lock(1);
+      say(!st.q ? "Pick a question first." : st.q !== "own" ? (st.rows.length && key() !== st.key ? "Next starts a new test and clears your table." : "") : st.about === "other" ? "Good question! This model can only test speed and stops. Save yours for your notes, and try one above." : !typed ? (st.own.trim() ? "Add a few more words to your question." : "Type your question.") : !st.about ? "Now tap what it asks about." : ""); };
+    const own = () => { more.innerHTML = ""; if (st.q !== "own") return;
+      const i = el("input", {type: "text", id: "own5", placeholder: "Type your question here", maxLength: 110, value: st.own, autocomplete: "off"}); i.setAttribute("aria-label", "Type your question"); i.oninput = () => { st.own = i.value; ok(); }; more.append(i, el("label", {}, "What does it ask about?"));
+      pick(more, [["stop", "A stop"], ["speed", "Speed"], ["other", "Something else"]], st.about, v => { st.about = v; ok(); }, "chips"); };
+    pick(B, QS, st.q, v => { st.q = v; own(); ok(); }); B.append(more, next); own(); ok(); },
+  2(){ head("Make it a fair test"); const k = kind(), next = btn("Next", () => go(3)), g = el("div", {className: "two"});
+    B.append(el("p", {}, k === "match" ? "This one is a puzzle. Change two things on purpose: the speed and the stop." : "What will you change? What will you keep the same?"), el("p", {}, "Moving speed means how fast you go while you are moving."));
+    const ok = () => { const c = ITEMS.map(t => t[0]).filter(x => st.fair[x] === "c"), all = ITEMS.every(t => st.fair[t[0]]), want = WANT[k]; next.disabled = true;
+      const right = all && c.length === want.length && want.every(x => c.includes(x));
+      if (right) { next.disabled = false; say(k === "match" ? "Good plan. The distance stays the same, so any difference comes from the speed and the stop." : "That's a fair test. Only one thing changes, so you will know what caused the difference."); }
+      else if (c.includes("dist")) say("The track is always 60 meters, so keep the distance the same.");
+      else if (k !== "match" && c.length > 1) say("If two things change, how will you know which one did it? Change just one.");
+      else if (k !== "match" && c.length === 1 && c[0] !== want[0]) say(k === "stop" ? "Your question is about a stop. Change the stop, and keep the speed the same." : "Your question is about speed. Change the speed, and keep the stop the same.");
+      else if (all) say(k === "match" ? "Change both the speed and the stop for this puzzle." : "If nothing changes, there is nothing to compare. Change one thing.");
+      else say(c.length ? "Good. Now choose for the others." : "Choose Change or Keep the same for each one.");
+      if (next.disabled) lock(2); };
+    ITEMS.forEach(([id, x]) => { g.append(el("span", {}, x)); const bs = [["c", "Change"], ["k", "Keep the same"]].map(([v, y]) => { const b = el("button", {type: "button"}, y); b.dataset.k = id; b.dataset.v = v; b.setAttribute("aria-label", x + ": " + y); b.setAttribute("aria-pressed", st.fair[id] === v); return b; });
+      bs.forEach(b => { b.onclick = () => { st.fair[id] = b.dataset.v; bs.forEach(y => y.setAttribute("aria-pressed", y === b)); ok(); }; }); g.append(...bs); });
+    B.append(g, next); ok(); },
+  3(){ head("Predict"); const G = GS[kind()]; B.append(el("p", {}, "My question: " + qText()), el("p", {}, (st.q === "own" ? "This model will test: " : "") + G[0])); pick(B, G[1], st.guess, v => { st.guess = v; go(4); }); say("Your guess opens the trips. A wrong guess is fine."); },
+  4(){ head("Run your trips"); const k = kind();
+    B.append(el("p", {}, "My question: " + qText()), el("p", {}, "My guess: " + gText()));
+    const cur = st.run && st.trip;
+    if (k !== "stop") { B.append(el("label", {}, k === "match" ? "Pick a moving speed" : "Tap a moving speed to go")); pick(B, SPEEDS.map(v => [v, sp(v)]), cur ? cur.v : k === "match" ? st.v : null, v => { if (k === "speed") start(v, 0); else { st.v = v; say("Now tap a stop to go."); } }, "chips"); }
+    if (k !== "speed") { B.append(el("label", {}, "Tap a stop to go" + (k === "stop" ? ". Moving speed stays 3 m/s." : ""))); pick(B, STOPS.map(s => [s, s ? s + " s" : "No stop"]), cur ? cur.s : null, s => { if (k === "stop") start(BASE, s); else if (st.v) start(st.v, s); else { render(); say("Pick a moving speed first."); } }, "chips"); }
+    if (st.run) return;
+    if (ready()) B.append(btn("Say what you found", () => go(5)));
+    say([st.note, left()].filter(Boolean).join(" ")); },
+  5(){ head("Say what you found"); const k = kind(); B.append(el("p", {}, "My question: " + qText()), el("p", {}, "My guess: " + gText() + ". Did your results match it?"));
+    B.append(el("label", {htmlFor: "say5"}, "My results show ___ because ___.")); const t = el("textarea", {id: "say5", maxLength: 400, value: st.say, placeholder: "My results show"}); t.oninput = () => { st.say = t.value; }; B.append(t);
+    say((k === "stop" ? "Use two total times from your table." : k === "speed" ? "Compare two trips where one speed is double the other." : "Compare the total times and the shapes of two lines.") + " Then copy your sentence into your notes. It isn't saved here.");
+    const row = el("div", {className: "row"}); row.append(btn("Run another trip", () => { st.note = ""; go(4); }, "ghost"), btn("Start a new test", () => { st = fresh(); table(); render(); }, "ghost")); B.append(row); }
+};
+function left(){ const n = 3 - st.rows.length, k = kind(); if (n === 3) return "Run at least 3 different trips.";
+  if (n > 0) return "Run at least " + n + " more different " + (n === 1 ? "trip." : "trips.");
+  if (!ready()) return k === "stop" ? "Now run one with no stop, so you can compare." : "Now run a trip that is twice as fast as one you have.";
+  if (k === "match" && !pair()) return "No match yet. Hint: try to match the total times. Or say what you found.";
+  return ""; }
+function render(){ B.innerHTML = ""; say(""); nav(); VIEW[st.step](); }
+const f1 = (x) => fmt(x, 1), sp = (v) => v + " m/s", sec = (t) => t + " s";
+function table(){ const t = $("tb5"); t.innerHTML = ""; if (!st.rows.length) { const tr = el("tr"); tr.append(el("td", {colSpan: 6}, "No trips yet.")); t.append(tr); }
+  st.rows.forEach(r => { const tr = el("tr", {className: st.trip === r ? "new" : ""}), a = el("td"), i = el("i", {}, String(r.n)); i.style.background = r.c; a.append(i); tr.append(a); [sp(r.v), r.s ? sec(r.s) : "none", D + " m", sec(r.t), f1(D / r.t) + " m/s"].forEach(x => tr.append(el("td", {}, x))); t.append(tr); }); }
+function start(v, s){ const old = st.rows.find(r => r.v === v && r.s === s); st.trip = old || {v, s, t: total(v, s), c: null}; if (!old) st.trip.c = COLS.find(c => !st.rows.some(r => r.c === c)) || (st.rows.length >= CAP ? st.rows[0].c : COLS[0]);
+  st.again = !!old; st.t = 0; st.sv = 0; st.last = 0; st.run = true; st.note = ""; $("skip5").hidden = false; render(); table(); $("skip5").focus({preventScroll: true}); if (innerWidth <= 1000) $("r5").scrollIntoView({block: "start"}); }
+function finish(){ const r = st.trip; st.run = false; st.t = r.t; $("skip5").hidden = true; let extra = "";
+  if (!st.again) { if (st.rows.length >= CAP) { st.rows.shift(); extra = " The table holds 6 trips, so the oldest one is gone."; } r.n = ++st.n; st.rows.push(r); }
+  if (ready()) st.max = 5;
+  const m = kind() === "match" && st.rows.find(x => x !== r && x.t === r.t);
+  st.note = "Trip " + r.n + ": 60 m ÷ " + r.t + " s = " + (Number.isInteger(D / r.t * 10) ? "" : "about ") + f1(D / r.t) + " m/s." + (st.again ? " You ran this one before." : "") + (m ? " It matches Trip " + m.n + "! Compare their lines." : "") + extra;
+  table(); render(); const h = B.querySelector("h2"); h.tabIndex = -1; h.focus({preventScroll: true}); }
+$("skip5").onclick = () => { if (st.run) finish(); };
+
+const c5 = $("c5"), x5 = hiDPI(c5), xg = hiDPI($("gr5"));
+function flat(d){ const ph = FS > 1; x5.setTransform(DPR, 0, 0, DPR, 0, 0); x5.fillStyle = "#fff"; x5.fillRect(0, 0, 740, 111); const hx = 50, hw = 640; x5.fillStyle = "#D9BE95"; x5.fillRect(hx - 12, 10, hw + 24, 66);
+  for (let m = 0; m <= D; m += ph ? 30 : 10) { const X = hx + m / D * hw; x5.fillStyle = "#8A7F6E"; x5.fillRect(X - 1, 68, 2, 8); tag(x5, m + " m", X, ph ? 104 : 96, COL.soft, ph ? 19 : 12, "center", "600"); } drawObj(x5, "walk", hx + d / D * hw, 60, COL.accent); }
+// lines: every trip is 3 px wide. Where trips share a stretch, their colors take turns as dashes.
+function shared(list, map){ const cuts = [...new Set(list.flatMap(q => [q.a, q.b]))].sort((x, y) => x - y);
+  for (let i = 0; i + 1 < cuts.length; i++) { const a = cuts[i], b = cuts[i + 1], on = list.filter(q => q.a <= a && q.b >= b); on.forEach((q, k) => { const p0 = map(a), p1 = map(b); xg.strokeStyle = q.c; xg.setLineDash(on.length > 1 ? [7, 7 * (on.length - 1)] : []); xg.lineDashOffset = -7 * k; xg.beginPath(); xg.moveTo(...p0); xg.lineTo(...p1); xg.stroke(); }); } xg.setLineDash([]); }
+function graph(){ const ph = FS > 1, puzzle = !!st.key && st.key.endsWith("match"), R = ph ? 10 : 8, gx = 46, gw = ph ? 326 : 286, gy = puzzle ? 8 * R + 4 : 2 * R + 10, gh = (ph ? 170 : 194) - gy, T = 60, P = (t, d) => [gx + t / T * gw, gy + gh - d / D * gh];
+  xg.setTransform(DPR, 0, 0, DPR, 0, 0); xg.fillStyle = "#fff"; xg.fillRect(0, 0, 390, 216); xg.strokeStyle = COL.grid; xg.lineWidth = 1;
+  for (let s = 0; s <= T; s += 10) { const X = P(s, 0)[0]; xg.beginPath(); xg.moveTo(X, gy); xg.lineTo(X, gy + gh); xg.stroke(); tag(xg, s + "", X, gy + gh + 16, COL.soft, 12, "center", "600"); }
+  for (let m = 0; m <= D; m += ph ? 30 : 10) { const Y = P(0, m)[1]; xg.beginPath(); xg.moveTo(gx, Y); xg.lineTo(gx + gw, Y); xg.stroke(); tag(xg, m + "", gx - 6, Y + 4, COL.soft, 12, "right", "600"); }
+  xg.strokeStyle = COL.ink; xg.lineWidth = 2; xg.beginPath(); xg.moveTo(gx, gy); xg.lineTo(gx, gy + gh); xg.lineTo(gx + gw, gy + gh); xg.stroke();
+  tag(xg, "time (s)", ph ? gx + gw : 387, gy + gh + (ph ? 38 : 16), COL.ink, 12, "right"); xg.save(); xg.translate(13, ph ? 100 : gy + gh / 2); xg.rotate(-Math.PI / 2); tag(xg, "distance from start (m)", 0, 0, COL.ink, ph ? 10 : 12); xg.restore();
+  const L = st.rows.filter(r => !(st.run && r === st.trip)).map(r => [r, r.t]); if (st.run) L.push([st.trip, st.t]); xg.lineWidth = 3; xg.lineCap = "butt";
+  SPEEDS.forEach(v => shared(L.filter(q => q[0].v === v && q[1] > 0).map(([r, t]) => ({c: r.c, a: 0, b: Math.min(t, MID / v)})), t => P(t, v * t)));
+  shared(L.filter(([r, t]) => r.s && t > MID / r.v).map(([r, t]) => ({c: r.c, a: MID / r.v, b: Math.min(t, MID / r.v + r.s)})), t => P(t, MID));
+  L.forEach(([r, t]) => { const h = MID / r.v + r.s; if (t > h) { xg.strokeStyle = r.c; xg.beginPath(); xg.moveTo(...P(h, MID)); xg.lineTo(...P(t, at(r.v, r.s, t).d)); xg.stroke(); } });
+  if (st.run) { const [X, Y] = P(st.t, at(st.trip.v, st.trip.s, st.t).d); xg.fillStyle = st.trip.c; xg.beginPath(); xg.arc(X, Y, 6, 0, 7); xg.fill(); xg.strokeStyle = "#fff"; xg.lineWidth = 2; xg.stroke(); }
+  // trips that finish at the same time stack straight up over that time
+  const seen = {}; L.forEach(([r]) => { if (!r.n || (st.run && r === st.trip)) return; const k = seen[r.t] = (seen[r.t] || 0) + 1, X = P(r.t, D)[0], Y = gy - R - 2 - (k - 1) * 2 * R; xg.fillStyle = r.c; xg.beginPath(); xg.arc(X, Y, R, 0, 7); xg.fill(); xg.fillStyle = "#fff"; xg.font = "bold " + (ph ? 15 : 12) + "px " + F; xg.textAlign = "center"; xg.fillText(r.n, X, Y + (ph ? 5 : 4)); }); }
+let sig = "";
+function draw(now){ requestAnimationFrame(draw); if (active !== "t5") { st.last = 0; return; }
+  if (PVA3D.make5) { const f = PVA3D.make5; delete PVA3D.make5; try { f(); } catch (e) { console.error(e); } }
+  const dt = st.last ? Math.min(.05, (now - st.last) / 1000) : 0; st.last = now;
+  if (st.run) { st.t += dt; if (st.t >= st.trip.t) finish(); }
+  const r = st.trip, q = r ? at(r.v, r.s, st.t) : {d: 0, v: 0}, done = r && !st.run, v = st.run ? q.v : 0; st.sv += (v - st.sv) * Math.min(1, dt * (v < st.sv ? 5 : 12));
+  const word = !r ? "ready" : done ? "finished" : !v ? "stopped" : v > 5 ? "sprinting" : v > 2 ? "running" : "walking";
+  if (PVA3D.t5) PVA3D.t5({d: q.d, v: st.sv, word}); else flat(q.d);
+  setText("k5", !r ? "Your trips will run here." : "Time: " + f1(Math.min(st.t, r.t)) + " s · Distance: " + fmt(q.d, 0) + " m" + (done ? " · Done" : v ? " · Speed: " + sp(v) : " · Stopped, but time still counts"));
+  const s = [st.run ? st.t : 0, st.n, st.rows.length, st.step, FS].join(); if (s !== sig) { sig = s; graph(); } }
+table(); render(); requestAnimationFrame(draw);
+})();
+</script>
 <script type="module" src="l2-3d.js?v=7"></script>
-<script type="module" src="l2-move-3d.js?v=6"></script>
+<script type="module" src="l2-move-3d.js?v=7"></script>
 </body>
 </html>

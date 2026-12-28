@@ -28,18 +28,18 @@ function setup2(){
 }
 
 // ---------- Tab 3: a person on a running track, with a sign every 10 meters ----------
-function setup3(){
-  const view = makeView($("c3"), PHONE ? .56 : .37, "A person on a running track who walks, stops and runs, with a sign every 10 meters");
+function setup3(id = "c3", key = "t3", wide = .37){   // Tab 5 uses the same track and person in a wider picture
+  const view = makeView($(id), PHONE ? .56 : wide, "A person on a running track who walks, stops and runs, with a sign every 10 meters");
   const scene = new THREE.Scene(), light = daylight(view, scene, {near: 40, far: 170, size: 11}); ground(700, 500, tex.grass(75, 54), 30, -.05, -100, scene); const R = rng(29);
   strip(-25, 95, -3.8, 1.35, 0, std("#B9573F", .95), scene); [-3.72, -2.5, -1.25, 0, 1.27].forEach(z => strip(-25, 95, z - .025 + (z ? 0 : .62), z + .025 + (z ? 0 : .62), .006, M.white, scene));
   const F = new THREE.Group(); for (let m = 0; m <= 60; m += 10) { strip(m - .04, m + .04, -3.72, 1.25, .007, M.white, scene); mesh(rbox(.07, 2.25, .07, .02), M.dark, m, 1.1, -4.15, F); mesh(rbox(1.3, .68, .05, .02), M.dark, m, 2.55, -4.12, F); const p = mesh(new THREE.PlaneGeometry(1.22, .6), new THREE.MeshBasicMaterial({map: textTex(m + " m", 256, 126, "#FFFFFF", "#14213D", "900 92px Arial, sans-serif")}), m, 2.55, -4.09, scene); p.castShadow = false; }
   for (let x = -24; x < 95; x += 3) mesh(cyl(.03, 1.5, 8), M.steel, x, .75, -7, F); [.1, .8, 1.5].forEach(y => mesh(cyl(.02, 119, 6), M.steel, 35.5, y, -7, F).rotation.z = Math.PI / 2); const crowdless = std("#A9B0B6", .85); [12, 44].forEach(X => { for (let r = 0; r < 4; r++) mesh(box(13, .1, .5), crowdless, X, .5 + r * .42, -9 - r * .75, F); for (let k = -3; k <= 3; k++) rod([X + k * 2, .05, -8.8], [X + k * 2, 1.75, -11.4], .035, M.dark, F); }); bake(F); scene.add(F);
   const t = []; for (let x = -34; x < 110; x += 5) t.push([x + R() * 3, -15 - R() * 16, .9 + R() * .7]); trees(t, scene);
   const w = walker(); scene.add(w.g); const cam = new THREE.PerspectiveCamera(30, 2.6, .1, 500); view.onResize = () => { cam.aspect = view.W / view.H; }; view.resize();
-  const tT = makeLabel(view, "big"), tW = makeLabel(view, "big"); tW.el.style.color = "#B8460A"; let ph = 0, last = 0, sv = 0;
-  PVA3D.t3 = ({d, v, word}) => { if (!view.W) return; sv = word === "finished" ? sv * .86 : v; /* comes to a stand at the end */ if (d < last) ph = 0; else ph += (d - last) / strideOf(v); last = d;   // each stride covers its real length, so feet don't slide
-    w.g.position.set(d, .01, 0); w.set(ph, sv); cam.position.set(d + .5, 1.25, PHONE ? 6 : 5.4); cam.lookAt(d + .5, .98, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); light.follow(d, -1); view.renderer.render(scene, cam);
-    const cy = PHONE ? view.H - 16 : 18; tT.set("Distance: " + d.toFixed(0) + " m", 0, cy); tW.set(word || (v < .15 ? "stopped" : runOf(v) > .5 ? "running" : "walking"), view.W, cy); };
+  const tT = makeLabel(view, "big"), tW = makeLabel(view, "big"); tW.el.style.color = "#B8460A"; let ph = 0, last = 0, sv = 0; const off = key === "t5" && !PHONE ? 2 : .5;   // Tab 5: he stands clear of the signs
+  PVA3D[key] = ({d, v, word}) => { if (!view.W) return; sv = word === "finished" && key === "t3" ? sv * .86 : v; /* comes to a stand at the end */ if (d < last) ph = 0; else ph += (d - last) / strideOf(v); last = d;   // each stride covers its real length, so feet don't slide
+    w.g.position.set(d, .01, 0); w.set(ph, sv); cam.position.set(d + off, 1.25, PHONE ? 6 : 5.4); cam.lookAt(d + off, .98, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); light.follow(d, -1); view.renderer.render(scene, cam);
+    const cy = PHONE || key === "t5" ? view.H - 16 : 18; tT.set("Distance: " + d.toFixed(0) + " m", 0, cy); tW.set(word || (v < .15 ? "stopped" : runOf(v) > .5 ? "running" : "walking"), view.W, cy); };
 }
 
 // ---------- Tab 4: the mountain biker whose ride made the graph ----------
@@ -50,4 +50,5 @@ function setup4(){
   let dn = 1; PVA3D.t4 = ({x, down, start, part, info}) => { if (!view.W) return; dn = start ? 1 : dn + (down - dn) * .18; b.g.position.set(x, 0, 0); b.set(x, x / 4.4, dn); cam.position.set(x + .55, 1.3, PHONE ? 5.4 : 4.9); cam.lookAt(x + .55, .93, 0); cam.updateMatrixWorld(); light.follow(x, -1); view.renderer.render(scene, cam); part ? tP.set(part, 0, 18) : tP.hide(); info ? tT.set(info, view.W, 18) : tT.hide(); };
 }
 
+if (webglOK() && $("c5")) PVA3D.make5 = () => setup3("c5", "t5", .15);   // made the first time Tab 5 is opened
 if (webglOK()) [["t4", setup4], ["t2", setup2], ["t3", setup3]].forEach(([k, f]) => { try { f(); } catch (e) { console.error(e); delete PVA3D[k]; } });
