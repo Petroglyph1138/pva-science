@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxies and the Universe (rough 2D preview)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--page:#F5F7FA;--card:#FFFFFF;--ink:#1C2733;--soft:#52616F;--line:#DDE4EB;--accent:#C2410C;--orange:#E8590C;--accent-soft:#FFF1E8;--blue:#1C7ED6;--space:#0B1B2B}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body,button{font-family:"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:var(--page);color:var(--ink);font-size:16px;line-height:1.4}
+.inner{max-width:1280px;margin:0 auto}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.eyebrow i{font-style:normal;background:#FFE8A3;color:#5C4300;border-radius:6px;padding:1px 7px;margin-left:4px;display:inline-block;letter-spacing:0;text-transform:none}
+h1{margin:0;font-size:24px;line-height:1.15}
+.sub{color:var(--soft);font-size:15px;margin:0 0 2px}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:2px}
+[role=tab]{background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:8px 8px;min-height:40px;font-size:13.5px;font-weight:600;line-height:1.1;cursor:pointer}
+[role=tab] .n{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--line);font-size:12px;margin-right:5px}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--orange)}
+[role=tab][aria-selected=true] .n{background:var(--accent);color:#fff}
+main{padding:10px 16px 8px}
+[role=tabpanel][hidden]{display:none}
+.wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+canvas{display:block;width:100%;height:clamp(380px,calc(100vh - 178px),640px);border-radius:10px;background:var(--space)}
+h2{margin:0 0 2px;font-size:18px}
+.do{margin:0 0 5px;font-size:15px;color:var(--soft)}
+label,.lab{display:block;font-weight:650;font-size:14px;margin:5px 0 2px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--orange)}
+.seg,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.seg button{border:1px solid #B9C4CF;background:#fff;color:var(--ink);border-radius:999px;min-height:36px;padding:5px 13px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:#8A2C06}
+.act{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:10px;min-height:38px;padding:6px 15px;font-size:15px;font-weight:600;cursor:pointer}
+.act.two{background:#fff;color:var(--ink);border-color:#B9C4CF}
+button[aria-disabled=true]{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+.readout{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.readout span{background:var(--accent-soft);color:#9A3208;border-radius:9px;padding:4px 10px;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.readout b{font-weight:500;color:#6B3A1E}
+.status{margin:5px 0;min-height:2.8em;font-size:15.5px}
+.think{border:1px solid #BBD7F0;border-left:4px solid var(--blue);background:#F4F9FF;border-radius:10px;padding:6px 11px;font-size:15px;margin:6px 0 0}
+.think b{color:#1467B3}
+.note{color:var(--soft);font-size:13px;line-height:1.35;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:5px 0}
+td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+th{background:var(--page);font-size:14px;width:36%}
+.objs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.objs button{border:1px solid #B9C4CF;background:#fff;border-radius:10px;min-height:42px;padding:4px 6px;font-size:14px;font-weight:600;line-height:1.15;color:var(--ink);cursor:pointer}
+.objs button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#now{display:none}
+@media (max-width:820px){
+ .wrap{grid-template-columns:minmax(0,1fr)} canvas{height:340px}
+ header{padding-top:5px} .sub{display:none}
+ .wrap>.panel+.panel{display:flex;flex-direction:column} .panel>h2{order:-5} .panel>.do{order:-4} .panel>.readout{order:-3} .panel>table{order:-3;margin-top:0} .panel>.status{order:-2;min-height:0}
+ .seg,.row{align-self:stretch}
+ [role=tablist]{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:4px 0 8px}
+ [role=tab]{border:1px solid var(--line);border-radius:10px;padding:4px;min-height:44px}
+ [role=tab][aria-selected=true]{background:var(--accent-soft);border-color:var(--accent)}
+}
+@media (pointer:coarse),(max-width:820px){.seg button,.act,.objs button,[role=tab]{min-height:44px} input[type=range]{height:44px}}
+@media (max-width:560px){
+ [role=tab] .n{margin:0;width:26px;height:26px;font-size:14px}
+ [role=tab] .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #now{display:block;font-weight:650;font-size:14.5px;padding:0 0 7px}
+}
+
+.seg button:disabled{opacity:.5}.seg button[aria-pressed=true]:disabled{opacity:1}
+.big{font-variant-numeric:tabular-nums}
+.trips td,.trips th{padding:3px 7px;font-size:14px;width:auto}.trips td{font-variant-numeric:tabular-nums}
+.readout .good{background:#E3F6E8;color:#1B6B34}.readout .bad{background:#E9EDF1;color:#3C4A57}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:-3px}
+#b7 select{font:600 14px inherit;font-family:inherit;min-height:34px;border:1px solid #8593A1;border-radius:8px;padding:3px 6px;background:#fff;color:var(--ink)}
+@media (min-width:821px) and (max-height:649px){#p7 .panel:has(textarea) .note{display:none}.slides{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+.duo{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:14px;font-weight:600}
+.pic{position:relative;height:clamp(250px,calc(100vh - 318px),500px);background:#05080D;border-radius:10px;overflow:hidden}
+.pic img{display:block;width:100%;height:100%;object-fit:contain}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic .cr{position:absolute;left:8px;bottom:6px;color:#DCE6EF;background:rgba(5,8,13,.75);font-size:12px;padding:1px 6px;border-radius:5px}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.bins div{border:1px solid var(--line);border-radius:10px;padding:4px 6px;min-height:84px;font-size:14px;font-weight:650;background:var(--page)}
+.bins span{display:flex;gap:5px;margin-top:3px}.bins img{width:72px;height:54px;border-radius:6px;object-fit:cover}
+#c7{height:clamp(190px,calc(100vh - 420px),380px)}
+#b7 .pick{display:grid;gap:6px}#b7 .pick button{border-radius:10px;text-align:left}
+.steps{display:flex;gap:6px;margin:0 0 6px;padding:0;list-style:none}
+.steps button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#E4EAEE;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;padding:0}
+.steps button:disabled{background:var(--page);color:var(--soft);cursor:default;opacity:1}
+.steps button[aria-current=step]{background:var(--accent);color:#fff}
+#b7 input,#b7 textarea{width:100%;font:500 15px/1.4 inherit;font-family:inherit;padding:7px 10px;border:1px solid #8593A1;border-radius:8px;color:var(--ink)}
+#b7 textarea{height:60px;resize:none}#p7 .status{min-height:1.4em}
+.sw::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid #1C2733}
+.early #c7{height:clamp(380px,calc(100vh - 178px),640px)}
+@media (max-width:820px){.panel>.seg,.panel>.row,.panel>.lab,.panel>label,.panel>input,.panel>.ends,.panel>.slides{order:-4}#p2 .trips{order:0}.panel>.think,.panel>.note{order:1}#c3{height:250px}#p3 .wrap>.panel:first-child{position:sticky;top:0;z-index:2;padding:6px}.early #c7{height:210px}.pic .cr{position:static;display:block;background:none;color:#DCE6EF}.pic{aspect-ratio:auto!important}.pic img{height:auto;aspect-ratio:4/3}.pic svg{height:auto;aspect-ratio:4/3;bottom:auto}.pic{height:auto;aspect-ratio:4/3}#c7{height:210px}.bins img{width:44px;height:36px}.steps button{width:44px;height:44px}#p7 .panel{display:block!important}#p5 .bins div{min-height:70px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="inner">
+ <div class="eyebrow">Grade 6 Science · Chapter 20 · Lesson 6 <i>Rough 2D preview</i></div>
+ <h1>Galaxies and the Universe</h1>
+ <p class="sub">Find out what our galaxy is, where we live in it, and what else is out there.</p>
+ <div role="tablist" aria-label="Lesson tabs">
+  <button role="tab" id="tab1" aria-controls="p1" aria-selected="true"><span class="n">1</span><span class="t">The streak in the sky</span></button>
+  <button role="tab" id="tab2" aria-controls="p2" aria-selected="false" tabindex=-1><span class="n">2</span><span class="t">Measuring with light</span></button>
+  <button role="tab" id="tab3" aria-controls="p3" aria-selected="false" tabindex=-1><span class="n">3</span><span class="t">Where are we?</span></button>
+  <button role="tab" id="tab4" aria-controls="p4" aria-selected="false" tabindex=-1><span class="n">4</span><span class="t">The black hole we can't see</span></button>
+  <button role="tab" id="tab5" aria-controls="p5" aria-selected="false" tabindex=-1><span class="n">5</span><span class="t">Three kinds of galaxies</span></button>
+  <button role="tab" id="tab6" aria-controls="p6" aria-selected="false" tabindex=-1><span class="n">6</span><span class="t">One of a huge number</span></button>
+  <button role="tab" id="tab7" aria-controls="p7" aria-selected="false" tabindex=-1><span class="n">7</span><span class="t">Design your own test</span></button>
+ </div>
+ <div id="now" aria-hidden="true"></div>
+</div></header>
+<main><div class="inner">
+
+<section role="tabpanel" id="p1" aria-labelledby="tab1"><div class="wrap">
+ <div class="panel"><canvas id="c1" role="img" aria-label="Top: our galaxy from the side, with a line showing which way Noor looks. Bottom: the sky Noor sees from her campsite."></canvas></div>
+ <div class="panel">
+  <h2>The streak in the sky</h2>
+  <p class="do">Noor is camping far from town. We live inside a flat galaxy, the Milky Way. Pick where Noor looks.</p>
+  <div class="seg" id="look1" role="group" aria-label="Where Noor looks"><button data-v="in" aria-pressed="false">Along the disk</button><button data-v="out" aria-pressed="false">Out of the disk</button></div>
+  <div class="row"><button class="act" id="tel1">Use the telescope</button></div>
+  <div class="readout"><span id="r1"></span></div>
+  <p class="status" id="s1" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> Why does our own galaxy look like a band across the sky?</p>
+  <p class="note">Model, not to scale. The disk is drawn thicker than it really is, and each dot stands for millions of stars. A galaxy is a huge group of stars, gas and dust, all held together by gravity.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p2" aria-labelledby="tab2" hidden><div class="wrap">
+ <div class="panel"><canvas id="c2" role="img" aria-label="A flash of light makes the trip you picked, with a ruler under it."></canvas></div>
+ <div class="panel">
+  <h2>Measuring with light</h2>
+  <p class="do">Light is the fastest thing there is. Pick a trip and watch light go.</p>
+  <div class="seg" id="trip2" role="group" aria-label="Trips for light"><button data-v="0" aria-pressed="false">Once around Earth</button><button data-v="1" aria-pressed="false">Sun to Earth</button><button data-v="2" aria-pressed="false">One light-year</button><button data-v="3" aria-pressed="false">Across the Milky Way</button></div>
+  <table class="trips"><thead><tr><th scope="col">Trip</th><th scope="col">Miles</th><th scope="col">Time for light</th></tr></thead><tbody id="tb2"></tbody></table>
+  <p class="status" id="s2" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> The word light-year has "year" in it. What does it measure, and why not just use miles?</p>
+  <p class="note">Every trip is sped up or slowed down to last a few seconds. Each picture has its own scale. The Sun and Earth are drawn much too big. Numbers are rounded.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p3" aria-labelledby="tab3" hidden><div class="wrap">
+ <div class="panel"><canvas id="c3" role="img" aria-label="Our galaxy from above. Tap it to guess where the Sun is."></canvas></div>
+ <div class="panel">
+  <h2>Where are we?</h2>
+  <p class="do">Our Sun is one star in this galaxy. Tap the picture, or a button, to guess where.</p>
+  <div class="seg" id="guess3" role="group" aria-label="Guess where the Sun is"><button data-v="c" aria-pressed="false">At the center</button><button data-v="h" aria-pressed="false">Halfway out</button><button data-v="e" aria-pressed="false">At the edge</button></div>
+  <div class="row"><button class="act" id="go3" disabled>Go once around</button></div>
+  <div class="slides"><div><label for="time3">Time</label><input type="range" id="time3" min="0" max="230" step="1" value="230" disabled><div class="ends"><span>230 million years ago</span><span>Today</span></div>
+  </div><div><label for="tip3">Tip the galaxy</label><input type="range" id="tip3" min="0" max="90" step="1" value="0"><div class="ends"><span>From above</span><span>From the side</span></div></div></div>
+  <div class="readout"><span id="r3"></span></div>
+  <p class="status" id="s3" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> A map puts the Sun in the very center. How would you fix it?</p>
+  <p class="note">Model. Nobody has a photo of the Milky Way from outside, because we live inside it. Here all the stars turn together. Real stars don't all take the same time. The Sun is drawn much too big.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p4" aria-labelledby="tab4" hidden><div class="wrap">
+ <div class="panel"><canvas id="c4" role="img" aria-label="A star moves near an empty-looking spot. Blue rings show the path of the real star, one ring for each year."></canvas></div>
+ <div class="panel">
+  <h2>The black hole we can't see</h2>
+  <p class="do">The blue rings show the path of a real star, year by year. It circles a spot that looks empty. What could be hiding there? Test each idea.</p>
+  <div class="seg" id="hide4" role="group" aria-label="What is hiding there"><button data-v="0" aria-pressed="false">Nothing</button><button data-v="1" aria-pressed="false">One Sun</button><button data-v="2" aria-pressed="false">1 million Suns</button><button data-v="4" aria-pressed="false">4 million Suns</button></div>
+  <div class="row"><button class="act two" id="earth4">Where is Earth?</button></div>
+  <div class="readout"><span id="r4"></span></div>
+  <p class="status" id="s4" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> No light comes out of a black hole. So how did astronomers find this one?</p>
+  <p class="note">Astronomers measured this star, S2, for years. Its path is turned to face us here, and 16 years pass in 10 seconds. The star, the Sun and the black hole are drawn much too big.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p5" aria-labelledby="tab5" hidden><div class="wrap">
+ <div class="panel"><div class="pic"><img id="im5" src="media/m81.jpg" alt=""><svg viewBox="0 0 400 300" id="sv5" aria-hidden="true"></svg><span class="cr" id="cr5"></span></div>
+ <div class="bins" id="bins5"><div data-k="s">Spiral<span></span></div><div data-k="e">Elliptical<span></span></div><div data-k="i">Irregular<span></span></div></div></div>
+ <div class="panel">
+  <h2>Three kinds of galaxies</h2>
+  <p class="do"><b>Spiral</b> galaxies have curved arms. <b>Elliptical</b> galaxies are smooth, like a ball or an egg. <b>Irregular</b> galaxies have no regular shape. Sort these real photos. <span id="n5"></span></p>
+  <div class="lab">1. What do you see?</div>
+  <div class="seg" id="clue5" role="group" aria-label="Clue"><button data-v="s" aria-pressed="false">Curved arms</button><button data-v="e" aria-pressed="false">Smooth ball or egg</button><button data-v="i" aria-pressed="false">No regular shape</button></div>
+  <div class="lab">2. So what kind is it?</div>
+  <div class="seg" id="kind5" role="group" aria-label="Kind of galaxy"><button data-v="s" aria-pressed="false">Spiral</button><button data-v="e" aria-pressed="false">Elliptical</button><button data-v="i" aria-pressed="false">Irregular</button></div>
+  <div class="row"><button class="act" id="next5" disabled>Next galaxy</button></div>
+  <div class="readout"><span id="r5"></span></div>
+  <p class="status" id="s5" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> You find a galaxy with almost no new stars. Which kind might it be? How do you know?</p>
+  <p class="note">Some small dots are nearby stars, some are other galaxies, and some are stars that belong to the big galaxy.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p6" aria-labelledby="tab6" hidden><div class="wrap">
+ <div class="panel"><canvas id="c6" role="img" aria-label="A tiny dark patch of night sky. When Hubble's camera opens, the patch fills with galaxies."></canvas></div>
+ <div class="panel">
+  <h2>One of a huge number</h2>
+  <p class="do">Hold a grain of sand at arm's length. It covers a tiny, dark patch of sky. How many galaxies are behind it? Guess, and Hubble's camera opens.</p>
+  <div class="seg" id="guess6" role="group" aria-label="Your guess"><button data-v="0" aria-pressed="false">None</button><button data-v="10" aria-pressed="false">About 10</button><button data-v="100" aria-pressed="false">About 100</button><button data-v="t" aria-pressed="false">Thousands</button></div>
+  <div class="row"><button class="act two" id="zoom6" disabled>Look closer</button></div>
+  <div class="readout"><span id="r6"></span></div>
+  <p class="status" id="s6" aria-live="polite"></p>
+  <p class="think"><b>Think:</b> What does one tiny patch tell you about the rest of the universe?</p>
+  <p class="note">The universe is all of space and everything in it. Photo: NASA, ESA, S. Beckwith (STScI) and the HUDF Team. Dots with four spikes are stars in our own galaxy. The real patch is even smaller than the box we drew.</p>
+ </div>
+</div></section>
+
+<section role="tabpanel" id="p7" aria-labelledby="tab7" hidden><div class="wrap">
+ <div class="panel"><canvas id="c7" role="img" aria-label="Two spaceships in empty space. A flash of light goes from one to the other."></canvas>
+ <table class="trips" id="t7"><thead><tr><th scope="col">Run</th><th scope="col">Distance (miles)</th><th scope="col">Brightness</th><th scope="col">Color</th><th scope="col">Time</th></tr></thead><tbody id="tb7"></tbody></table></div>
+ <div class="panel">
+  <ol class="steps" id="n7" aria-label="Steps of your test"></ol>
+  <div id="b7"></div>
+  <p class="status" id="s7" aria-live="polite"></p>
+  <p class="think" id="th7" hidden><b>Think:</b> <span id="tx7"></span></p>
+  <p class="note">The ships are pretend, and their clocks match. The speed of the light is real, and so is the time.</p>
+ </div>
+</div></section>
+
+</div></main>
+<script src="l6-2d.js"></script>
+</body>
+</html>
